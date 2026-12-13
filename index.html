@@ -602,11 +602,11 @@ cq.addEventListener("keydown", e => { const it = [...cl.querySelectorAll("[data-
   else if (e.key === "Enter") { e.preventDefault(); const t = it[ci] || it[0]; if (t) pickCity(t.dataset.c); }
   else if (e.key === "Escape") { cl.hidden = true; } });
 document.addEventListener("click", e => { if (!e.target.closest("#cb")) { cl.hidden = true; cq.value = CITY; } });
-/* bakers.json is generated from the /admin/ page. Fields: name, city, area, specs, about, lead, mode, insta, whatsapp, logo, logo_alt, photo (older records), products [{image, title, description, price}] */
+/* bakers.json is generated from the /admin/ page. Fields: name, city, area, specs, about_title, about, lead, mode, insta, whatsapp, logo, logo_alt, photo (older records), products [{image, title, description, price}] */
 const imgUrl = u => { if (typeof u !== "string") return ""; u = u.trim().replace(/^images\//, "/images/"); return /^(\/images\/|https:\/\/)[^\\\x00-\x1f]+$/.test(u) ? u.replace(/ /g, "%20") : ""; };
 const cleanBaker = (b, i) => ({
   id: String(b.id || "b" + i), name: String(b.name), city: String(b.city), area: String(b.area || ""), specs: Array.isArray(b.specs) ? b.specs.map(String) : [],
-  about: String(b.about || ""), lead: String(b.lead || ""), mode: String(b.mode || ""), insta: String(b.insta || ""), whatsapp: String(b.whatsapp || b.phone || ""),
+  aboutTitle: String(b.about_title || "").trim().slice(0, 60), about: String(b.about || ""), lead: String(b.lead || ""), mode: String(b.mode || ""), insta: String(b.insta || ""), whatsapp: String(b.whatsapp || b.phone || ""),
   logo: imgUrl(b.logo), logoAlt: String(b.logo_alt || ""), photo: imgUrl(b.photo),
   products: (Array.isArray(b.products) ? b.products : []).filter(p => p && imgUrl(p.image)).map(p => ({image: imgUrl(p.image), title: String(p.title || ""), description: String(p.description || ""), price: String(p.price || "")}))
 });
@@ -633,7 +633,7 @@ function openProfile(id, fromHash){
   PG = b.products;
   const prods = b.products.length ? `<h4>Products${hasPrice ? " and pricing" : ""}</h4><div class="pgrid">${b.products.map((p, i) => `<button type="button" class="pit" data-i="${i}" aria-label="View larger photo${p.title ? ": " + esc(p.title) : ""}"><span class="pph"><img class="pimg" src="${esc(p.image)}" alt="${esc(p.title || b.name + " product")}" loading="lazy" decoding="async"></span>${p.title ? `<b>${esc(p.title)}</b>` : ""}${p.price ? `<em>${esc(p.price)}</em>` : ""}${p.description ? `<small>${esc(p.description)}</small>` : ""}</button>`).join("")}</div>` : "";
   $("profBody").innerHTML = `<div class="pdg"><div class="pdl"><div class="pds">${plate(b, "pdp")}<h3>${esc(b.name)}</h3><p class="bct">${PIN}<span>${esc(loc)}</span></p>${act}${n ? `<button type="button" class="plink" data-enq="${esc(b.id)}">Or enquire via Baker’s Bridge</button>` : ""}${det ? `<dl class="pdd">${det}</dl>` : ""}${b.specs.length ? `<div class="pch">${b.specs.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : ""}</div></div>
-    <div class="pdr">${b.about ? `<h4>About</h4><p class="pab">${esc(b.about)}</p>` : ""}${prods}<p class="pfine">Listed by Baker’s Bridge. We don’t make, sell or deliver these products.${hasPrice ? " Prices are set by the baker and may change, so please confirm before ordering." : ""}</p></div></div><div class="pwb">${act}</div>`;
+    <div class="pdr">${b.about ? `<h4>${esc(b.aboutTitle || "About")}</h4><p class="pab">${esc(b.about)}</p>` : ""}${prods}<p class="pfine">Listed by Baker’s Bridge. We don’t make, sell or deliver these products.${hasPrice ? " Prices are set by the baker and may change, so please confirm before ordering." : ""}</p></div></div><div class="pwb">${act}</div>`;
   profEl.setAttribute("aria-label", b.name + " – baker profile");
   if (!profEl.classList.contains("on")) lastFocus = document.activeElement;
   profEl.classList.add("on"); profEl.scrollTop = 0; $("profX").focus({preventScroll:true});
