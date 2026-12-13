@@ -1,0 +1,94 @@
+name: Check website content
+
+# Runs every time something is saved to the website (from the admin page or by hand).
+# If a baker or blog post file is broken, or a photo it points to does not exist,
+# this shows a red cross on the commit within a minute and GitHub emails the owner,
+# naming the file and the line. It never changes the website itself.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check bakers, blog posts, photos and admin settings
+        run: |
+          pip install --quiet pyyaml
+          python3 - <<'PY'
+          import glob, os, re, sys, urllib.parse, yaml
+
+          errors = 0
+          def fail(path, line, msg):
+              global errors
+              errors += 1
+              print(f"::error file={path},line={line}::{msg}")
+          def warn(path, msg):
+              print(f"::warning file={path}::{msg}")
+
+          def load_front_matter(path):
+              text = open(path, encoding="utf-8").read()
+              m = re.match(r"^---[ \t]*\r?\n(.*?)\r?\n---[ \t]*(\r?\n|$)", text, re.S)
+              if not m:
+                  fail(path, 1, "This file must start with a block of settings between two lines of ---.")
+                  return None
+              try:
+                  return yaml.safe_load(m.group(1)) or {}
+              except yaml.YAMLError as e:
+                  mark = getattr(e, "context_mark", None) or getattr(e, "problem_mark", None)
+                  line = (mark.line + 2) if mark else 1
+                  fail(path, line, "Broken settings at this line (" + str(getattr(e, "problem", e)) + "). "
+                       "Every setting needs a space after the colon, like  logo_alt: My Bakery . "
+                       "The website cannot show this entry until it is fixed. Best: edit it in the admin page, not by hand.")
+                  return None
+
+          def check_image(path, value, what):
+              if not isinstance(value, str) or not value.strip():
+                  return
+              v = value.strip()
+              if v.startswith("/images/"):
+                  rel = urllib.parse.unquote(v.lstrip("/"))
+                  if not os.path.isfile(rel):
+                      fail(path, 1, f"The {what} points to {v} but no such file exists in the repository. "
+                                    "Check the file name, spaces and capital letters, or upload the photo again from the admin page.")
+              elif not v.startswith("https://"):
+                  fail(path, 1, f"The {what} ({v}) must start with /images/ or https://")
+
+          for path in sorted(glob.glob("_bakers/*.md")):
+              d = load_front_matter(path)
+              if d is None:
+                  continue
+              if not d.get("title"): fail(path, 1, "The baker has no name (title).")
+              if not d.get("city"):  fail(path, 1, "The baker has no city.")
+              for key in ("logo", "photo"):
+                  check_image(path, d.get(key), key)
+              for i, p in enumerate(d.get("products") or [], 1):
+                  if not isinstance(p, dict): fail(path, 1, f"Product {i} is not written correctly."); continue
+                  check_image(path, p.get("image"), f"photo of product {i}")
+                  if not p.get("title"): warn(path, f"Product {i} has no title.")
+              wa = str(d.get("whatsapp") or "")
+              if wa and not re.fullmatch(r"[0-9+ ]{10,15}", wa):
+                  warn(path, "Contact number should be digits, spaces and + only (10 to 15 characters), for example 9876543210.")
+              if d.get("consent") is True and d.get("published") is not False and not (d.get("logo") or d.get("photo")):
+                  warn(path, "This baker is shown on the website but has no logo yet, so a letter will be shown instead.")
+
+          for path in sorted(glob.glob("_posts/*.md")):
+              d = load_front_matter(path)
+              if d is None:
+                  continue
+              if not d.get("title"): fail(path, 1, "The post has no title.")
+              check_image(path, d.get("image"), "cover photo")
+
+          for path in ("admin/config.yml", "_config.yml"):
+              try:
+                  yaml.safe_load(open(path, encoding="utf-8"))
+              except yaml.YAMLError as e:
+                  fail(path, 1, "This settings file is not valid: " + str(e).splitlines()[0])
+
+          print("Content check finished:", "PROBLEMS FOUND" if errors else "everything looks good")
+          sys.exit(1 if errors else 0)
+          PY
