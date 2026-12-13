@@ -318,6 +318,25 @@ label{display:block;font-size:13px;color:var(--gr);margin:12px 0 5px}.box .btn{w
 .lbk{position:absolute;top:26px;left:24px;margin:0;color:var(--km);font-size:13px}
 @media(max-width:760px){.lb{padding:64px 12px 84px}.lbf img{max-height:calc(100vh - 260px);max-height:calc(100dvh - 260px)}.lbn{top:auto;bottom:18px;margin:0}.lbp{left:24px}.lbq{right:24px}}
 @media(prefers-reduced-motion:reduce){.bk,.pph img,.pwa{transition:none}.bk:hover,.pit:hover .pph img,.pwa:hover{transform:none}.bk.sk .bpl,.bk.sk i{animation:none}}
+/* homepage content set in the admin (Website Content). All optional: with nothing set, none of this shows. */
+.ann[hidden],.promo[hidden],.fromblog[hidden]{display:none!important}
+.ann{margin-top:76px;background:linear-gradient(90deg,#3a2410,#2a1a0b);border-bottom:1px solid var(--line);color:var(--iv)}
+.ann .w{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:center;padding-top:10px;padding-bottom:10px;text-align:center;font:600 14px 'Space Grotesk'}
+.ann a{color:var(--c0);background:var(--gold);border-radius:99px;padding:5px 14px;font-weight:700;font-size:13px;text-decoration:none}.ann a:hover{background:var(--champ)}
+.has-ann .hero{padding-top:44px}
+.promo{padding:32px 0 0}
+.pbx{display:flex;gap:26px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.pbx img{width:min(100%,340px);aspect-ratio:16/10;object-fit:cover;border-radius:12px;flex:none}
+.pbx .pt{flex:1 1 260px;min-width:0}.pbx h2{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.pbx p{margin:0 0 16px;color:#d8cdc2}
+.fromblog{padding:60px 0}
+.fbg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:20px}
+.fbc{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;color:inherit;text-decoration:none;transition:.25s}
+.fbc:hover{border-color:var(--gold);transform:translateY(-3px)}.fbc:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.fbc img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px}
+.fbc b{font:700 17px 'Space Grotesk'}.fbc span{color:#c9bdb0;font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ann span,.pbx h2,.pbx p,.fbc b,.fbc span{overflow-wrap:anywhere}
+.fbc em{font-style:normal;color:var(--champ);font-weight:600;font-size:14px;margin-top:auto}
+@media(max-width:700px){.fromblog{padding:44px 0}.pbx{padding:16px}}
 </style>
 </head>
 <body>
@@ -339,6 +358,7 @@ label{display:block;font-size:13px;color:var(--gr);margin:12px 0 5px}.box .btn{w
 </div></nav>
 
 <main>
+<div id="ann" class="ann" role="region" aria-label="Announcement" hidden></div>
 <header id="home" class="hero"><div class="w"><div class="hg"><div class="ht">
   <span class="lab">The bakery business platform</span>
   <h1>Your Home Bakery’s<br><span class="gold">Growth Partner.</span></h1>
@@ -347,6 +367,8 @@ label{display:block;font-size:13px;color:var(--gr);margin:12px 0 5px}.box .btn{w
   </div><div class="hsc"><div class="scene" id="scene"><div id="shop"></div><div id="bub" aria-hidden="true"></div><span class="hint" aria-hidden="true">Tap the chef</span></div></div></div>
   <div class="ben"><div>Curated Home Bakers</div><div>Growth Support &amp; Training</div><div>Supplier &amp; Vendor Network</div><div>Business Tools &amp; Resources</div></div>
 </div></header>
+
+<section id="promo" class="promo" aria-label="Promotion" hidden></section>
 
 <section class="alt rv"><div class="w"><span class="lab">How it works</span><h2>Learn. Build. Market. Grow.</h2>
   <div class="steps"><div class="walker" id="wk" aria-hidden="true"><div class="wf" data-chef></div><i class="pr bowl"></i><div class="pr lay"><b></b><b></b><b></b></div><div class="pr bub"><u></u><u></u><u></u></div><svg class="pr spr" viewBox="0 0 24 32"><path d="M12 32V10" stroke="#D6A84F" stroke-width="2.2" fill="none"/><path d="M12 16C4 16 3 8 3 6c8 0 9 4 9 10z" fill="#E8C77E"/><path d="M12 11c8 0 9-6 9-8-8 0-9 4-9 8z" fill="#F59E0B"/></svg></div><div class="step" data-k="learn"><b>1</b><h3>LEARN</h3><p>Build your baking knowledge and business skills.</p><span class="no">Learn No. 1</span></div><div class="step" data-k="build"><b>2</b><h3>BUILD</h3><p>Improve your menu, pricing and operations.</p><span class="no">Build No. 2</span></div><div class="step" data-k="market"><b>3</b><h3>MARKET</h3><p>Increase visibility and reach more customers.</p><span class="no">Market No. 3</span></div><div class="step" data-k="grow"><b>4</b><h3>GROW</h3><p>Build a sustainable and profitable bakery business.</p><span class="no">Grow No. 4</span></div></div>
@@ -361,6 +383,8 @@ label{display:block;font-size:13px;color:var(--gr);margin:12px 0 5px}.box .btn{w
   <div class="empty" id="bakerEmpty" hidden><h3>Our first bakers are joining soon</h3><p>We’re listing our first home bakers now. Tell us what you’re looking for and we’ll let you know when bakers are listed, or apply if you’re a home baker.</p><span class="peek"><span class="pkw" data-peek></span><button class="btn" onclick="openJoin()">Join as a baker</button></span><button class="btn ghost" onclick="openSoon('find',CITY)">Notify me</button></div>
   <p class="note">Listing does not guarantee orders. Bakers are listed by Baker’s Bridge, and we don’t make, sell or deliver their products. Home baker? <a href="#" class="lnk" onclick="openJoin();return false">Apply to be listed</a> · <a href="#" class="lnk" onclick="openWhy();return false">Why list your bakery</a></p>
 </div></section>
+
+<section id="fromblog" class="fromblog" aria-labelledby="fbH" hidden></section>
 
 <section id="plans" class="alt rv"><div class="w">
   <span class="lab">Growth services</span><h2>Grow Your Bakery.</h2>
@@ -646,6 +670,62 @@ function loadBakers(){
     .catch(() => { LOADING = false; LOADERR = true; renderBakers(); });
 }
 loadBakers();
+
+/* Homepage content from the admin (Website Content): an announcement strip, one banner and up to three featured articles.
+   Everything is optional. If nothing is set, it is switched off, outside its dates, or cannot be read, the page stays exactly as it was.
+   The text is checked again here before it is shown: it is escaped, and links must be https, a page on this site, or a #section. */
+const FB_HOME = "https://firestore.googleapis.com/v1/projects/bakers-bridge/databases/(default)/documents/site_content/homepage?key=AIzaSyCtkGXq8suc8SqFT7269QjZZKOpjhz2FZE";
+const LINK_OK = /^(https:\/\/[^\s<>"'\\]{3,300}|\/(?!\/)[^\s<>"'\\]{0,299}|#[A-Za-z][A-Za-z0-9_-]{0,60})$/;
+const DAY_OK = /^\d{4}-\d{2}-\d{2}$/;
+const fsv = f => {            /* one Firestore REST value -> plain value */
+  if (!f || typeof f !== "object") return undefined;
+  if ("stringValue" in f) return f.stringValue;
+  if ("booleanValue" in f) return f.booleanValue;
+  if ("integerValue" in f) return Number(f.integerValue);
+  if ("mapValue" in f) { const o = {}, m = f.mapValue.fields || {}; for (const k in m) o[k] = fsv(m[k]); return o; }
+  if ("arrayValue" in f) return (f.arrayValue.values || []).map(fsv);
+  return undefined;
+};
+const txt = (v, n) => typeof v === "string" ? v.trim().slice(0, n) : "";
+const inDates = (s, e) => {   /* Indian dates; a date that is present but not valid hides the item */
+  const t = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
+  if ((s && !DAY_OK.test(s)) || (e && !DAY_OK.test(e))) return false;
+  return (!s || s <= t) && (!e || e >= t);
+};
+const homeLink = (url, label, cls) => {
+  url = txt(url, 300); label = txt(label, 30);
+  if (!url || !label || !LINK_OK.test(url)) return "";
+  return `<a${cls ? ` class="${cls}"` : ""} href="${esc(url)}"${url.startsWith("https://") ? ' target="_blank" rel="noopener"' : ""}>${esc(label)}</a>`;
+};
+function showHomeContent(c){
+  if (!c || typeof c !== "object") return;
+  const a = c.announcement || {}, b = c.banner || {}, arts = Array.isArray(c.articles) ? c.articles.slice(0, 12) : [];
+  const aText = txt(a.text, 140);
+  if (a.active === true && aText && inDates(a.start, a.end)) {
+    const el = document.getElementById("ann");
+    el.innerHTML = `<div class="w"><span>${esc(aText)}</span>${homeLink(a.linkUrl, a.linkLabel)}</div>`;
+    el.hidden = false; document.body.classList.add("has-ann");
+  }
+  const bHead = txt(b.heading, 80);
+  if (b.active === true && bHead && inDates(b.start, b.end)) {
+    const img = imgUrl(txt(b.image, 300)), bText = txt(b.text, 220), btn = homeLink(b.buttonUrl, b.buttonLabel, "btn");
+    const el = document.getElementById("promo");
+    el.innerHTML = `<div class="w"><div class="pbx">${img ? `<img src="${esc(img)}" alt="${esc(txt(b.imageAlt, 150))}" loading="lazy">` : ""}<div class="pt"><h2>${esc(bHead)}</h2>${bText ? `<p>${esc(bText)}</p>` : ""}${btn}</div></div></div>`;
+    el.hidden = false;
+  }
+  const cards = arts.map(x => {
+    const slug = txt(x && x.slug, 100), title = txt(x && x.title, 150);
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || !title) return "";
+    const img = imgUrl(txt(x.image, 300)), desc = txt(x.description, 300);
+    return `<a class="fbc" href="/blog/${esc(slug)}/">${img ? `<img src="${esc(img)}" alt="${esc(txt(x.imageAlt, 150))}" loading="lazy">` : ""}<b>${esc(title)}</b>${desc ? `<span>${esc(desc)}</span>` : ""}<em>Read the article</em></a>`;
+  }).filter(Boolean).slice(0, 3);
+  if (cards.length) {
+    const el = document.getElementById("fromblog");
+    el.innerHTML = `<div class="w"><span class="lab">From the blog</span><h2 id="fbH">Featured articles</h2><div class="fbg">${cards.join("")}</div></div>`;
+    el.hidden = false;
+  }
+}
+fetchTimeout(FB_HOME, {cache:"no-store"}, 8000).then(r => r.ok ? r.json() : null).then(d => { if (d && d.fields) showHomeContent(fsv({mapValue: {fields: d.fields}})); }).catch(() => {});
 
 /* Baker profile popup, product photos and photo preview */
 const numOf = v => { let d = String(v || "").replace(/\D/g, ""); if (d.length === 10) d = "91" + d; return /^\d{11,15}$/.test(d) ? d : ""; };
