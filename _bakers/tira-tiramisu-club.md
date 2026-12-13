@@ -12,15 +12,16 @@ specs:
   - Eggless Tiramisu
   - Alcohol-free and Alcohol-infused Tiramisu
   - Customised Flavours and Dessert Portions
-about: Specialising in freshly prepared, premium tiramisu with customisable flavours, portion sizes and options to suit different preferences and occasions.
+about: Specialising in freshly prepared, premium tiramisu with customisable flavours, portion sizes and options to suit different preferences and occasions
 lead: 2-3  DAYS
 mode: Pickup and delivery
 insta: ''
 whatsapp: 73050 76624
 products:
-  - image: /images/bakers/WhatsApp Image 2026-12-13 at 12.32.44 PM.webp
+  - image: /images/bakers/WhatsApp Image 2026-12-13 at 12.32.20 PM.webp
     title: Tiramisu
-    description: classic coffee tiramisu,prepared with coffee-soaked Savoiardi ladyfingers and rich mascarpone cream.
+    price: ''
+    description: Classic coffee tiramisu
 consent: true
 published: true
 ---
