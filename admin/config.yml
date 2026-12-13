@@ -78,7 +78,8 @@ collections:
         fields:
           - { name: image, label: "Product image (click to replace)", widget: image }
           - { name: title, label: "Product title (for example Red Velvet Cake)", widget: string }
+          - { name: price, label: "Price (optional, for example ₹850 per kg or from ₹450)", widget: string, required: false, pattern: ['^.{0,40}$', "Please keep it under 40 characters"] }
           - { name: description, label: "Short description (optional)", widget: string, required: false, pattern: ['^.{0,120}$', "Please keep it under 120 characters"] }
       # 5. PUBLISHING
-      - { name: consent, label: "4. The baker has agreed in writing (WhatsApp is fine) to be listed on this website", widget: boolean, default: false }
+      - { name: consent, label: "4. The baker has agreed in writing (WhatsApp is fine) to be listed on this website, including showing their logo, product photos, prices and contact number publicly", widget: boolean, default: false }
       - { name: published, label: "Show this baker on the website", widget: boolean, default: false }
