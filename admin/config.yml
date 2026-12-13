@@ -61,7 +61,8 @@ collections:
       - { name: city, label: "2. City", widget: string }
       - { name: area, label: "Area (optional)", widget: string, required: false }
       - { name: specs, label: "Specialities", hint: "Add 3 to 5 items", widget: list, min: 1, max: 6, field: { name: speciality, label: Speciality, widget: string } }
-      - { name: about, label: "One line about the baker (optional)", widget: text, required: false, pattern: ['^[\s\S]{0,200}$', "Please keep it under 200 characters"] }
+      - { name: about_title, label: "Heading for the description (optional, for example About our business)", hint: "Shown as the title above the description on the baker profile. Leave empty to show About.", widget: string, required: false, pattern: ['^.{0,50}$', "Please keep it under 50 characters"] }
+      - { name: about, label: "Description about the business (optional)", widget: text, required: false, pattern: ['^[\s\S]{0,200}$', "Please keep it under 200 characters"] }
       - { name: lead, label: "Lead time (for example 2 days)", widget: string, required: false }
       - { name: mode, label: "Pickup or delivery", widget: select, options: ["Pickup only", "Delivery only", "Pickup and delivery"], default: "Pickup and delivery" }
       - { name: insta, label: "Instagram handle (without the @)", widget: string, required: false }
