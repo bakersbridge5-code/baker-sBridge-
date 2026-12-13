@@ -89,6 +89,26 @@ jobs:
               except yaml.YAMLError as e:
                   fail(path, 1, "This settings file is not valid: " + str(e).splitlines()[0])
 
+          # GitHub Pages uses Jekyll 3.10, whose where_exp accepts only ONE condition.
+          # Using "and" / "or" inside it makes the whole site build fail (nothing new goes live).
+          skip = ("_site/", ".git/", "images/", "node_modules/")
+          for root, dirs, files in os.walk("."):
+              dirs[:] = [x for x in dirs if x not in (".git", "_site", "images", "node_modules")]
+              for fn in files:
+                  if not fn.endswith((".json", ".html", ".xml", ".md", ".txt", ".yml")) or fn == "check-content.yml":
+                      continue
+                  fp = os.path.join(root, fn)[2:]
+                  try:
+                      lines = open(fp, encoding="utf-8").read().splitlines()
+                  except Exception:
+                      continue
+                  for n, ln in enumerate(lines, 1):
+                      for m in re.finditer(r"where_exp\s*:\s*(['\"])[^'\"]*\1\s*,\s*(['\"])(.*?)\2", ln):
+                          if re.search(r"\b(and|or)\b", m.group(3)):
+                              fail(fp, n, "where_exp can use only one condition on GitHub Pages ('" + m.group(3) + "'). "
+                                          "Chain two filters instead: | where_exp: \"b\", \"first\" | where_exp: \"b\", \"second\". "
+                                          "Until this is fixed the whole website build fails and nothing new goes live.")
+
           print("Content check finished:", "PROBLEMS FOUND" if errors else "everything looks good")
           sys.exit(1 if errors else 0)
           PY
