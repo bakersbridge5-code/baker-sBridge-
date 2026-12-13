@@ -8,6 +8,10 @@ city: CHENNAI
 area: Maduravoyal
 specs:
   - Tiramisu
+  - Classic Coffee Tiramisu
+  - Eggless Tiramisu
+  - Alcohol-free and Alcohol-infused Tiramisu
+  - Customised Flavours and Dessert Portions
 about: Specialising in freshly prepared, premium tiramisu with customisable flavours, portion sizes and options to suit different preferences and occasions.
 lead: 2-3  DAYS
 mode: Pickup and delivery
