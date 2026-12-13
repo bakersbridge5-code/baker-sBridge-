@@ -10,6 +10,7 @@
 "city": {{ b.city | jsonify }},
 "area": {{ b.area | jsonify }},
 "specs": {{ b.specs | jsonify }},
+"about_title": {{ b.about_title | jsonify }},
 "about": {{ b.about | jsonify }},
 "lead": {{ b.lead | jsonify }},
 "mode": {{ b.mode | jsonify }},
