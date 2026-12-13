@@ -7,12 +7,12 @@ photo_alt: Tira Club is a Chennai-based speciality dessert venture focused on ha
 city: CHENNAI
 area: Maduravoyal, Chennai(but can be transported to any part through parcel services
 specs:
-  - Classic Coffee Tiramisu, Eggless Tiramisu, Egg-based Tiramisu, Alcohol-free and Alcohol-infused Tiramisu, Customised Flavours and Dessert Portions
+  - Tiramisu
 about: Specialising in freshly prepared, premium tiramisu with customisable flavours, portion sizes and options to suit different preferences and occasions.
-lead: Orders should ideally be placed 2–3 days in advance. Bulk and corporate orders may require additional notice depending on quantity and customisation
+lead: 2-3  DAYS
 mode: Pickup and delivery
 insta: ''
-whatsapp: +91 73050 76624
+whatsapp: 73050 76624
 products:
   - image: /images/bakers/WhatsApp Image 2026-12-13 at 12.32.44 PM.webp
     title: Tiramisu
