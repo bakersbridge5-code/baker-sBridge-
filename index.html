@@ -561,6 +561,7 @@ let CITY = "";
 const fSpec = $("fSpec");
 const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 let LOADING = true, LOADERR = false;
+const OFFLINE = /^(file|about|blob|data):/.test(location.protocol) || location.origin === "null";
 const initial = b => esc((b.name.trim().charAt(0) || "B").toUpperCase());
 /* Logo plate: shows the logo whole on ivory; falls back to the old photo, then to a monogram. A broken file also falls back to the monogram. */
 const plate = (b, cls) => { const src = b.logo || b.photo;
@@ -577,8 +578,8 @@ function renderBakers(){
   if (!em.hidden) { em.querySelector("h3").textContent = CITY ? `No bakers in ${CITY} yet` : "Our first bakers are joining soon"; em.querySelector("p").textContent = CITY ? `We’re adding home bakers city by city. Tell us you’re looking in ${CITY} and we’ll let you know, or apply if you’re a home baker there.` : "We’re listing our first home bakers now. Tell us what you’re looking for and we’ll let you know when bakers are listed, or apply if you’re a home baker."; }
   grid.setAttribute("aria-busy", LOADING ? "true" : "false");
   if (LOADING) { grid.innerHTML = '<div class="bk sk" aria-hidden="true"><span class="bpl"></span><i></i><i></i></div>'.repeat(4); return; }
-  if (LOADERR) { grid.innerHTML = '<div class="bkerr"><p>We couldn’t load the baker list right now.</p><button type="button" class="btn ghost" onclick="loadBakers()">Try again</button></div>'; return; }
-  grid.innerHTML = BAKERS.length && !list.length && !CITY ? '<p class="note">No bakers match yet. Try another filter.</p>' : list.map(b => `<a class="bk" href="#baker-${encodeURIComponent(b.id)}" data-id="${esc(b.id)}" aria-label="View ${esc(b.name)}’s profile">${plate(b, "bpl")}<h3 class="bnm">${esc(b.name)}</h3><p class="bct">${PIN}<span>${esc(b.city)}</span></p><span class="bvw" aria-hidden="true">View profile →</span></a>`).join("");
+  if (LOADERR) { grid.innerHTML = OFFLINE ? '<div class="bkerr"><p>Baker profiles load from the live website, so they don’t appear when this page is opened from a file or a preview.</p></div>' : '<div class="bkerr"><p>We couldn’t load the baker list right now.</p><button type="button" class="btn ghost" onclick="loadBakers()">Try again</button></div>'; return; }
+  grid.innerHTML = BAKERS.length && !list.length && !CITY ? '<p class="note">No bakers match yet. Try another filter.</p>' : list.map(b => `<a class="bk" href="#baker-${encodeURIComponent(b.id)}" data-id="${esc(b.id)}" aria-label="View ${esc(b.name)}’s profile">${plate(b, "bpl")}<h3 class="bnm">${esc(b.name)}</h3><p class="bct">${PIN}<span>${esc(normCity(b.city))}</span></p><span class="bvw" aria-hidden="true">View profile →</span></a>`).join("");
 }
 $("bakerGrid").addEventListener("click", e => { const c = e.target.closest(".bk[data-id]"); if (!c || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); openProfile(c.dataset.id); });
 function setBakers(list){
@@ -602,12 +603,12 @@ cq.addEventListener("keydown", e => { const it = [...cl.querySelectorAll("[data-
   else if (e.key === "Escape") { cl.hidden = true; } });
 document.addEventListener("click", e => { if (!e.target.closest("#cb")) { cl.hidden = true; cq.value = CITY; } });
 /* bakers.json is generated from the /admin/ page. Fields: name, city, area, specs, about, lead, mode, insta, whatsapp, logo, logo_alt, photo (older records), products [{image, title, description, price}] */
-const okImg = u => typeof u === "string" && /^(\/images\/|https:\/\/)[^\s"'<>\\]+$/.test(u);
+const imgUrl = u => { if (typeof u !== "string") return ""; u = u.trim().replace(/^images\//, "/images/"); return /^(\/images\/|https:\/\/)[^\\\x00-\x1f]+$/.test(u) ? u.replace(/ /g, "%20") : ""; };
 const cleanBaker = (b, i) => ({
   id: String(b.id || "b" + i), name: String(b.name), city: String(b.city), area: String(b.area || ""), specs: Array.isArray(b.specs) ? b.specs.map(String) : [],
   about: String(b.about || ""), lead: String(b.lead || ""), mode: String(b.mode || ""), insta: String(b.insta || ""), whatsapp: String(b.whatsapp || b.phone || ""),
-  logo: okImg(b.logo) ? b.logo : "", logoAlt: String(b.logo_alt || ""), photo: okImg(b.photo) ? b.photo : "",
-  products: (Array.isArray(b.products) ? b.products : []).filter(p => p && okImg(p.image)).map(p => ({image: p.image, title: String(p.title || ""), description: String(p.description || ""), price: String(p.price || "")}))
+  logo: imgUrl(b.logo), logoAlt: String(b.logo_alt || ""), photo: imgUrl(b.photo),
+  products: (Array.isArray(b.products) ? b.products : []).filter(p => p && imgUrl(p.image)).map(p => ({image: imgUrl(p.image), title: String(p.title || ""), description: String(p.description || ""), price: String(p.price || "")}))
 });
 function loadBakers(){
   LOADING = true; LOADERR = false; renderBakers();
@@ -624,7 +625,7 @@ const WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
 const profEl = $("prof"); let PG = [], lastFocus = null;
 function openProfile(id, fromHash){
   const b = BAKERS.find(x => x.id === id); if (!b) return;
-  const n = waNum(b), ig = b.insta.replace(/^@/, ""), loc = (b.area ? b.area + ", " : "") + b.city, hasPrice = b.products.some(p => p.price);
+  const n = waNum(b), ig = b.insta.replace(/^@/, ""), loc = (b.area ? b.area + ", " : "") + normCity(b.city), hasPrice = b.products.some(p => p.price);
   const msg = encodeURIComponent(`Hi ${b.name}! I found your bakery on Baker’s Bridge. I’d like to ask about your products, pricing and availability. Could you please share the details?`);
   const row = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : "";
   const det = row("Call", n ? `<a href="tel:+${n}">${esc(waFmt(n))}</a>` : "") + row("Instagram", ig ? `<a href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener">@${esc(ig)}</a>` : "") + row("Lead time", esc(b.lead)) + row("Pickup / delivery", esc(b.mode));
@@ -636,11 +637,11 @@ function openProfile(id, fromHash){
   profEl.setAttribute("aria-label", b.name + " – baker profile");
   if (!profEl.classList.contains("on")) lastFocus = document.activeElement;
   profEl.classList.add("on"); profEl.scrollTop = 0; $("profX").focus({preventScroll:true});
-  if (!fromHash) { const h = "#baker-" + encodeURIComponent(b.id); if (location.hash !== h) history.pushState({bk:1}, "", h); }
+  if (!fromHash) { const h = "#baker-" + encodeURIComponent(b.id); if (location.hash !== h) { try { history.pushState({bk:1}, "", h); } catch (err) {} } }
 }
 function hideProf(){ closeLb(); profEl.classList.remove("on"); if (lastFocus && lastFocus.isConnected) { try { lastFocus.focus({preventScroll:true}); } catch (err) {} } lastFocus = null; }
 function closeProf(){ if (!profEl.classList.contains("on")) return; hideProf();
-  if (history.state && history.state.bk) history.back(); else if (/^#baker-/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); }
+  if (history.state && history.state.bk) history.back(); else if (/^#baker-/.test(location.hash)) { try { history.replaceState(null, "", location.pathname + location.search); } catch (err) {} } }
 function openFromHash(){ const m = location.hash.match(/^#baker-(.+)$/); if (!m) return; let id = m[1]; try { id = decodeURIComponent(id); } catch (err) {} if (BAKERS.some(x => x.id === id)) openProfile(id, true); }
 addEventListener("popstate", () => { if (/^#baker-/.test(location.hash)) openFromHash(); else if (profEl.classList.contains("on")) hideProf(); });
 $("profX").onclick = closeProf;
