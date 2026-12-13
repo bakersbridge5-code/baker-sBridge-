@@ -39,6 +39,11 @@ export async function createBackend() {
     async listPosts() { return (await F.getDocs(F.collection(db, "blog_posts"))).docs.map(withId); },
     setPost: (id, data) => F.setDoc(F.doc(db, "blog_posts", id), data),
     deletePost: id => F.deleteDoc(F.doc(db, "blog_posts", id)),
+    async listPromotions() { return (await F.getDocs(F.collection(db, "promotions"))).docs.map(withId); },
+    setPromotion: (id, data) => F.setDoc(F.doc(db, "promotions", id), data),
+    deletePromotion: id => F.deleteDoc(F.doc(db, "promotions", id)),
+    async getContent() { const s = await F.getDoc(F.doc(db, "site_content", "homepage")); return s.exists() ? s.data() : null; },
+    setContent: data => F.setDoc(F.doc(db, "site_content", "homepage"), data),
     async listAdmins() { return (await F.getDocs(F.collection(db, "admin_users"))).docs.map(withId); },
     setAdmin: (uid, data) => F.setDoc(F.doc(db, "admin_users", uid), data),
 

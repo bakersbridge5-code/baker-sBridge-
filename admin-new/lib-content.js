@@ -1,6 +1,6 @@
-/* Baker's Bridge admin - Phase 3 helpers: roles, enquiries, suppliers and blog posts.
+/* Baker's Bridge admin - Phase 3 and 4 helpers: roles, enquiries, suppliers, blog posts, promotions, website content, analytics, backup.
    Pure functions only (no screen code), so they can be tested on their own. */
-import { esc, slugify, validDay, istToday, isImageRef } from "./lib.js";
+import { esc, slugify, validDay, istToday, isImageRef, tidyCity, subState, isLive } from "./lib.js";
 
 /* =====================  roles  ===================== */
 export const KNOWN_ROLES = ["owner", "editor", "support"];
@@ -208,3 +208,196 @@ export function mdToHtml(md) {
 
 /* Words and minutes, the same way the blog layout counts (200 words a minute). */
 export const readMinutes = md => Math.max(1, Math.ceil(String(md || "").trim().split(/\s+/).filter(Boolean).length / 200));
+
+
+/* =====================  Phase 4: promotions  ===================== */
+export const PROMO_STATUS = { planned: "Planned", active: "Active", completed: "Completed", cancelled: "Cancelled" };
+export const PROMO_CHANNEL = { instagram: "Baker’s Bridge Instagram", featured: "Website featured listing", ads: "Website advertising placement", other: "Other approved channel" };
+
+export const emptyPromo = (now = Date.now()) => ({
+  bakerId: "", bakerName: "", title: "", channels: [], otherChannel: "", images: [], startDate: istToday(now), endDate: "",
+  status: "planned", notes: "", result: "", completedOn: "", history: [], createdAt: 0, updatedAt: 0
+});
+
+export function validatePromo(f, now = Date.now()) {
+  const e = {}, today = istToday(now);
+  if (!f.bakerId) e.bakerId = "Choose the baker this campaign is for.";
+  const title = String(f.title || "").trim();
+  if (!title) e.title = "Enter the campaign title."; else if (title.length > 100) e.title = "Keep the title under 100 characters.";
+  const ch = Array.isArray(f.channels) ? f.channels : [];
+  if (!ch.length) e.channels = "Choose at least one channel.";
+  else if (ch.some(c => !PROMO_CHANNEL[c]) || new Set(ch).size !== ch.length) e.channels = "Choose from the listed channels only.";
+  if (ch.includes("other")) { const o = String(f.otherChannel || "").trim(); if (!o) e.otherChannel = "Name the other channel."; else if (o.length > 60) e.otherChannel = "Keep it under 60 characters."; }
+  else if (String(f.otherChannel || "").length > 60) e.otherChannel = "Keep it under 60 characters.";
+  const imgs = Array.isArray(f.images) ? f.images : [];
+  if (imgs.length > 6) e.images = "Add up to 6 pictures."; else if (imgs.some(u => !isImageRef(u))) e.images = "Each picture must be an uploaded image or an https:// link.";
+  if (!validDay(f.startDate)) e.startDate = "Choose the start date.";
+  if (!validDay(f.endDate)) e.endDate = "Choose the end date."; else if (validDay(f.startDate) && f.endDate < f.startDate) e.endDate = "The end date cannot be before the start date.";
+  if (!PROMO_STATUS[f.status]) e.status = "Choose a status.";
+  if (f.status === "completed") {
+    if (!validDay(f.completedOn)) e.completedOn = "Enter the date it was completed.";
+    else if (f.completedOn > today) e.completedOn = "The completion date cannot be in the future.";
+    else if (validDay(f.startDate) && f.completedOn < f.startDate) e.completedOn = "It cannot be completed before it started.";
+  }
+  if (String(f.notes || "").length > 500) e.notes = "Keep the notes under 500 characters.";
+  if (String(f.result || "").length > 500) e.result = "Keep this under 500 characters.";
+  return e;
+}
+
+/* New status plus one more history line. Does nothing if the status is the same. */
+export function promoStatus(cur, status, note = "", who = {}, now = Date.now()) {
+  if (!PROMO_STATUS[status] || cur.status === status) return cur;
+  const history = [...(cur.history || []), { at: now, from: cur.status || "", to: status, note: String(note || "").slice(0, 200), by: who.uid || "", byEmail: who.email || "" }].slice(-100);
+  const completedOn = status === "completed" ? (cur.completedOn || istToday(now)) : "";
+  return { ...cur, status, history, completedOn, updatedAt: now };
+}
+
+/* A gentle reminder, never an automatic change. */
+export function promoReminder(p, today = istToday()) {
+  if (p.status === "planned" && validDay(p.startDate) && p.startDate <= today) return "Start date reached. Mark it Active when it starts.";
+  if (p.status === "active" && validDay(p.endDate) && p.endDate < today) return "End date passed. Mark it Completed (or Cancelled).";
+  return "";
+}
+
+/* =====================  Phase 4: website content  ===================== */
+export const LINK_RE = /^(https:\/\/[^\s<>"'\\]{3,300}|\/(?!\/)[^\s<>"'\\]{0,299}|#[A-Za-z][A-Za-z0-9_-]{0,60})$/;
+
+export const emptyContent = () => ({
+  announcement: { active: false, text: "", linkLabel: "", linkUrl: "", start: "", end: "" },
+  banner: { active: false, heading: "", text: "", image: "", imageAlt: "", buttonLabel: "", buttonUrl: "", start: "", end: "" },
+  articles: [], updatedAt: 0, updatedBy: ""
+});
+/* Stored content merged over the defaults, so a missing field never breaks a screen. */
+export function mergeContent(d) {
+  const base = emptyContent(), x = d && typeof d === "object" ? d : {};
+  const pick = (b, o) => Object.fromEntries(Object.keys(b).map(k => [k, typeof b[k] === "boolean" ? !!(o && o[k] === true) : typeof b[k] === "string" ? (o && typeof o[k] === "string" ? o[k] : "") : b[k]]));
+  return { announcement: pick(base.announcement, x.announcement), banner: pick(base.banner, x.banner), articles: Array.isArray(x.articles) ? x.articles.slice(0, 3).map(a => ({ slug: String(a.slug || ""), title: String(a.title || ""), description: String(a.description || ""), image: String(a.image || ""), imageAlt: String(a.imageAlt || "") })) : [],
+    updatedAt: Number(x.updatedAt) || 0, updatedBy: typeof x.updatedBy === "string" ? x.updatedBy : "" };
+}
+
+export const inWindow = (start, end, today = istToday()) => (!start || start <= today) && (!end || end >= today);
+
+export function validateContent(c, { posts = [], today = istToday() } = {}) {
+  const e = {}, a = c.announcement || {}, b = c.banner || {};
+  const link = (label, url, kLabel, kUrl) => {
+    if (String(label).length > 30) e[kLabel] = "Keep the button words under 30 characters.";
+    if (url && !LINK_RE.test(url)) e[kUrl] = "Use a full https:// link, a page on this site starting with /, or #section.";
+    else if (String(url).length > 300) e[kUrl] = "That link is too long.";
+    if (url && !String(label).trim()) e[kLabel] = "Add the words for the button.";
+    if (!url && String(label).trim()) e[kUrl] = "Add the link for the button.";
+  };
+  const window_ = (s, en, kS, kE) => {
+    if (s && !validDay(s)) e[kS] = "Choose a valid start date.";
+    if (en && !validDay(en)) e[kE] = "Choose a valid end date.";
+    if (s && en && validDay(s) && validDay(en) && en < s) e[kE] = "The end date cannot be before the start date.";
+  };
+  const t = String(a.text || "").trim();
+  if (a.active && !t) e.ann_text = "Write the announcement, or switch it off."; else if (t.length > 140) e.ann_text = "Keep the announcement under 140 characters.";
+  link(a.linkLabel || "", a.linkUrl || "", "ann_linkLabel", "ann_linkUrl"); window_(a.start, a.end, "ann_start", "ann_end");
+  const h = String(b.heading || "").trim();
+  if (b.active && !h) e.ban_heading = "Write the banner heading, or switch it off."; else if (h.length > 80) e.ban_heading = "Keep the heading under 80 characters.";
+  if (String(b.text || "").length > 220) e.ban_text = "Keep the banner text under 220 characters.";
+  if (b.image && !isImageRef(b.image)) e.ban_image = "The picture must be an uploaded image or an https:// link.";
+  else if (b.image && !LINK_RE.test(b.image)) e.ban_image = "The picture link cannot contain spaces. Upload the picture again.";
+  if (b.image && !String(b.imageAlt || "").trim()) e.ban_imageAlt = "Describe the picture (for Google and screen readers).";
+  if (String(b.imageAlt || "").length > 150) e.ban_imageAlt = "Keep the picture description under 150 characters.";
+  link(b.buttonLabel || "", b.buttonUrl || "", "ban_buttonLabel", "ban_buttonUrl"); window_(b.start, b.end, "ban_start", "ban_end");
+  const arts = Array.isArray(c.articles) ? c.articles : [];
+  if (arts.length > 3) e.articles = "Choose up to 3 articles.";
+  else {
+    const liveSlugs = new Set(posts.filter(p => postState(p, today).kind === "live").map(p => p.slug));
+    const missing = arts.filter(x => !liveSlugs.has(x.slug));
+    if (missing.length) e.articles = `“${missing[0].title || missing[0].slug}” is not published on the website. Remove it, or publish it first.`;
+    else if (new Set(arts.map(x => x.slug)).size !== arts.length) e.articles = "The same article is chosen twice.";
+  }
+  return e;
+}
+
+/* Which parts are visible to visitors today. */
+export function contentLive(c, today = istToday()) {
+  const a = c.announcement || {}, b = c.banner || {};
+  return { announcement: !!(a.active && String(a.text || "").trim() && inWindow(a.start, a.end, today)), banner: !!(b.active && String(b.heading || "").trim() && inWindow(b.start, b.end, today)), articles: (c.articles || []).length };
+}
+
+export const articleCard = p => ({ slug: p.slug, title: p.title, description: p.description || "", image: p.image || "", imageAlt: p.imageAlt || "" });
+
+/* =====================  Phase 4: analytics  ===================== */
+const monthOf = ts => new Date(ts + 19800000).toISOString().slice(0, 7);
+export function lastMonths(n = 6, now = Date.now()) {
+  const [y, m] = monthOf(now).split("-").map(Number), out = [];
+  for (let i = n - 1; i >= 0; i--) { const t = y * 12 + (m - 1) - i; out.push(`${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, "0")}`); }
+  return out;
+}
+const tally = (list, key) => { const o = {}; for (const x of list) { const k = key(x); if (k !== undefined && k !== "") o[k] = (o[k] || 0) + 1; } return o; };
+const top = (obj, n = 8) => Object.entries(obj).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)).slice(0, n);
+
+/* Everything on the Analytics page, worked out from the saved records. Nothing here is estimated:
+   money is only what was typed in when a subscription was activated or renewed. */
+export function analyze({ bakers = [], cities = [], vendors = [], enquiries = [], posts = [], promos = [] }, now = Date.now()) {
+  const today = istToday(now), months = lastMonths(6, now);
+  const subs = bakers.map(b => subState(b, today).kind);
+  const byCity = {}; for (const b of bakers) { const c = tidyCity(b.city) || "No city"; (byCity[c] = byCity[c] || { city: c, total: 0, live: 0 }); byCity[c].total++; if (isLive(b)) byCity[c].live++; }
+  for (const c of cities) { const k = tidyCity(c.name); byCity[k] = byCity[k] || { city: k, total: 0, live: 0 }; byCity[k].limit = c.slotLimit; byCity[k].status = c.status; }
+  const cityRows = Object.values(byCity).map(r => ({ ...r, free: r.limit != null ? Math.max(0, r.limit - r.live) : null })).sort((a, b) => b.total - a.total || a.city.localeCompare(b.city));
+  const pays = [];
+  for (const b of bakers) for (const h of (b.subscription && b.subscription.history) || []) if ((h.action === "activated" || h.action === "renewed") && Number(h.amount) > 0) pays.push({ bakerId: b.id, name: b.name, at: Number(h.at) || 0, amount: Number(h.amount), action: h.action, startDate: h.startDate || "", expiryDate: h.expiryDate || "" });
+  const payMonth = tally(pays, p => monthOf(p.at)), paySum = {}; for (const p of pays) paySum[monthOf(p.at)] = (paySum[monthOf(p.at)] || 0) + p.amount;
+  const prodCounts = bakers.map(b => ({ name: b.name, count: (b.products || []).length }));
+  const liveBakers = bakers.filter(isLive);
+  const enqLinked = tally(enquiries.filter(q => q.bakerId), q => (bakers.find(b => b.id === q.bakerId) || {}).name || q.interest || q.bakerId);
+  const kinds = posts.map(p => postState(p, today).kind);
+  const livePosts = posts.filter(p => postState(p, today).kind === "live");
+  const mm = (list, f) => months.map(m => ({ month: m, value: list.filter(x => String(f(x)).slice(0, 7) === m).length }));
+  const promoBakers = tally(promos, p => (bakers.find(b => b.id === p.bakerId) || {}).name || p.bakerName || p.bakerId);
+  const chan = {}; for (const p of promos) for (const c of p.channels || []) chan[c] = (chan[c] || 0) + 1;
+  return {
+    bakers: { total: bakers.length, live: liveBakers.length, verified: bakers.filter(b => b.verification && b.verification.status === "verified").length, available: bakers.filter(b => b.available).length,
+      activeSubs: subs.filter(k => k === "active" || k === "due").length, due: subs.filter(k => k === "due").length, expired: subs.filter(k => k === "expired").length, basic: bakers.filter(b => b.plan === "basic_growth").length },
+    cities: cityRows,
+    revenue: { records: pays.length, total: pays.reduce((a, p) => a + p.amount, 0), thisMonth: paySum[months[months.length - 1]] || 0,
+      byMonth: months.map(m => ({ month: m, value: paySum[m] || 0, count: payMonth[m] || 0 })), recent: [...pays].sort((a, b) => b.at - a.at).slice(0, 8) },
+    products: { total: bakers.reduce((a, b) => a + (b.products || []).length, 0), onLive: liveBakers.reduce((a, b) => a + (b.products || []).length, 0), bakersWithNone: bakers.filter(b => !(b.products || []).length).length, perBaker: prodCounts.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)).slice(0, 8) },
+    enquiries: { total: enquiries.length, byStatus: tally(enquiries, q => q.status), byType: tally(enquiries, q => q.type), bySource: tally(enquiries, q => q.source), byMonth: mm(enquiries, q => q.date), topBakers: top(enqLinked, 5) },
+    suppliers: { total: vendors.length, approved: vendors.filter(v => v.status === "approved").length, pending: vendors.filter(v => v.status === "pending").length, byCategory: tally(vendors, v => v.category) },
+    blog: { total: posts.length, live: kinds.filter(k => k === "live").length, scheduled: kinds.filter(k => k === "scheduled").length, drafts: kinds.filter(k => k === "draft").length, byMonth: mm(livePosts, p => p.date) },
+    promos: { total: promos.length, byStatus: tally(promos, p => p.status), byChannel: chan, topBakers: top(promoBakers, 5), months }
+  };
+}
+
+/* =====================  Phase 4: backup and "can the old admin be retired?"  ===================== */
+export function buildBackup(d, who = {}, now = Date.now()) {
+  const keys = ["bakers", "cities", "vendors", "enquiries", "posts", "promos"];
+  const out = { app: "Baker’s Bridge admin backup", format: 1, exportedAt: new Date(now).toISOString(), exportedBy: who.email || "", note: "Private. Contains baker contact details and customer enquiries. Do not share or upload this file." };
+  out.counts = Object.fromEntries(keys.map(k => [k, (d[k] || []).length]));
+  for (const k of keys) out[{ posts: "blog_posts", promos: "promotions" }[k] || k] = d[k] || [];
+  out.homepage_content = d.content || null; out.published_bakers_copy = d.snap || null;
+  out.notIncluded = Array.isArray(d.incomplete) ? d.incomplete : [];   // collections that could not be read, so they are NOT in this file
+  return out;
+}
+export const backupName = (now = Date.now()) => `bakers-bridge-backup-${istToday(now)}.json`;
+
+/* input: bakers, legacyBakers, posts, legacyPosts, snap, session {backupAt, securityOk}, web {blogUp:{slug:bool}|null, fallbackIds:[...]|null}.
+   Returns lines for the "Retire the old admin" checklist. state: pass | fail | todo. */
+export function readiness({ bakers = [], legacyBakers = [], posts = [], legacyPosts = [], snap = null, session = {}, web = {}, now = Date.now() }) {
+  const L = [], line = (id, state, title, detail = "") => L.push({ id, state, title, detail });
+  const have = new Set(bakers.map(b => b.id)), missing = legacyBakers.filter(b => !have.has(b.id));
+  if (!legacyBakers.length) line("bakers", "todo", "Bakers from the old admin", "The list of old bakers could not be loaded here.");
+  else line("bakers", missing.length ? "fail" : "pass", missing.length ? `${missing.length} baker${missing.length === 1 ? "" : "s"} from the old admin ${missing.length === 1 ? "is" : "are"} not in the new admin` : `All ${legacyBakers.length} bakers from the old admin are in the new admin`, missing.length ? "Missing: " + missing.map(b => b.name).join(", ") + ". Use Import from the old admin." : "");
+  const bad = [];
+  for (const lp of legacyPosts) { const sp = posts.find(p => p.id === lp.id); if (!sp) bad.push(`${lp.title} (not moved)`); else if (diffPost(lp, sp).length) bad.push(`${lp.title} (differs)`); }
+  if (!legacyPosts.length) line("posts", "todo", "Blog posts from the old admin", "The list of old posts could not be loaded here.");
+  else line("posts", bad.length ? "fail" : "pass", bad.length ? `${bad.length} old blog post${bad.length === 1 ? "" : "s"} not matching` : `All ${legacyPosts.length} old blog posts are here and match the originals`, bad.join("; "));
+  const live = bakers.filter(isLive).length;
+  line("snap", !snap ? "fail" : snap.count === live ? "pass" : "fail", !snap ? "The website's baker list has not been published" : snap.count === live ? `The website's baker list is up to date (${live} shown)` : "The website's baker list is out of date", !snap ? "Press Publish to website on the Dashboard." : snap.count === live ? "" : `The website shows ${snap.count} but ${live} should be live. Press Publish to website.`);
+  line("security", session.securityOk === true ? "pass" : session.securityOk === false ? "fail" : "todo", session.securityOk === true ? "The security check passed in this visit" : session.securityOk === false ? "The security check found a problem" : "Run the security check in this visit", session.securityOk === null || session.securityOk === undefined ? "Press “Run security check” below." : "");
+  line("backup", session.backupAt ? "pass" : "todo", session.backupAt ? "A backup was downloaded in this visit" : "Download a backup in this visit", session.backupAt ? "" : "Press “Download a full backup” above and keep the file safe.");
+  if (web.blogUp) { const down = legacyPosts.filter(p => web.blogUp[p.slug] === false); line("blogweb", down.length ? "fail" : "pass", down.length ? `${down.length} old blog address${down.length === 1 ? "" : "es"} did not open` : "All the old blog addresses open on the website", down.map(p => "/blog/" + p.slug + "/").join(", ")); }
+  else line("blogweb", "todo", "Old blog addresses open on the website", "Press “Check the website” to test them.");
+  if (web.fallbackIds) {
+    const want = bakers.filter(isLive).map(b => b.id).sort().join("|"), got = [...web.fallbackIds].sort().join("|"), same = want === got;
+    line("fallback", same ? "pass" : "fail", same ? "The backup baker list on the website (bakers.json) matches" : "The backup baker list on the website (bakers.json) is different",
+      same ? "" : `It lists ${web.fallbackIds.length} baker${web.fallbackIds.length === 1 ? "" : "s"}; ${live} should be live. It is only used if Firebase cannot be reached. The nightly job refreshes it, or run “Refresh baker backup list” in GitHub, Actions.`);
+  }
+  else line("fallback", "todo", "The backup baker list on the website (bakers.json) matches", "Press “Check the website” to test it.");
+  return L;
+}

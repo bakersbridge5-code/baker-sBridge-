@@ -9,6 +9,10 @@ import { citiesPage } from "./cities.js";
 import { enquiriesPage } from "./enquiries.js";
 import { vendorsPage } from "./vendors.js";
 import { blogPage } from "./blog.js";
+import { promotionsPage } from "./promotions.js";
+import { analyticsPage } from "./analytics.js";
+import { contentPage, resetContentDraft } from "./content.js";
+import { backupSection, retireSection, refreshRetire } from "./retire.js";
 import { canOpen, KNOWN_ROLES, ROLE_NOTE, enquiryCounts, postState } from "./lib-content.js";
 
 const root = $("#root");
@@ -31,13 +35,8 @@ const ICON = {
 const NAV = [
   ["dashboard", "Dashboard", 0], ["bakers", "Bakers", 0], ["enquiries", "Enquiries", 0], ["vendors", "Vendors / Suppliers", 0],
   ["products", "Products", 0], ["cities", "Cities", 0], ["plans", "Plans & Subscriptions", 0], ["blog", "Blog Management", 0],
-  ["promotions", "Promotions", 4], ["analytics", "Analytics", 4], ["content", "Website Content", 4], ["settings", "Admin Settings", 0]
+  ["promotions", "Promotions", 0], ["analytics", "Analytics", 0], ["content", "Website Content", 0], ["settings", "Admin Settings", 0]
 ];
-const SOON = {
-  promotions: ["Create campaigns for a baker with dates, images and channels.", "Keep a promotion history for every baker."],
-  analytics: ["Charts of real records: bakers by city, verified, available, subscriptions, products and enquiries.", "Revenue records are shown as recorded payments, never as estimates."],
-  content: ["Homepage banners, featured bakers and suppliers, announcements and featured articles."]
-};
 
 /* ---------- screens ---------- */
 const brand = `<div class="brand"><span class="bb" aria-hidden="true">BB</span><div><b>Baker’s Bridge</b><small>Admin</small></div></div>`;
@@ -139,12 +138,6 @@ function dashboard(el) {
   $("#dPub", el).onclick = async e => { await publishNow(e.currentTarget); dashboard(el); };
 }
 
-function soon(el, key) {
-  const [, title, ph] = NAV.find(n => n[0] === key);
-  el.innerHTML = `<div class="page-head"><div><h1>${esc(title)}</h1><p class="sub">Coming in Phase ${ph}.</p></div></div>
-    <section class="cs panel"><h2>What this section will do</h2><ul class="bul">${SOON[key].map(t => `<li>${esc(t)}</li>`).join("")}</ul><p class="hint">Nothing is stored here yet, and no numbers are shown until the section is built.</p></section>`;
-}
-
 async function importPage(el) {
   el.innerHTML = `<div class="page-head"><div><h1>Import from the old admin</h1><p class="sub">Copies the baker records from your old admin page (the Markdown files) into Firebase, then checks them against the originals.</p></div></div><div id="impBody" class="cs panel">Loading the old records…</div>`;
   const body = $("#impBody", el);
@@ -177,24 +170,26 @@ async function importPage(el) {
 
 async function settings(el) {
   const ready = uploadReady(), owner = S.admin.role === "owner";
-  el.innerHTML = `<div class="page-head"><div><h1>Admin Settings</h1><p class="sub">Your account, admin team and a security check.</p></div></div>
+  el.innerHTML = `<div class="page-head"><div><h1>Admin Settings</h1><p class="sub">Your account, admin team, backup and a security check.</p></div></div>
     <div class="grid2">
     <section class="cs panel"><h2>Your account</h2><dl class="kv"><dt>Email</dt><dd>${esc(S.user.email)}</dd><dt>Role</dt><dd>${esc(S.admin.role)} <small>${esc(ROLE_NOTE[S.admin.role] || "")}</small></dd><dt>Account ID</dt><dd><code>${esc(S.user.uid)}</code></dd></dl>
       <div class="actions"><button type="button" class="btn ghost" id="sReset">Email me a password reset link</button><button type="button" class="btn ghost" id="sOut">Sign out</button></div><p class="note" id="sMsg" role="status"></p></section>
     <section class="cs panel"><h2>Connections</h2><dl class="kv"><dt>Firebase project</dt><dd><code>${esc(FIREBASE.projectId)}</code></dd>
       <dt>Image upload</dt><dd>${ready ? `<span class="chip ok">Ready</span>` : `<span class="chip warn">Not set up</span> Add the Cloudinary cloud name and upload preset in <code>config.js</code>. Until then, paste image links.`}</dd></dl></section></div>
     ${owner ? `<section class="cs panel"><h2>Admin team</h2><div id="teamBox">Loading…</div></section>
+    <section class="cs panel" id="bkBox"></section>
     <section class="cs panel"><h2>Security check</h2><p>Tests your live Firebase rules from the outside, the way a stranger on the internet would. Run it after you publish the rules.</p>
-      <div class="actions"><button type="button" class="btn gold" id="sCheck">Run security check</button></div><ul class="checks" id="chkList" aria-live="polite"></ul></section>` : ""}`;
+      <div class="actions"><button type="button" class="btn gold" id="sCheck">Run security check</button></div><ul class="checks" id="chkList" aria-live="polite"></ul></section>
+    <section class="cs panel" id="rtBox"></section>` : ""}`;
   $("#sOut", el).onclick = () => S.be.signOut();
   $("#sReset", el).onclick = async e => { await busy(e.currentTarget, async () => { try { await S.be.resetPassword(S.user.email); $("#sMsg", el).textContent = "Reset link sent. Check your inbox and spam folder."; } catch (x) { fail(x); } }, "Sending…"); };
-  if (owner) { $("#sCheck", el).onclick = e => busy(e.currentTarget, () => runChecks($("#chkList", el)), "Checking…"); drawTeam($("#teamBox", el)); }
+  if (owner) { $("#sCheck", el).onclick = e => busy(e.currentTarget, () => runChecks($("#chkList", el)), "Checking…"); drawTeam($("#teamBox", el)); backupSection($("#bkBox", el)); retireSection($("#rtBox", el)); }
 }
 
 async function drawTeam(box) {
   let admins; try { admins = await S.be.listAdmins(); } catch (e) { box.innerHTML = `<p class="ferr show">${esc(friendly(e))}</p>`; return; }
-  box.innerHTML = `<table class="tbl"><thead><tr><th>Email</th><th>Role</th><th>Status</th><th>Account ID</th><th></th></tr></thead><tbody>${admins.map(a => `<tr><td>${esc(a.email || "—")}</td><td>${esc(a.role)}</td><td>${a.active ? `<span class="chip ok">Active</span>` : `<span class="chip bad">Off</span>`}</td><td><code>${esc(a.id)}</code></td>
-    <td class="tact">${a.id === S.user.uid ? "<small>You</small>" : `<button type="button" class="btn ghost sm" data-uid="${esc(a.id)}">${a.active ? "Switch off" : "Switch on"}</button>`}</td></tr>`).join("")}</tbody></table>
+  box.innerHTML = `<div class="tablewrap"><table class="tbl"><thead><tr><th>Email</th><th>Role</th><th>Status</th><th>Account ID</th><th></th></tr></thead><tbody>${admins.map(a => `<tr><td>${esc(a.email || "—")}</td><td>${esc(a.role)}</td><td>${a.active ? `<span class="chip ok">Active</span>` : `<span class="chip bad">Off</span>`}</td><td><code>${esc(a.id)}</code></td>
+    <td class="tact">${a.id === S.user.uid ? "<small>You</small>" : `<button type="button" class="btn ghost sm" data-uid="${esc(a.id)}">${a.active ? "Switch off" : "Switch on"}</button>`}</td></tr>`).join("")}</tbody></table></div>
     <form id="admForm" class="inline" novalidate><h3>Add an admin</h3><p class="hint">The person must first have a Firebase sign-in (Authentication, Users). Copy their account ID from there. Roles: owner can do everything; editor writes and publishes the blog (and sees nothing else); support keeps the enquiry log (and sees bakers and suppliers only to pick names).</p>
       <div class="three">${fld("aUid", "Account ID", `<input id="aUid" autocomplete="off">`)}${fld("aEmail", "Email", `<input id="aEmail" type="email" autocomplete="off">`)}${fld("aRole", "Role", `<select id="aRole"><option value="editor">editor</option><option value="support">support</option><option value="owner">owner</option></select>`)}</div>
       <button type="submit" class="btn ghost" id="aBtn">Add admin</button></form>`;
@@ -214,7 +209,7 @@ async function drawTeam(box) {
 async function runChecks(list) {
   const base = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents`, key = "key=" + encodeURIComponent(FIREBASE.apiKey);
   const items = [];
-  const add = (state, name, detail = "") => { items.push([state, name, detail]); list.innerHTML = items.map(([s, n, d]) => `<li class="${s}"><span class="dot" aria-hidden="true"></span><div><b>${esc(n)}</b><span class="sr"> ${s === "pass" ? "passed" : s === "fail" ? "failed" : "needs attention"}.</span>${d ? `<small>${esc(d)}</small>` : ""}</div></li>`).join(""); };
+  const add = (state, name, detail = "", soft = false) => { items.push([state, name, detail, soft]); list.innerHTML = items.map(([s, n, d]) => `<li class="${s}"><span class="dot" aria-hidden="true"></span><div><b>${esc(n)}</b><span class="sr"> ${s === "pass" ? "passed" : s === "fail" ? "failed" : "needs attention"}.</span>${d ? `<small>${esc(d)}</small>` : ""}</div></li>`).join(""); };
   const call = async (method, path, body) => {
     try { const r = await fetch(`${base}/${path}${path.includes("?") ? "&" : "?"}${key}`, { method, cache: "no-store", headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined }); return r.status; }
     catch (e) { return 0; }
@@ -232,7 +227,7 @@ async function runChecks(list) {
   try { await S.be.listBakers(); add("pass", "Admin can read baker records"); } catch (e) { add("fail", "Admin can read baker records", friendly(e)); }
   const s = await call("GET", "site_content/bakers_snapshot");
   add(s === 200 ? "pass" : s === 404 ? "warn" : s === 0 ? "warn" : "fail", "The website can read the published bakers list",
-    s === 200 ? "" : s === 404 ? "Allowed, but nothing is published yet. Press Publish to website." : s === 403 ? "The rules refused it. Publish the security rules." : s === 0 ? "Your browser could not reach Firebase to run this check." : "Unexpected answer (" + s + ").");
+    s === 200 ? "" : s === 404 ? "Allowed, but nothing is published yet. Press Publish to website." : s === 403 ? "The rules refused it. Publish the security rules." : s === 0 ? "Your browser could not reach Firebase to run this check." : "Unexpected answer (" + s + ").", s === 404);
   await mustRefuse("Strangers cannot read baker records", "GET", "bakers");
   await mustRefuse("Strangers cannot read admin accounts", "GET", "admin_users");
   await mustRefuse("Strangers cannot read cities", "GET", "cities");
@@ -240,16 +235,25 @@ async function runChecks(list) {
   await mustRefuse("Strangers cannot read enquiries", "GET", "enquiries");
   await mustRefuse("Strangers cannot read suppliers", "GET", "vendors");
   await mustRefuse("Strangers cannot list blog drafts", "GET", "blog_posts");
-  for (const [name, fn] of [["enquiries", () => S.be.listEnquiries()], ["suppliers", () => S.be.listVendors()], ["blog posts", () => S.be.listPosts()]]) {
+  await mustRefuse("Strangers cannot read promotions", "GET", "promotions");
+  for (const [name, fn] of [["enquiries", () => S.be.listEnquiries()], ["suppliers", () => S.be.listVendors()], ["blog posts", () => S.be.listPosts()], ["promotions", () => S.be.listPromotions()]]) {
     try { await fn(); add("pass", `Admin can read ${name} (latest rules are published)`); } catch (e) { add("fail", `Admin can read ${name}`, "The latest security rules are not published yet. Paste the new firestore.rules into Firestore, Rules, and press Publish."); }
   }
   try {
     const r = await fetch(`${base}:runQuery?${key}`, { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "blog_posts" }], where: { fieldFilter: { field: { fieldPath: "status" }, op: "EQUAL", value: { stringValue: "published" } } }, limit: 1 } }) });
     add(r.status === 200 ? "pass" : "fail", "The blog sync job can read published posts", r.status === 200 ? "" : r.status === 403 ? "The rules refused it. Publish the latest security rules, otherwise published posts cannot reach the website." : "Unexpected answer (" + r.status + ").");
   } catch (e) { add("warn", "The blog sync job can read published posts", "Your browser could not reach Firebase to run this check."); }
+  const h = await call("GET", "site_content/homepage");
+  add(h === 200 || h === 404 ? "pass" : h === 0 ? "warn" : "fail", "The website can read the homepage content", h === 200 ? "" : h === 404 ? "Allowed. Nothing has been saved in Website Content yet." : h === 403 ? "The rules refused it. Publish the latest security rules." : h === 0 ? "Your browser could not reach Firebase to run this check." : "Unexpected answer (" + h + ").");
+  try { await S.be.getContent(); add("pass", "Admin can read the homepage content (latest rules are published)"); } catch (e) { add("fail", "Admin can read the homepage content", friendly(e)); }
   const w = await mustRefuse("Strangers cannot write anything", "PATCH", "_probe/check", { fields: { t: { stringValue: "probe" } } });
   if (w >= 200 && w < 300) await call("DELETE", "_probe/check");
-  add(uploadReady() ? "pass" : "warn", "Image upload is set up", uploadReady() ? "" : "Add the Cloudinary details in config.js. You can still paste image links.");
+  const w2 = await mustRefuse("Strangers cannot change the website content", "PATCH", "site_content/_probe", { fields: { t: { stringValue: "probe" } } });
+  if (w2 >= 200 && w2 < 300) await call("DELETE", "site_content/_probe");
+  add(uploadReady() ? "pass" : "warn", "Image upload is set up", uploadReady() ? "" : "Add the Cloudinary details in config.js. You can still paste image links.", true);
+  // one overall answer for the "retire the old admin" checklist: any failure, or any security check that could not run, means "not yet"
+  S.securityOk = !items.some(([st, , , soft]) => st === "fail" || (st === "warn" && !soft));
+  refreshRetire();
 }
 
 /* ---------- router ---------- */
@@ -268,9 +272,12 @@ function route() {
   else if (r === "enquiries") enquiriesPage(el);
   else if (r === "vendors") vendorsPage(el);
   else if (r === "blog") blogPage(el);
+  else if (r === "promotions") promotionsPage(el);
+  else if (r === "analytics") analyticsPage(el);
+  else if (r === "content") contentPage(el);
   else if (r === "settings") settings(el);
   else if (r === "import") importPage(el);
-  else soon(el, r);
+  else dashboard(el);
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
@@ -286,11 +293,15 @@ async function loadAll() {
   if (owner) await soft("cities", "citiesError", () => S.be.listCities(), (a, b) => String(a.name).localeCompare(String(b.name)));
   if (owner || role === "support") { await soft("vendors", "vendorsError", () => S.be.listVendors()); await soft("enquiries", "enquiriesError", () => S.be.listEnquiries()); }
   if (owner || role === "editor") await soft("posts", "postsError", () => S.be.listPosts());
+  if (owner) {
+    await soft("promos", "promosError", () => S.be.listPromotions());
+    try { S.content = await S.be.getContent(); S.contentError = false; } catch (e) { console.error(e); S.content = null; S.contentError = true; }
+  }
   if (owner) { try { S.snap = await S.be.getSnapshotMeta(); } catch (e) { S.snap = null; } }
   S.loaded = true;
 }
 async function onAuth(user) {
-  S.user = user; S.admin = null; S.loaded = false;
+  S.user = user; S.admin = null; S.loaded = false; S.backupAt = 0; S.securityOk = null; resetContentDraft();
   if (!user) { showLogin(); return; }
   root.innerHTML = `<main class="center"><p class="boot" role="status">Loading…</p></main>`;
   try { S.admin = await S.be.getAdmin(user.uid); } catch (e) { console.error(e); showGate("error", friendly(e)); return; }

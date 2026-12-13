@@ -21,7 +21,11 @@ export const S = {
   vendors: [],         // supplier records (Phase 3)
   enquiries: [],       // enquiry log (Phase 3)
   posts: [],           // blog posts, drafts included (Phase 3)
-  vendorsError: false, enquiriesError: false, postsError: false,   // same idea as citiesError, for each new collection
+  promos: [],          // promotion campaigns (Phase 4)
+  content: null,       // website content record site_content/homepage (Phase 4), or null when never saved
+  vendorsError: false, enquiriesError: false, postsError: false, promosError: false, contentError: false,   // same idea as citiesError, for each new collection
+  backupAt: 0,         // when a backup was downloaded in this session
+  securityOk: null,    // result of the last security check in this session: true / false / null (not run)
   snap: null,          // { generatedAt, count, size } of the published copy
   loaded: false,
   view: store.get("bb.view") === "table" ? "table" : "cards",
