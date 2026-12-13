@@ -35,7 +35,7 @@ export async function uploadImage(file) {
   if (!r.ok || !j.secure_url) throw new Error("UPLOAD_FAILED:" + ((j.error && j.error.message) || r.status));
   return j.secure_url;
 }
-const uploadMsg = e => {
+export const uploadMsg = e => {
   const m = String(e && e.message || e);
   if (m === "UPLOAD_NOT_READY") return "Image upload is not set up yet. Add the Cloudinary cloud name and upload preset in config.js, or paste an image link instead.";
   if (m === "NOT_IMAGE") return "Please choose a PNG, JPG or WebP picture.";
@@ -45,7 +45,7 @@ const uploadMsg = e => {
 };
 
 /* An image field: preview, upload button, remove, and "paste a link". The value lives in a hidden input. */
-function imageField(id, label, value, { shape = "square", required = false } = {}) {
+export function imageField(id, label, value, { shape = "square", required = false } = {}) {
   return `<div class="fld imgw" data-img="${id}">
     <label>${label}${required ? "" : " <span class=\"opt\">(optional)</span>"}</label>
     <div class="imgrow">
@@ -63,7 +63,7 @@ function imageField(id, label, value, { shape = "square", required = false } = {
     <p class="ferr" id="e_${id}" role="alert"></p>
   </div>`;
 }
-function wireImageFields(root) {
+export function wireImageFields(root) {
   $$(".imgw", root).forEach(w => {
     const hid = $("input[type=hidden]", w), prev = $(".imgprev", w), st = $(".imgstate", w), pick = $(".imgpick", w), rm = $(".imgrm", w), file = $(".imgfile", w);
     const show = v => {
@@ -332,7 +332,7 @@ export function openProducts(id, done) {
       await busy($("#pSave", d), async () => { try { await save(arr, `${np.title} saved.`); edit = null; list(); } catch (err) { fail(err, "Could not save."); } }, "Saving…");
     });
   };
-  d.addEventListener("close", () => { if (done) done(); }, { once: true });
+  const hash0 = location.hash; d.addEventListener("close", () => { if (done && location.hash === hash0) done(); }, { once: true });
   list(); d.showModal();
 }
 

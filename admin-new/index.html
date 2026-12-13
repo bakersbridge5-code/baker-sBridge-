@@ -17,6 +17,14 @@
 <div id="toasts" role="status" aria-live="polite"></div>
 <dialog id="dlg" aria-label="Editor"></dialog>
 <dialog id="dlgConfirm" aria-label="Please confirm"></dialog>
+<script>
+/* If the admin cannot start (for example, the browser kept an older copy of one file), say what to do instead of showing "Loading" forever. */
+(function () {
+  var msg = function () { var b = document.querySelector(".boot"); if (b) b.textContent = "The admin did not start. Press Ctrl+Shift+R to reload it fresh (on a phone, close this tab and open the page again). If it still does not start, wait 10 minutes and try again."; };
+  window.addEventListener("error", function () { setTimeout(msg, 300); });
+  setTimeout(msg, 12000);
+})();
+</script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

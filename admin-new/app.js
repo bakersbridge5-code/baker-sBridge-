@@ -6,6 +6,10 @@ import { bakersPage, productsPage, uploadReady, openEditor } from "./bakers.js";
 import { normalize, publishNow } from "./data.js";
 import { plansPage } from "./plans.js";
 import { citiesPage } from "./cities.js";
+import { enquiriesPage } from "./enquiries.js";
+import { vendorsPage } from "./vendors.js";
+import { blogPage } from "./blog.js";
+import { canOpen, KNOWN_ROLES, ROLE_NOTE, enquiryCounts, postState } from "./lib-content.js";
 
 const root = $("#root");
 
@@ -25,14 +29,11 @@ const ICON = {
   settings: "M12 15a3 3 0 100-6 3 3 0 000 6zM19 12l2-1-2-4-2 1a7 7 0 00-2-1l-.5-2h-4L10 7a7 7 0 00-2 1L6 7 4 11l2 1a7 7 0 000 2l-2 1 2 4 2-1a7 7 0 002 1l.5 2h4l.5-2a7 7 0 002-1l2 1 2-4-2-1a7 7 0 000-2z"
 };
 const NAV = [
-  ["dashboard", "Dashboard", 0], ["bakers", "Bakers", 0], ["enquiries", "Enquiries", 3], ["vendors", "Vendors / Suppliers", 3],
-  ["products", "Products", 0], ["cities", "Cities", 0], ["plans", "Plans & Subscriptions", 0], ["blog", "Blog Management", 3],
+  ["dashboard", "Dashboard", 0], ["bakers", "Bakers", 0], ["enquiries", "Enquiries", 0], ["vendors", "Vendors / Suppliers", 0],
+  ["products", "Products", 0], ["cities", "Cities", 0], ["plans", "Plans & Subscriptions", 0], ["blog", "Blog Management", 0],
   ["promotions", "Promotions", 4], ["analytics", "Analytics", 4], ["content", "Website Content", 4], ["settings", "Admin Settings", 0]
 ];
 const SOON = {
-  enquiries: ["Log each customer enquiry with name, number, type, baker or supplier, message and date.", "Status: New, Contacted, In Progress, Closed.", "Search and filters."],
-  vendors: ["Add and manage suppliers: name, logo, city, address, contact, category and listing status.", "Approve suppliers and control their visibility."],
-  blog: ["Write, edit, draft, publish and unpublish blog posts here.", "Your four existing posts will be moved over, keeping their web addresses.", "Published posts reach the website through a scheduled job."],
   promotions: ["Create campaigns for a baker with dates, images and channels.", "Keep a promotion history for every baker."],
   analytics: ["Charts of real records: bakers by city, verified, available, subscriptions, products and enquiries.", "Revenue records are shown as recorded payments, never as estimates."],
   content: ["Homepage banners, featured bakers and suppliers, announcements and featured articles."]
@@ -82,7 +83,7 @@ function showGate(kind, extra = "") {
       <li>Add three fields: <code>role</code> (string) = <code>owner</code>, <code>active</code> (boolean) = <code>true</code>, <code>email</code> (string) = your email.</li><li>Save, then reload this page.</li></ol>
       <p class="hint">Your account ID:</p><div class="uidrow"><code id="uidBox">${esc(uid)}</code><button type="button" class="btn ghost sm" id="uidCopy">Copy</button></div>`,
     off: `<p>The admin account <b>${esc(email)}</b> is switched off. Ask the owner to switch it on.</p>`,
-    role: `<p>You are signed in as <b>${esc(email)}</b> with the role <b>${esc(S.admin && S.admin.role)}</b>.</p><p>The sections for that role (blog and enquiries) open in a later phase. Only the owner can use this version.</p>`,
+    role: `<p>You are signed in as <b>${esc(email)}</b>, but the role <b>${esc(S.admin && S.admin.role)}</b> is not recognised.</p><p>Ask the owner to change it to <code>owner</code>, <code>editor</code> or <code>support</code> in Admin Settings.</p>`,
     error: `<p>${esc(extra)}</p><button type="button" class="btn gold" id="retry">Try again</button>`
   }[kind];
   root.innerHTML = `<main class="center"><div class="authbox cs wide">${brand}<h1>${kind === "error" ? "Could not load" : "Not an admin yet"}</h1>${body}<div class="actions"><button type="button" class="btn ghost" id="gOut">Sign out</button></div></div></main>`;
@@ -95,7 +96,7 @@ function renderShell() {
   root.innerHTML = `<div class="shell">
     <header class="mbar"><button type="button" id="navBtn" aria-label="Open menu" aria-expanded="false" aria-controls="side">☰</button><span>Baker’s Bridge Admin</span></header>
     <aside class="side" id="side" aria-label="Main menu">${brand}
-      <nav><ul>${NAV.map(([k, t, ph]) => `<li><a href="#/${k}" data-r="${k}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[k]}"/></svg><span>${esc(t)}</span>${ph ? `<em class="ph" title="Coming in Phase ${ph}">Phase ${ph}</em>` : ""}</a></li>`).join("")}</ul></nav>
+      <nav><ul>${NAV.filter(([k]) => canOpen(S.admin.role, k)).map(([k, t, ph]) => `<li><a href="#/${k}" data-r="${k}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[k]}"/></svg><span>${esc(t)}</span>${ph ? `<em class="ph" title="Coming in Phase ${ph}">Phase ${ph}</em>` : ""}</a></li>`).join("")}</ul></nav>
       <div class="who"><span title="${esc(S.user.email)}">${esc(S.user.email)}</span><small>${esc(S.admin.role)}</small><button type="button" class="btn ghost sm" id="outBtn">Sign out</button></div>
     </aside>
     <main id="main" tabindex="-1"><div id="view"></div></main></div>`;
@@ -104,18 +105,32 @@ function renderShell() {
 }
 
 /* ---------- pages ---------- */
+function roleHome(el) {
+  const role = S.admin.role;
+  const cards = role === "editor"
+    ? [["Blog posts", S.posts.length], ["Published", S.posts.filter(p => postState(p).kind === "live").length], ["Scheduled", S.posts.filter(p => postState(p).kind === "scheduled").length], ["Drafts", S.posts.filter(p => p.status !== "published").length]]
+    : (() => { const c = enquiryCounts(S.enquiries); return [["All enquiries", c.total], ["New", c.new], ["Contacted", c.contacted], ["In Progress", c.in_progress], ["Closed", c.closed]]; })();
+  const err = role === "editor" ? S.postsError : S.enquiriesError, go = role === "editor" ? ["#/blog", "Open Blog Management"] : ["#/enquiries", "Open Enquiries"];
+  el.innerHTML = `<div class="page-head"><div><h1>Welcome</h1><p class="sub">You are signed in as <b>${esc(S.user.email)}</b> (${esc(role)}). ${esc(ROLE_NOTE[role] || "")}</p></div></div>
+    ${err ? `<div class="note warn"><b>Some records could not be loaded.</b> Ask the owner to publish the latest Firebase security rules.</div>` : ""}
+    <div class="stats">${cards.map(([k, v]) => `<div class="stat cs"><span>${esc(k)}</span><b>${err ? "—" : v}</b></div>`).join("")}</div>
+    <section class="cs panel"><div class="actions"><a class="btn gold" href="${go[0]}">${go[1]}</a></div></section>`;
+}
+
 function dashboard(el) {
+  if (S.admin.role !== "owner") { roleHome(el); return; }
   const B = S.bakers, n = f => B.filter(f).length, live = n(isLive), sk = B.map(b => subState(b).kind);
   const stats = [["Total bakers", B.length], ["On the website", live], ["Verified", n(b => b.verification.status === "verified")], ["Pending verification", n(b => b.verification.status === "pending")],
     ["Available", n(b => b.available)], ["Unavailable", n(b => !b.available)], ["On Basic Growth", n(b => b.plan === "basic_growth")], ["Renewals due in 7 days", sk.filter(k => k === "due").length], ["Expired subscriptions", sk.filter(k => k === "expired").length],
-    ["Cities set up", S.cities.length], ["Products listed", B.reduce((a, b) => a + b.products.length, 0)]];
+    ["Cities set up", S.cities.length], ["Products listed", B.reduce((a, b) => a + b.products.length, 0)],
+    ["Customer enquiries", S.enquiriesError ? "—" : S.enquiries.length], ["New enquiries", S.enquiriesError ? "—" : enquiryCounts(S.enquiries).new], ["Suppliers", S.vendorsError ? "—" : S.vendors.length],
+    ["Published blog posts", S.postsError ? "—" : S.posts.filter(p => postState(p).kind === "live").length]];
   const st = !S.snap ? ["warn", "Not published yet", "The website is not reading from this admin yet. Press Publish to website."]
     : S.snap.count !== live ? ["warn", "Out of date", `The website shows ${S.snap.count} baker${S.snap.count === 1 ? "" : "s"} but ${live} should be live. Press Publish to website.`]
     : ["ok", "Up to date", `The website shows ${S.snap.count} baker${S.snap.count === 1 ? "" : "s"}. Last published ${fmtDateTime(S.snap.generatedAt)}.`];
   const recent = [...B].filter(b => b.updatedAt).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 6);
   el.innerHTML = `<div class="page-head"><div><h1>Dashboard</h1><p class="sub">Live numbers from your Firebase records.</p></div></div>
     <div class="stats">${stats.map(([k, v]) => `<div class="stat cs"><span>${esc(k)}</span><b>${v}</b></div>`).join("")}</div>
-    <p class="hint soonnote">Numbers for enquiries, suppliers and blog posts appear as those sections are built.</p>
     <div class="grid2">
       <section class="cs panel"><h2>Website status</h2><p><span class="chip ${st[0]}">${st[1]}</span></p><p>${esc(st[2])}</p><div class="actions"><button type="button" class="btn gold" id="dPub">Publish to website</button></div></section>
       <section class="cs panel"><h2>Quick actions</h2><div class="actions col"><a class="btn ghost" href="#/bakers?add=1">+ Add a baker</a><a class="btn ghost" href="#/bakers">Manage bakers</a><a class="btn ghost" href="#/import">Import from the old admin</a></div></section>
@@ -161,27 +176,26 @@ async function importPage(el) {
 }
 
 async function settings(el) {
-  const ready = uploadReady();
+  const ready = uploadReady(), owner = S.admin.role === "owner";
   el.innerHTML = `<div class="page-head"><div><h1>Admin Settings</h1><p class="sub">Your account, admin team and a security check.</p></div></div>
     <div class="grid2">
-    <section class="cs panel"><h2>Your account</h2><dl class="kv"><dt>Email</dt><dd>${esc(S.user.email)}</dd><dt>Role</dt><dd>${esc(S.admin.role)}</dd><dt>Account ID</dt><dd><code>${esc(S.user.uid)}</code></dd></dl>
+    <section class="cs panel"><h2>Your account</h2><dl class="kv"><dt>Email</dt><dd>${esc(S.user.email)}</dd><dt>Role</dt><dd>${esc(S.admin.role)} <small>${esc(ROLE_NOTE[S.admin.role] || "")}</small></dd><dt>Account ID</dt><dd><code>${esc(S.user.uid)}</code></dd></dl>
       <div class="actions"><button type="button" class="btn ghost" id="sReset">Email me a password reset link</button><button type="button" class="btn ghost" id="sOut">Sign out</button></div><p class="note" id="sMsg" role="status"></p></section>
     <section class="cs panel"><h2>Connections</h2><dl class="kv"><dt>Firebase project</dt><dd><code>${esc(FIREBASE.projectId)}</code></dd>
       <dt>Image upload</dt><dd>${ready ? `<span class="chip ok">Ready</span>` : `<span class="chip warn">Not set up</span> Add the Cloudinary cloud name and upload preset in <code>config.js</code>. Until then, paste image links.`}</dd></dl></section></div>
-    <section class="cs panel"><h2>Admin team</h2><div id="teamBox">Loading…</div></section>
+    ${owner ? `<section class="cs panel"><h2>Admin team</h2><div id="teamBox">Loading…</div></section>
     <section class="cs panel"><h2>Security check</h2><p>Tests your live Firebase rules from the outside, the way a stranger on the internet would. Run it after you publish the rules.</p>
-      <div class="actions"><button type="button" class="btn gold" id="sCheck">Run security check</button></div><ul class="checks" id="chkList" aria-live="polite"></ul></section>`;
+      <div class="actions"><button type="button" class="btn gold" id="sCheck">Run security check</button></div><ul class="checks" id="chkList" aria-live="polite"></ul></section>` : ""}`;
   $("#sOut", el).onclick = () => S.be.signOut();
   $("#sReset", el).onclick = async e => { await busy(e.currentTarget, async () => { try { await S.be.resetPassword(S.user.email); $("#sMsg", el).textContent = "Reset link sent. Check your inbox and spam folder."; } catch (x) { fail(x); } }, "Sending…"); };
-  $("#sCheck", el).onclick = e => busy(e.currentTarget, () => runChecks($("#chkList", el)), "Checking…");
-  drawTeam($("#teamBox", el));
+  if (owner) { $("#sCheck", el).onclick = e => busy(e.currentTarget, () => runChecks($("#chkList", el)), "Checking…"); drawTeam($("#teamBox", el)); }
 }
 
 async function drawTeam(box) {
   let admins; try { admins = await S.be.listAdmins(); } catch (e) { box.innerHTML = `<p class="ferr show">${esc(friendly(e))}</p>`; return; }
   box.innerHTML = `<table class="tbl"><thead><tr><th>Email</th><th>Role</th><th>Status</th><th>Account ID</th><th></th></tr></thead><tbody>${admins.map(a => `<tr><td>${esc(a.email || "—")}</td><td>${esc(a.role)}</td><td>${a.active ? `<span class="chip ok">Active</span>` : `<span class="chip bad">Off</span>`}</td><td><code>${esc(a.id)}</code></td>
     <td class="tact">${a.id === S.user.uid ? "<small>You</small>" : `<button type="button" class="btn ghost sm" data-uid="${esc(a.id)}">${a.active ? "Switch off" : "Switch on"}</button>`}</td></tr>`).join("")}</tbody></table>
-    <form id="admForm" class="inline" novalidate><h3>Add an admin</h3><p class="hint">The person must first have a Firebase sign-in (Authentication, Users). Copy their account ID from there. Roles: owner can do everything; editor will manage the blog; support will manage enquiries.</p>
+    <form id="admForm" class="inline" novalidate><h3>Add an admin</h3><p class="hint">The person must first have a Firebase sign-in (Authentication, Users). Copy their account ID from there. Roles: owner can do everything; editor writes and publishes the blog (and sees nothing else); support keeps the enquiry log (and sees bakers and suppliers only to pick names).</p>
       <div class="three">${fld("aUid", "Account ID", `<input id="aUid" autocomplete="off">`)}${fld("aEmail", "Email", `<input id="aEmail" type="email" autocomplete="off">`)}${fld("aRole", "Role", `<select id="aRole"><option value="editor">editor</option><option value="support">support</option><option value="owner">owner</option></select>`)}</div>
       <button type="submit" class="btn ghost" id="aBtn">Add admin</button></form>`;
   box.onclick = async e => {
@@ -223,6 +237,16 @@ async function runChecks(list) {
   await mustRefuse("Strangers cannot read admin accounts", "GET", "admin_users");
   await mustRefuse("Strangers cannot read cities", "GET", "cities");
   try { await S.be.listCities(); add("pass", "Admin can read cities (latest rules are published)"); } catch (e) { add("fail", "Admin can read cities", "The latest security rules are not published yet. Paste the new firestore.rules into Firestore, Rules, and press Publish."); }
+  await mustRefuse("Strangers cannot read enquiries", "GET", "enquiries");
+  await mustRefuse("Strangers cannot read suppliers", "GET", "vendors");
+  await mustRefuse("Strangers cannot list blog drafts", "GET", "blog_posts");
+  for (const [name, fn] of [["enquiries", () => S.be.listEnquiries()], ["suppliers", () => S.be.listVendors()], ["blog posts", () => S.be.listPosts()]]) {
+    try { await fn(); add("pass", `Admin can read ${name} (latest rules are published)`); } catch (e) { add("fail", `Admin can read ${name}`, "The latest security rules are not published yet. Paste the new firestore.rules into Firestore, Rules, and press Publish."); }
+  }
+  try {
+    const r = await fetch(`${base}:runQuery?${key}`, { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "blog_posts" }], where: { fieldFilter: { field: { fieldPath: "status" }, op: "EQUAL", value: { stringValue: "published" } } }, limit: 1 } }) });
+    add(r.status === 200 ? "pass" : "fail", "The blog sync job can read published posts", r.status === 200 ? "" : r.status === 403 ? "The rules refused it. Publish the latest security rules, otherwise published posts cannot reach the website." : "Unexpected answer (" + r.status + ").");
+  } catch (e) { add("warn", "The blog sync job can read published posts", "Your browser could not reach Firebase to run this check."); }
   const w = await mustRefuse("Strangers cannot write anything", "PATCH", "_probe/check", { fields: { t: { stringValue: "probe" } } });
   if (w >= 200 && w < 300) await call("DELETE", "_probe/check");
   add(uploadReady() ? "pass" : "warn", "Image upload is set up", uploadReady() ? "" : "Add the Cloudinary details in config.js. You can still paste image links.");
@@ -231,7 +255,7 @@ async function runChecks(list) {
 /* ---------- router ---------- */
 function route() {
   if (!S.admin || !$("#view")) return;
-  const [r0, qs] = (location.hash.replace(/^#\/?/, "") || "dashboard").split("?"), r = NAV.some(n => n[0] === r0) || r0 === "import" ? r0 : "dashboard";
+  const [r0, qs] = (location.hash.replace(/^#\/?/, "") || "dashboard").split("?"), known = NAV.some(n => n[0] === r0) || r0 === "import", r = known && canOpen(S.admin.role, r0) ? r0 : "dashboard";
   const el = $("#view");
   $$("#side a[data-r]").forEach(a => { if (a.dataset.r === r) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   $("#side").classList.remove("open"); $("#navBtn").setAttribute("aria-expanded", "false");
@@ -241,6 +265,9 @@ function route() {
   else if (r === "products") productsPage(el);
   else if (r === "plans") plansPage(el);
   else if (r === "cities") citiesPage(el);
+  else if (r === "enquiries") enquiriesPage(el);
+  else if (r === "vendors") vendorsPage(el);
+  else if (r === "blog") blogPage(el);
   else if (r === "settings") settings(el);
   else if (r === "import") importPage(el);
   else soon(el, r);
@@ -250,10 +277,16 @@ window.addEventListener("hashchange", route);
 
 /* ---------- sign-in state ---------- */
 async function loadAll() {
-  S.bakers = (await S.be.listBakers()).map(normalize);
-  // Cities are new in Phase 2. If the latest security rules are not published yet, the rest of the admin must still work.
-  try { S.cities = (await S.be.listCities()).sort((a, b) => String(a.name).localeCompare(String(b.name))); S.citiesError = false; } catch (e) { console.error(e); S.cities = []; S.citiesError = true; }
-  try { S.snap = await S.be.getSnapshotMeta(); } catch (e) { S.snap = null; }
+  const role = S.admin.role, owner = role === "owner";
+  const soft = async (key, errKey, fn, sort) => { try { const v = await fn(); S[key] = sort ? v.sort(sort) : v; S[errKey] = false; } catch (e) { console.error(e); S[key] = []; S[errKey] = true; } };
+  // Each role loads only what its security rules allow it to read.
+  if (owner) S.bakers = (await S.be.listBakers()).map(normalize);
+  else if (role === "support") { try { S.bakers = (await S.be.listBakers()).map(normalize); } catch (e) { console.error(e); S.bakers = []; } }
+  // Everything added after Phase 1 is loaded "softly": if the latest security rules are not published yet, the rest of the admin must still work.
+  if (owner) await soft("cities", "citiesError", () => S.be.listCities(), (a, b) => String(a.name).localeCompare(String(b.name)));
+  if (owner || role === "support") { await soft("vendors", "vendorsError", () => S.be.listVendors()); await soft("enquiries", "enquiriesError", () => S.be.listEnquiries()); }
+  if (owner || role === "editor") await soft("posts", "postsError", () => S.be.listPosts());
+  if (owner) { try { S.snap = await S.be.getSnapshotMeta(); } catch (e) { S.snap = null; } }
   S.loaded = true;
 }
 async function onAuth(user) {
@@ -263,7 +296,7 @@ async function onAuth(user) {
   try { S.admin = await S.be.getAdmin(user.uid); } catch (e) { console.error(e); showGate("error", friendly(e)); return; }
   if (!S.admin) { showGate("none"); return; }
   if (S.admin.active !== true) { showGate("off"); return; }
-  if (S.admin.role !== "owner") { showGate("role"); return; }
+  if (!KNOWN_ROLES.includes(S.admin.role)) { showGate("role"); return; }
   try { await loadAll(); } catch (e) { console.error(e); showGate("error", friendly(e)); return; }
   renderShell(); route();
 }

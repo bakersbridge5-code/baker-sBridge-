@@ -121,6 +121,6 @@ export function openSubscription(id, done) {
     };
   };
   const draw = () => view === "overview" ? overview() : form(view);
-  d.addEventListener("close", () => { if (done) done(); }, { once: true });
+  const hash0 = location.hash; d.addEventListener("close", () => { if (done && location.hash === hash0) done(); }, { once: true });
   draw(); d.showModal();
 }

@@ -18,6 +18,10 @@ export const S = {
   bakers: [],          // all baker records
   cities: [],          // city records (slot limits)
   citiesError: false,  // true when the cities could not be read (for example the new security rules are not published yet)
+  vendors: [],         // supplier records (Phase 3)
+  enquiries: [],       // enquiry log (Phase 3)
+  posts: [],           // blog posts, drafts included (Phase 3)
+  vendorsError: false, enquiriesError: false, postsError: false,   // same idea as citiesError, for each new collection
   snap: null,          // { generatedAt, count, size } of the published copy
   loaded: false,
   view: store.get("bb.view") === "table" ? "table" : "cards",
@@ -50,6 +54,9 @@ export function confirmBox({ title, body, ok = "Confirm", danger = false }) {
     d.returnValue = "no"; d.showModal();
   });
 }
+
+/* A filter drop-down for the toolbar of a list page. opts = [[value, text], ...] */
+export const selectHtml = (id, label, opts, val) => `<label class="sr" for="${id}">${esc(label)}</label><select id="${id}"><option value="">${esc(label)}</option>${opts.map(([v, t]) => `<option value="${esc(v)}"${v === val ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
 
 /* Plain label + input helper used by the forms. */
 export const fld = (id, label, inner, { hint = "", err = "", cls = "" } = {}) =>

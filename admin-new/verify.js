@@ -45,6 +45,6 @@ export function openVerification(id, done) {
       try { await saveBaker(id, { ...b, verification }, msg); if (decision === "save") draw(); else { d.close(); } } catch (err) { fail(err, "Could not save."); }
     }, "Saving…");
   };
-  d.addEventListener("close", () => { if (done) done(); }, { once: true });
+  const hash0 = location.hash; d.addEventListener("close", () => { if (done && location.hash === hash0) done(); }, { once: true });
   draw(); d.showModal();
 }

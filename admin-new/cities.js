@@ -103,6 +103,6 @@ export function openCity(arg, done) {
       try { await S.be.deleteCity(existing.id); S.cities = S.cities.filter(x => x.id !== existing.id); toast(`${c.name} was removed from Cities.`); d.close(); } catch (err) { fail(err, "Could not delete."); }
     };
   };
-  d.addEventListener("close", () => { if (done) done(); }, { once: true });
+  const hash0 = location.hash; d.addEventListener("close", () => { if (done && location.hash === hash0) done(); }, { once: true });
   draw(); d.showModal();
 }
