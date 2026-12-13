@@ -16,10 +16,12 @@ export const S = {
   user: null,          // { uid, email }
   admin: null,         // record from admin_users
   bakers: [],          // all baker records
+  cities: [],          // city records (slot limits)
+  citiesError: false,  // true when the cities could not be read (for example the new security rules are not published yet)
   snap: null,          // { generatedAt, count, size } of the published copy
   loaded: false,
   view: store.get("bb.view") === "table" ? "table" : "cards",
-  f: { q: "", city: "", ver: "", plan: "", avail: "", pub: "" }
+  f: { q: "", city: "", ver: "", plan: "", sub: "", avail: "", pub: "" }
 };
 
 export function toast(msg, kind = "ok", ms = 4500) {

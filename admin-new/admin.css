@@ -135,7 +135,17 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
   .seg{margin-left:0}.toolbar select{flex:1 1 140px}
   .bgrid{grid-template-columns:1fr}
   .dlg-in{width:100vw;max-height:100vh;border-radius:0;min-height:100vh}.dlg-in.sm{width:calc(100vw - 24px);min-height:0;border-radius:var(--r)}
-  .dlg-head,.dlg-body,.dlg-foot{padding-left:16px;padding-right:16px}.dlg-foot{border-radius:0}
+  .dlg-head,.dlg-body,.dlg-foot{padding-left:16px;padding-right:16px}.dlg-foot{border-radius:0;flex-wrap:wrap;justify-content:stretch}.dlg-foot .btn{flex:1 1 calc(50% - 10px);white-space:normal}.dlg-foot .btn.gold{flex-basis:100%;order:-1}
   .imgrow{flex-direction:column;align-items:flex-start}
 }
+/* phase 2: cities, plans, verification */
+.h3s{font:400 17px var(--serif);margin:18px 0 8px}
+.meter{height:10px;border-radius:99px;background:#E2D8C3;overflow:hidden;margin:12px 0 2px}.meter i{display:block;height:100%;background:var(--olive);border-radius:99px}.meter i.full{background:var(--gold-d)}.meter i.over{background:var(--bad)}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:8px}.hist li{background:#FBF7EE;border-radius:10px;padding:9px 12px}.hist span{color:var(--mute);font-size:13px;margin-left:6px}.hist small{display:block;color:var(--mute)}
+.sumbox{background:#FBF7EE;border-radius:12px;padding:12px 14px}.sumbox p{margin:4px 0}
+.movebox{display:flex;gap:10px;align-items:center}.movebox select{flex:1;min-width:0}
+.order{margin-bottom:6px}.tag .linkbtn{margin-left:2px;width:auto;height:auto;background:none;border-radius:0;white-space:nowrap;padding:0 8px 0 2px}.bcard.cs .hint{margin:8px 0 12px}.bcard.cs .bc-actions{margin-top:12px}
+.tbl small{color:var(--mute)}
+@media(max-width:900px){.movebox{flex-direction:column;align-items:stretch}}
+
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

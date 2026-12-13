@@ -1,8 +1,11 @@
 /* Baker's Bridge admin - sign-in, layout, pages other than bakers/products. */
 import { FIREBASE } from "./config.js";
 import { S, $, $$, toast, fail, busy, confirmBox, fld } from "./ui.js";
-import { esc, fmtDate, fmtDateTime, friendly, diffRecords } from "./lib.js";
-import { normalize, bakersPage, productsPage, publishNow, uploadReady, openEditor } from "./bakers.js";
+import { esc, fmtDate, fmtDateTime, friendly, diffRecords, subState, isLive } from "./lib.js";
+import { bakersPage, productsPage, uploadReady, openEditor } from "./bakers.js";
+import { normalize, publishNow } from "./data.js";
+import { plansPage } from "./plans.js";
+import { citiesPage } from "./cities.js";
 
 const root = $("#root");
 
@@ -23,12 +26,10 @@ const ICON = {
 };
 const NAV = [
   ["dashboard", "Dashboard", 0], ["bakers", "Bakers", 0], ["enquiries", "Enquiries", 3], ["vendors", "Vendors / Suppliers", 3],
-  ["products", "Products", 0], ["cities", "Cities", 2], ["plans", "Plans & Subscriptions", 2], ["blog", "Blog Management", 3],
+  ["products", "Products", 0], ["cities", "Cities", 0], ["plans", "Plans & Subscriptions", 0], ["blog", "Blog Management", 3],
   ["promotions", "Promotions", 4], ["analytics", "Analytics", 4], ["content", "Website Content", 4], ["settings", "Admin Settings", 0]
 ];
 const SOON = {
-  cities: ["Add and manage cities, Chennai first.", "Allocate bakers to cities and set how many bakers each city allows.", "See available and occupied slots, and city-wise priority."],
-  plans: ["Assign or change a plan, activate it or mark it expired.", "Subscription start and expiry dates, product limits and history.", "Records of payments you receive. No automatic payment collection."],
   enquiries: ["Log each customer enquiry with name, number, type, baker or supplier, message and date.", "Status: New, Contacted, In Progress, Closed.", "Search and filters."],
   vendors: ["Add and manage suppliers: name, logo, city, address, contact, category and listing status.", "Approve suppliers and control their visibility."],
   blog: ["Write, edit, draft, publish and unpublish blog posts here.", "Your four existing posts will be moved over, keeping their web addresses.", "Published posts reach the website through a scheduled job."],
@@ -104,16 +105,17 @@ function renderShell() {
 
 /* ---------- pages ---------- */
 function dashboard(el) {
-  const B = S.bakers, n = f => B.filter(f).length, live = n(b => b.published && b.consent);
+  const B = S.bakers, n = f => B.filter(f).length, live = n(isLive), sk = B.map(b => subState(b).kind);
   const stats = [["Total bakers", B.length], ["On the website", live], ["Verified", n(b => b.verification.status === "verified")], ["Pending verification", n(b => b.verification.status === "pending")],
-    ["Available", n(b => b.available)], ["Unavailable", n(b => !b.available)], ["On Basic Growth", n(b => b.plan === "basic_growth")], ["Products listed", B.reduce((a, b) => a + b.products.length, 0)]];
+    ["Available", n(b => b.available)], ["Unavailable", n(b => !b.available)], ["On Basic Growth", n(b => b.plan === "basic_growth")], ["Renewals due in 7 days", sk.filter(k => k === "due").length], ["Expired subscriptions", sk.filter(k => k === "expired").length],
+    ["Cities set up", S.cities.length], ["Products listed", B.reduce((a, b) => a + b.products.length, 0)]];
   const st = !S.snap ? ["warn", "Not published yet", "The website is not reading from this admin yet. Press Publish to website."]
     : S.snap.count !== live ? ["warn", "Out of date", `The website shows ${S.snap.count} baker${S.snap.count === 1 ? "" : "s"} but ${live} should be live. Press Publish to website.`]
     : ["ok", "Up to date", `The website shows ${S.snap.count} baker${S.snap.count === 1 ? "" : "s"}. Last published ${fmtDateTime(S.snap.generatedAt)}.`];
   const recent = [...B].filter(b => b.updatedAt).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 6);
   el.innerHTML = `<div class="page-head"><div><h1>Dashboard</h1><p class="sub">Live numbers from your Firebase records.</p></div></div>
     <div class="stats">${stats.map(([k, v]) => `<div class="stat cs"><span>${esc(k)}</span><b>${v}</b></div>`).join("")}</div>
-    <p class="hint soonnote">Numbers for enquiries, suppliers, blog posts and subscriptions appear as those sections are built.</p>
+    <p class="hint soonnote">Numbers for enquiries, suppliers and blog posts appear as those sections are built.</p>
     <div class="grid2">
       <section class="cs panel"><h2>Website status</h2><p><span class="chip ${st[0]}">${st[1]}</span></p><p>${esc(st[2])}</p><div class="actions"><button type="button" class="btn gold" id="dPub">Publish to website</button></div></section>
       <section class="cs panel"><h2>Quick actions</h2><div class="actions col"><a class="btn ghost" href="#/bakers?add=1">+ Add a baker</a><a class="btn ghost" href="#/bakers">Manage bakers</a><a class="btn ghost" href="#/import">Import from the old admin</a></div></section>
@@ -219,6 +221,8 @@ async function runChecks(list) {
     s === 200 ? "" : s === 404 ? "Allowed, but nothing is published yet. Press Publish to website." : s === 403 ? "The rules refused it. Publish the security rules." : s === 0 ? "Your browser could not reach Firebase to run this check." : "Unexpected answer (" + s + ").");
   await mustRefuse("Strangers cannot read baker records", "GET", "bakers");
   await mustRefuse("Strangers cannot read admin accounts", "GET", "admin_users");
+  await mustRefuse("Strangers cannot read cities", "GET", "cities");
+  try { await S.be.listCities(); add("pass", "Admin can read cities (latest rules are published)"); } catch (e) { add("fail", "Admin can read cities", "The latest security rules are not published yet. Paste the new firestore.rules into Firestore, Rules, and press Publish."); }
   const w = await mustRefuse("Strangers cannot write anything", "PATCH", "_probe/check", { fields: { t: { stringValue: "probe" } } });
   if (w >= 200 && w < 300) await call("DELETE", "_probe/check");
   add(uploadReady() ? "pass" : "warn", "Image upload is set up", uploadReady() ? "" : "Add the Cloudinary details in config.js. You can still paste image links.");
@@ -235,6 +239,8 @@ function route() {
   if (r === "dashboard") dashboard(el);
   else if (r === "bakers") { bakersPage(el); if (qs === "add") { history.replaceState(null, "", "#/bakers"); openEditor(null, () => bakersPage(el)); } }
   else if (r === "products") productsPage(el);
+  else if (r === "plans") plansPage(el);
+  else if (r === "cities") citiesPage(el);
   else if (r === "settings") settings(el);
   else if (r === "import") importPage(el);
   else soon(el, r);
@@ -245,6 +251,8 @@ window.addEventListener("hashchange", route);
 /* ---------- sign-in state ---------- */
 async function loadAll() {
   S.bakers = (await S.be.listBakers()).map(normalize);
+  // Cities are new in Phase 2. If the latest security rules are not published yet, the rest of the admin must still work.
+  try { S.cities = (await S.be.listCities()).sort((a, b) => String(a.name).localeCompare(String(b.name))); S.citiesError = false; } catch (e) { console.error(e); S.cities = []; S.citiesError = true; }
   try { S.snap = await S.be.getSnapshotMeta(); } catch (e) { S.snap = null; }
   S.loaded = true;
 }

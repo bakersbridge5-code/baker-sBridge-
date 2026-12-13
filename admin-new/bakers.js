@@ -1,56 +1,13 @@
-/* Baker's Bridge admin - bakers list, baker editor, product manager, image upload, publishing. */
+/* Baker's Bridge admin - bakers list, baker editor, product manager, image upload. */
 import { CLOUDINARY } from "./config.js";
 import { S, $, $$, store, toast, fail, busy, confirmBox, fld, setErrors } from "./ui.js";
 import {
-  esc, slugify, tidyCity, fmtDate, fmtDateTime, isImageRef, emptyBaker, validateBaker, validateProduct,
-  buildSnapshot, snapshotDocument, friendly, PLAN_LIMIT, PLAN_NAME, VERIF_NAME
+  esc, slugify, tidyCity, fmtDate, isImageRef, validateBaker, validateProduct, friendly, PLAN_NAME, VERIF_NAME, subState, slotCheck
 } from "./lib.js";
-
-/* ---------- records ---------- */
-export function normalize(raw) {
-  const e = emptyBaker();
-  return {
-    ...e, ...raw,
-    verification: { ...e.verification, ...(raw.verification || {}) },
-    specs: Array.isArray(raw.specs) ? raw.specs : [],
-    products: Array.isArray(raw.products) ? raw.products : []
-  };
-}
-const strip = rec => { const { id, ...rest } = rec; return rest; };
-const byId = id => S.bakers.find(b => b.id === id);
-const initial = b => esc((String(b.name || "B").trim().charAt(0) || "B").toUpperCase());
-const imgSrc = u => String(u || "").replace(/ /g, "%20");
-
-/* ---------- publishing (the public copy of published bakers) ---------- */
-export async function publish() {
-  const doc = snapshotDocument(buildSnapshot(S.bakers));
-  await S.be.setSnapshot(doc);
-  S.snap = { generatedAt: doc.generatedAt, count: doc.count, size: doc.json.length };
-  return doc.count;
-}
-export async function publishNow(btn) {
-  await busy(btn, async () => {
-    try { const n = await publish(); toast(`Done. The website now shows ${n} baker${n === 1 ? "" : "s"}.`); } catch (e) { fail(e, "Could not publish."); }
-  }, "Publishing…");
-}
-
-/* Saves one baker, then refreshes the public copy. Returns true if the baker was saved. */
-export async function saveBaker(id, data, okMsg) {
-  // The round trip removes any "undefined" values, which Firestore refuses to store.
-  const doc = JSON.parse(JSON.stringify(strip({ ...data, updatedAt: Date.now() })));
-  await S.be.setBaker(id, doc);
-  const rec = normalize({ id, ...doc });
-  const i = S.bakers.findIndex(b => b.id === id);
-  if (i >= 0) S.bakers[i] = rec; else S.bakers.push(rec);
-  try {
-    const n = await publish();
-    toast(`${okMsg} The website shows ${n} baker${n === 1 ? "" : "s"}.`);
-  } catch (e) {
-    console.error(e);
-    toast(`${okMsg} But the website copy was not updated (${friendly(e)}). Press “Publish to website”.`, "warn", 12000);
-  }
-  return true;
-}
+import { normalize, byId, imgSrc, publishNow, publish, saveBaker, chip, verChip, availChip, planChip, subChip, liveChip, logoEl, cityNames } from "./data.js";
+import { openVerification } from "./verify.js";
+import { openSubscription } from "./plans.js";
+export { normalize };
 
 /* ---------- image upload (Cloudinary, unsigned) ---------- */
 export const uploadReady = () => !!(CLOUDINARY.cloudName && CLOUDINARY.uploadPreset);
@@ -131,14 +88,6 @@ function wireImageFields(root) {
   });
 }
 
-/* ---------- chips ---------- */
-const chip = (cls, text) => `<span class="chip ${cls}">${esc(text)}</span>`;
-const verChip = b => chip({ verified: "ok", pending: "warn", rejected: "bad" }[b.verification.status] || "", VERIF_NAME[b.verification.status] || "Pending");
-const availChip = b => b.available ? chip("ok", "Available") : chip("bad", "Unavailable");
-const planChip = b => chip(b.plan === "basic_growth" ? "gold" : "", b.plan === "basic_growth" ? "Basic Growth" : "Free");
-const liveChip = b => b.published && b.consent ? chip("ok", "On website") : chip("", b.published && !b.consent ? "Needs consent" : "Not on website");
-const logoEl = (b, cls = "") => `<span class="lg ${cls}${b.logo ? "" : " mono"}">${b.logo && isImageRef(b.logo) ? `<img src="${esc(imgSrc(b.logo))}" alt="" loading="lazy" data-fb="${initial(b)}">` : initial(b)}</span>`;
-
 document.addEventListener("error", e => {
   const t = e.target; if (t && t.tagName === "IMG" && t.dataset && t.dataset.fb) { t.parentNode.classList.add("mono"); t.replaceWith(document.createTextNode(t.dataset.fb)); }
 }, true);
@@ -151,22 +100,24 @@ function filtered() {
     (!f.city || tidyCity(b.city) === f.city) &&
     (!f.ver || b.verification.status === f.ver) &&
     (!f.plan || b.plan === f.plan) &&
+    (!f.sub || subState(b).kind === f.sub) &&
     (!f.avail || String(b.available) === f.avail) &&
     (!f.pub || (f.pub === "live" ? (b.published && b.consent) : !(b.published && b.consent)))
   ).sort((a, b) => String(a.name).localeCompare(String(b.name), "en", { sensitivity: "base" }));
 }
-const cityOptions = () => [...new Set(S.bakers.map(b => tidyCity(b.city)).filter(Boolean))].sort();
+const cityOptions = () => cityNames();
 
 function cardHtml(b) {
   const cnt = `${b.products.length}/${b.productLimit}`;
   return `<article class="bcard cs" data-id="${esc(b.id)}">
     <div class="bc-top">${logoEl(b)}<div class="bc-name"><h3>${esc(b.name)}</h3><p>${esc([b.area, tidyCity(b.city)].filter(Boolean).join(", "))}</p></div></div>
-    <div class="chips">${verChip(b)}${availChip(b)}${planChip(b)}${liveChip(b)}</div>
+    <div class="chips">${verChip(b)}${availChip(b)}${planChip(b)}${subChip(b)}${liveChip(b)}</div>
     <div class="bc-actions">
       <button type="button" class="btn ghost sm" data-act="edit">Edit</button>
       <button type="button" class="btn ghost sm" data-act="products">Products ${cnt}</button>
       <button type="button" class="btn ghost sm" data-act="toggle" aria-pressed="${b.available}">${b.available ? "Set unavailable" : "Set available"}</button>
-      ${b.verification.status !== "verified" ? `<button type="button" class="btn ghost sm" data-act="verify">Approve verification</button>` : ""}
+      <button type="button" class="btn ghost sm" data-act="verify">Verification</button>
+      <button type="button" class="btn ghost sm" data-act="plan">Plan</button>
       <button type="button" class="btn ghost sm danger-t" data-act="delete">Delete</button>
     </div></article>`;
 }
@@ -175,13 +126,14 @@ function rowHtml(b) {
     <td><div class="tname">${logoEl(b, "sm")}<span>${esc(b.name)}</span></div></td>
     <td>${esc(tidyCity(b.city))}</td>
     <td>${esc(b.phone || b.whatsapp || "—")}</td>
-    <td>${verChip(b)}</td><td>${availChip(b)}</td><td>${planChip(b)}</td>
+    <td>${verChip(b)}</td><td>${availChip(b)}</td><td>${planChip(b)} ${subChip(b)}</td>
     <td>${esc(fmtDate(b.createdAt) || "—")}</td>
     <td class="tact">
       <button type="button" class="btn ghost sm" data-act="edit">Edit</button>
       <button type="button" class="btn ghost sm" data-act="products">Products ${b.products.length}/${b.productLimit}</button>
       <button type="button" class="btn ghost sm" data-act="toggle">${b.available ? "Set unavailable" : "Set available"}</button>
-      ${b.verification.status !== "verified" ? `<button type="button" class="btn ghost sm" data-act="verify">Approve</button>` : ""}
+      <button type="button" class="btn ghost sm" data-act="verify">Verification</button>
+      <button type="button" class="btn ghost sm" data-act="plan">Plan</button>
       <button type="button" class="btn ghost sm danger-t" data-act="delete">Delete</button>
     </td></tr>`;
 }
@@ -196,6 +148,7 @@ export function bakersPage(el) {
       ${sel("bkCity", "All cities", cityOptions().map(c => [c, c]), S.f.city)}
       ${sel("bkVer", "All verification", Object.entries(VERIF_NAME), S.f.ver)}
       ${sel("bkPlan", "All plans", [["free", "Free"], ["basic_growth", "Basic Growth"]], S.f.plan)}
+      ${sel("bkSub", "All subscriptions", [["active", "Active"], ["due", "Renewal due soon"], ["expired", "Expired"]], S.f.sub)}
       ${sel("bkAvail", "Any availability", [["true", "Available"], ["false", "Unavailable"]], S.f.avail)}
       ${sel("bkPub", "Website: all", [["live", "On the website"], ["off", "Not on the website"]], S.f.pub)}
       <div class="seg" role="group" aria-label="View"><button type="button" id="vCards" aria-pressed="${S.view === "cards"}">Cards</button><button type="button" id="vTable" aria-pressed="${S.view === "table"}">Table</button></div>
@@ -211,7 +164,7 @@ export function bakersPage(el) {
   };
   draw();
   const bind = (id, key) => { $("#" + id, el).addEventListener(key === "q" ? "input" : "change", e => { S.f[key] = e.target.value; draw(); }); };
-  bind("bkQ", "q"); bind("bkCity", "city"); bind("bkVer", "ver"); bind("bkPlan", "plan"); bind("bkAvail", "avail"); bind("bkPub", "pub");
+  bind("bkQ", "q"); bind("bkCity", "city"); bind("bkVer", "ver"); bind("bkPlan", "plan"); bind("bkSub", "sub"); bind("bkAvail", "avail"); bind("bkPub", "pub");
   $("#vCards", el).onclick = () => { S.view = "cards"; store.set("bb.view", "cards"); bakersPage(el); };
   $("#vTable", el).onclick = () => { S.view = "table"; store.set("bb.view", "table"); bakersPage(el); };
   $("#bkAdd", el).onclick = () => openEditor(null, () => bakersPage(el));
@@ -224,10 +177,9 @@ export function bakersPage(el) {
     if (btn.dataset.act === "edit") openEditor(id, again);
     else if (btn.dataset.act === "products") openProducts(id, again);
     else if (btn.dataset.act === "toggle") await busy(btn, async () => { try { await saveBaker(id, { ...b, available: !b.available }, `${b.name} is now ${b.available ? "unavailable" : "available"}.`); again(); } catch (err) { fail(err, "Could not save."); } });
-    else if (btn.dataset.act === "verify") {
-      const ok = await confirmBox({ title: "Approve verification?", ok: "Approve", body: `<p>This gives <b>${esc(b.name)}</b> the “Verified by Baker’s Bridge” badge on the website.</p><p>Only approve after you have checked their FSSAI certificate and menu card.</p>` });
-      if (ok) await busy(btn, async () => { try { await saveBaker(id, { ...b, verification: { ...b.verification, status: "verified", updatedAt: Date.now(), by: S.user.uid } }, `${b.name} is now verified.`); again(); } catch (err) { fail(err, "Could not save."); } });
-    } else if (btn.dataset.act === "delete") {
+    else if (btn.dataset.act === "verify") openVerification(id, again);
+    else if (btn.dataset.act === "plan") openSubscription(id, again);
+    else if (btn.dataset.act === "delete") {
       const ok = await confirmBox({ title: "Delete this baker?", ok: "Delete baker", danger: true, body: `<p>You are about to delete <b>${esc(b.name)}</b> (${esc(tidyCity(b.city))}) and all of their products from Firebase.</p><p>This cannot be undone. To hide a baker without deleting, switch off “Show on website” in Edit.</p>` });
       if (ok) await busy(btn, async () => {
         try {
@@ -275,12 +227,11 @@ export function openEditor(id, done) {
         <label class="ck"><input type="checkbox" id="f_consent"${rec.consent ? " checked" : ""}> The baker has agreed in writing (WhatsApp is fine) to be listed on this website, including showing their logo, product photos, prices and contact number publicly</label>
         <p class="ferr" id="e_f_consent" role="alert"></p>
         <label class="ck"><input type="checkbox" id="f_published"${rec.published ? " checked" : ""}> <b>Show on the website</b> (needs the consent box above)</label>
+        <p class="ferr" id="e_f_published" role="alert"></p>
       </div>
-      <div class="two">${fld("f_vstatus", "Verification", `<select id="f_vstatus">${Object.entries(VERIF_NAME).map(([k, t]) => `<option value="${k}"${v.status === k ? " selected" : ""}>${t}</option>`).join("")}</select>`, { hint: "Approve only after you have checked the FSSAI certificate and menu card yourself. Only Verified shows the badge." })}
-      ${inp("vnote", "Verification note (private)", v.note || "", 'maxlength="200"')}</div>
-      <div class="two">${fld("f_plan", "Plan", `<select id="f_plan">${Object.entries(PLAN_NAME).map(([k, t]) => `<option value="${k}"${rec.plan === k ? " selected" : ""}>${t}</option>`).join("")}</select>`, { hint: "Free allows 5 products, Basic Growth allows 25." })}
-      ${inp("productLimit", "Product limit", rec.productLimit, 'type="number" min="0" max="100" step="1"', "Set automatically from the plan. Change only if you agreed something different.")}</div>
-      ${inp("priority", "Priority placement (0 to 100)", rec.priority, 'type="number" min="0" max="100" step="1"', "Higher numbers show first on the website. Then Basic Growth, then A to Z.")}`)}
+      <div class="sumbox"><p><b>Verification:</b> ${verChip(rec)} ${rec.verification.status === "verified" ? "" : "<span class=\"hint\">The badge is only given after you check the documents.</span>"}</p>
+        <p><b>Plan:</b> ${planChip(rec)} ${subChip(rec)} <span class="hint">${rec.productLimit} products allowed · website order number ${rec.priority}</span></p>
+        <p class="hint">${isNew ? "Save the baker first. Then use the Verification and Plan buttons on the baker’s card." : "Change these with the Verification and Plan buttons on the baker’s card, and the order in Cities."}</p></div>`)}
     ${isNew ? "" : `<p class="idnote">Web address ID: <code>${esc(rec.id)}</code> (cannot be changed). Registered ${esc(fmtDate(rec.createdAt) || "—")}.</p>`}
     </div>
     <div class="dlg-foot"><button type="button" class="btn ghost" data-close>Cancel</button><button type="submit" class="btn gold" id="bkSave">Save baker</button></div></form>`;
@@ -290,7 +241,6 @@ export function openEditor(id, done) {
   const addSpec = () => { const i = $("#f_specs", d), t = i.value.replace(/,/g, " ").trim(); if (!t) return; if (specs.length >= 6) { setErrors(d, { f_specs: "You can add at most 6 specialities." }); return; } if (!specs.some(s => s.toLowerCase() === t.toLowerCase())) specs.push(t.slice(0, 40)); i.value = ""; drawSpecs(); };
   $("#f_specs", d).addEventListener("keydown", e => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); addSpec(); } });
   $("#specBox", d).addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (b) { specs.splice(+b.dataset.rm, 1); drawSpecs(); } });
-  $("#f_plan", d).addEventListener("change", e => { $("#f_productLimit", d).value = PLAN_LIMIT[e.target.value]; });
   wireImageFields(d);
   $$("[data-close]", d).forEach(b => b.onclick = () => d.close());
   form.addEventListener("submit", async e => {
@@ -302,13 +252,14 @@ export function openEditor(id, done) {
       phone: g("phone"), whatsapp: g("whatsapp"), specs: [...specs], pickup: c("pickup"), delivery: c("delivery"),
       lead: g("lead"), insta: g("insta").replace(/^@/, ""), website: g("website"),
       aboutTitle: g("aboutTitle"), about: g("about"), aboutFull: g("aboutFull"),
-      available: c("available"), consent: c("consent"), published: c("published"),
-      verification: { ...rec.verification, status: $("#f_vstatus", d).value, note: g("vnote") },
-      plan: $("#f_plan", d).value, productLimit: Number(g("productLimit")), priority: Number(g("priority"))
+      available: c("available"), consent: c("consent"), published: c("published")
     };
-    if (next.verification.status !== rec.verification.status) { next.verification.updatedAt = Date.now(); next.verification.by = S.user.uid; }
     const errs = validateBaker(next); setErrors(d, Object.fromEntries(Object.entries(errs).map(([k, m]) => ["f_" + k, m])));
+    // an error about something that is not a field on this screen would otherwise be invisible
+    const hidden = Object.entries(errs).filter(([k]) => !$("#e_f_" + k, d)); if (hidden.length) toast(hidden[0][1], "err", 9000);
     if (Object.keys(errs).length) return;
+    const slot = slotCheck(S.bakers, S.cities, { ...next, id: rec.id }, isNew ? null : byId(rec.id));
+    if (!slot.ok) { setErrors(d, { f_published: slot.message }); toast(slot.message, "err", 9000); return; }
     let bid = rec.id;
     if (isNew) { const base = slugify(next.name) || "baker"; bid = base; let n = 2; while (byId(bid)) bid = base + "-" + n++; next.createdAt = Date.now(); }
     await busy($("#bkSave", d), async () => {
@@ -329,7 +280,7 @@ export function openProducts(id, done) {
     const b = cur(), full = b.products.length >= b.productLimit;
     d.innerHTML = `<div class="dlg-in"><div class="dlg-head"><div><h2>Products: ${esc(b.name)}</h2><p class="sub">${b.products.length} of ${b.productLimit} used (${esc(PLAN_NAME[b.plan] || b.plan)})</p></div><button type="button" class="x" data-close aria-label="Close">×</button></div>
       <div class="dlg-body">
-      ${full ? `<p class="note warn">This baker has reached the product limit. To add more, change the plan or the limit in Edit baker.</p>` : ""}
+      ${full ? `<p class="note warn">This baker has reached the product limit. To add more, use the Plan button on the baker’s card.</p>` : ""}
       ${b.products.length ? `<ul class="plist">${b.products.map((p, i) => `<li data-i="${i}">
         <span class="pth">${p.image && isImageRef(p.image) ? `<img src="${esc(imgSrc(p.image))}" alt="" loading="lazy">` : ""}</span>
         <div class="pinfo"><b>${esc(p.title)}</b><span>${esc([p.category, p.price].filter(Boolean).join(" · "))}${p.status === "hidden" ? " · Hidden" : ""}</span></div>

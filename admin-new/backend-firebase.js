@@ -27,6 +27,9 @@ export async function createBackend() {
     resetPassword: email => A.sendPasswordResetEmail(auth, email),
 
     async getAdmin(uid) { const s = await F.getDoc(F.doc(db, "admin_users", uid)); return s.exists() ? s.data() : null; },
+    async listCities() { return (await F.getDocs(F.collection(db, "cities"))).docs.map(withId); },
+    async setCity(id, data) { await F.setDoc(F.doc(db, "cities", id), data); },
+    async deleteCity(id) { await F.deleteDoc(F.doc(db, "cities", id)); },
     async listAdmins() { return (await F.getDocs(F.collection(db, "admin_users"))).docs.map(withId); },
     setAdmin: (uid, data) => F.setDoc(F.doc(db, "admin_users", uid), data),
 
