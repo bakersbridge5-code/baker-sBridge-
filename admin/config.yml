@@ -52,23 +52,23 @@ collections:
     fields:
       # 1. BRAND
       - { name: title, label: "1. Bakery / Brand name", widget: string }
-      - { name: logo, label: "1. Bakery logo (square, shown on the baker card)", widget: image, required: false }
+      - { name: logo, label: "1. Bakery logo (the only image shown on the baker card)", widget: image, required: false }
       - { name: logo_alt, label: "Describe the logo (for screen readers)", widget: string, required: false }
-      # 2. BAKER
-      - { name: photo, label: "2. Baker profile image (the person or their cover photo)", widget: image, required: false }
-      - { name: photo_alt, label: "Describe the profile image (for screen readers)", widget: string, required: false }
-      # 3. DETAILS
-      - { name: city, label: "3. City", widget: string }
+      # legacy images from older records stay in the file, hidden here and used as the logo if no logo is set
+      - { name: photo, widget: hidden, required: false }
+      - { name: photo_alt, widget: hidden, required: false }
+      # 2. DETAILS
+      - { name: city, label: "2. City", widget: string }
       - { name: area, label: "Area (optional)", widget: string, required: false }
       - { name: specs, label: "Specialities", hint: "Add 3 to 5 items", widget: list, min: 1, max: 6, field: { name: speciality, label: Speciality, widget: string } }
       - { name: about, label: "One line about the baker (optional)", widget: text, required: false, pattern: ['^[\s\S]{0,200}$', "Please keep it under 200 characters"] }
       - { name: lead, label: "Lead time (for example 2 days)", widget: string, required: false }
       - { name: mode, label: "Pickup or delivery", widget: select, options: ["Pickup only", "Delivery only", "Pickup and delivery"], default: "Pickup and delivery" }
       - { name: insta, label: "Instagram handle (without the @)", widget: string, required: false }
-      - { name: whatsapp, label: "WhatsApp number for enquiries (10 digits, or with 91)", widget: string, required: false, pattern: ['^[0-9+ ]{10,15}$', "Enter digits only, for example 9876543210"] }
+      - { name: whatsapp, label: "Contact number (used for Call and WhatsApp, 10 digits)", widget: string, required: false, pattern: ['^[0-9+ ]{10,15}$', "Enter digits only, for example 9876543210"] }
       # 4. PRODUCT IMAGES
       - name: products
-        label: "4. Product Images (add one product at a time)"
+        label: "3. Product Images (add one product at a time)"
         label_singular: Product
         widget: list
         required: false
@@ -80,5 +80,5 @@ collections:
           - { name: title, label: "Product title (for example Red Velvet Cake)", widget: string }
           - { name: description, label: "Short description (optional)", widget: string, required: false, pattern: ['^.{0,120}$', "Please keep it under 120 characters"] }
       # 5. PUBLISHING
-      - { name: consent, label: "5. The baker has agreed in writing (WhatsApp is fine) to be listed on this website", widget: boolean, default: false }
+      - { name: consent, label: "4. The baker has agreed in writing (WhatsApp is fine) to be listed on this website", widget: boolean, default: false }
       - { name: published, label: "Show this baker on the website", widget: boolean, default: false }
