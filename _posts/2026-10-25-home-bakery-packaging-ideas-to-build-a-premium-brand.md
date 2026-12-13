@@ -1,9 +1,10 @@
 ---
-title: Home Bakery Packaging Ideas to Build a Premium Brand
+cms_id: "legacy-home-bakery-packaging-ideas-to-build-a-p"
+title: "Home Bakery Packaging Ideas to Build a Premium Brand"
 date: 2026-10-26
-description: Discover affordable home bakery packaging ideas that make your products look premium, improve customer experience, and build a memorable bakery brand.
-image: /images/blog/Premium Home Bakery Packaging Ideas.png
-image_alt: ''
+description: "Discover affordable home bakery packaging ideas that make your products look premium, improve customer experience, and build a memorable bakery brand."
+image: "/images/blog/Premium Home Bakery Packaging Ideas.png"
+image_alt: ""
 published: true
 ---
 

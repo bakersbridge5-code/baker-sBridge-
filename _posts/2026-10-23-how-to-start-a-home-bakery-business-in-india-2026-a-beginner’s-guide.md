@@ -1,9 +1,10 @@
 ---
-title: 'How to Start a Home Bakery Business in India (2026): A Beginner’s Guide'
+cms_id: "legacy-how-to-start-a-home-bakery-business-in-i"
+title: "How to Start a Home Bakery Business in India (2026): A Beginner’s Guide"
 date: 2026-10-24
-description: Starting a home bakery is about more than baking delicious cakes. This beginner-friendly guide explains how to plan your products, manage costs, set prices, market your business, and build a strong foundation for long-term growth.
-image: /images/blog/Artisanal Cake Decorating in a Cosy Kitchen.png
-image_alt: ''
+description: "Starting a home bakery is about more than baking delicious cakes. This beginner-friendly guide explains how to plan your products, manage costs, set prices, market your business, and build a strong foundation for long-term growth."
+image: "/images/blog/Artisanal Cake Decorating in a Cosy Kitchen.png"
+image_alt: ""
 published: true
 ---
 
