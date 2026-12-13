@@ -84,6 +84,8 @@ jobs:
               check_image(path, d.get("image"), "cover photo")
 
           for path in ("admin/config.yml", "_config.yml"):
+              if not os.path.isfile(path):
+                  continue   # for example the old admin folder, once it has been removed
               try:
                   yaml.safe_load(open(path, encoding="utf-8"))
               except yaml.YAMLError as e:
