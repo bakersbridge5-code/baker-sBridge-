@@ -269,6 +269,14 @@ label{display:block;font-size:13px;color:var(--gr);margin:12px 0 5px}.box .btn{w
 .tp{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}.tpc{padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--gr);font:600 12px 'Space Grotesk'}.tpc.on{background:rgba(245,158,11,.16);border-color:var(--amber);color:var(--champ)}
 .btn.wa{width:100%;min-height:52px;margin-top:0}
 @media(max-width:700px){.pdg{grid-template-columns:1fr;gap:20px}.box.pd{padding:0 18px 24px}}
+.pdph{position:relative}.pdlg{position:absolute;right:-4px;bottom:-4px;width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);background:var(--c1) center/cover}
+.pi{margin:6px 0 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.pit{display:flex;align-items:center;gap:10px;width:100%;padding:14px 18px;background:none;border:0;color:var(--champ);font:700 14px 'Space Grotesk';text-align:left}
+.pit span{font-size:11px;border:1px solid var(--line);border-radius:99px;padding:1px 9px;color:var(--gr)}.pit b{margin-left:auto;color:var(--gold);font-size:20px}
+.pig{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;padding:0 14px 14px}
+.pig figure{margin:0;border-radius:12px;overflow:hidden;background:var(--c0);border:1px solid var(--line)}
+.pig img{display:block;width:100%;aspect-ratio:1;object-fit:cover}.pig figcaption{padding:8px 10px;font-size:12px;color:var(--gr);line-height:1.4}
+.pig figcaption b{display:block;color:var(--iv);font:600 13px 'Space Grotesk'}
 </style>
 </head>
 <body>
@@ -526,7 +534,7 @@ function renderBakers(){
   const sp = fSpec.value, list = BAKERS.filter(b => (!CITY || normCity(b.city) === CITY) && (!sp || b.specs.includes(sp)));
   const em = $("bakerEmpty"); em.hidden = !(BAKERS.length === 0 || (CITY && !list.length)); $("bFilters").hidden = !BAKERS.length;
   if (!em.hidden) { em.querySelector("h3").textContent = CITY ? `No bakers in ${CITY} yet` : "Our first bakers are joining soon"; em.querySelector("p").textContent = CITY ? `We’re adding home bakers city by city. Tell us you’re looking in ${CITY} and we’ll let you know, or apply if you’re a home baker there.` : "We’re listing our first home bakers now. Tell us what you’re looking for and we’ll let you know when bakers are listed, or apply if you’re a home baker."; }
-  $("bakerGrid").innerHTML = BAKERS.length && !list.length && !CITY ? '<p class="note">No bakers match yet. Try another filter.</p>' : list.map(b => `<article class="bk" data-id="${esc(b.id)}"><div class="bt"><div class="bav"${b.photo ? ` style="background-image:url('${esc(b.photo)}')"` : ""}>${b.photo ? "" : esc(b.name.trim().charAt(0).toUpperCase())}</div><div><h3>${esc(b.name)}</h3><p class="bloc">${PIN}<span>${esc((b.area ? b.area + ", " : "") + b.city)}</span></p></div></div>
+  $("bakerGrid").innerHTML = BAKERS.length && !list.length && !CITY ? '<p class="note">No bakers match yet. Try another filter.</p>' : list.map(b => `<article class="bk" data-id="${esc(b.id)}"><div class="bt"><div class="bav"${(b.logo || b.photo) ? ` style="background-image:url('${esc(b.logo || b.photo)}')"` : ""}>${(b.logo || b.photo) ? "" : esc(b.name.trim().charAt(0).toUpperCase())}</div><div><h3>${esc(b.name)}</h3><p class="bloc">${PIN}<span>${esc((b.area ? b.area + ", " : "") + b.city)}</span></p></div></div>
     <p class="bab">${esc(b.about || (b.specs.length ? "Specialises in " + b.specs.slice(0, 3).join(", ") + "." : ""))}</p>
     <div class="bsp">${b.specs.slice(0, 2).map(x => `<span>${esc(x)}</span>`).join("")}${b.specs.length > 2 ? `<span>+${b.specs.length - 2}</span>` : ""}</div>
     <button type="button" class="bgo" aria-label="View ${esc(b.name)}’s profile">View profile <span aria-hidden="true">→</span></button></article>`).join("");
@@ -560,18 +568,20 @@ function openProfile(id){
   const row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : "";
   const det = row("Lead time", esc(b.lead)) + row("Delivery / pickup", esc(b.mode)) + row("Instagram", b.insta ? `<a class="lnk" href="https://instagram.com/${encodeURIComponent(b.insta.replace("@", ""))}" target="_blank" rel="noopener">@${esc(b.insta.replace("@", ""))}</a>` : "") + row("WhatsApp", n ? waFmt(n) : "");
   $("profBody").innerHTML = `<div class="pdh"><button type="button" class="pdb" onclick="closeProf()">← Back to bakers</button><button type="button" class="pdb" onclick="closeProf()" aria-label="Close">×</button></div>
-  <div class="pdg"><div class="pdl"><div class="pdph"${b.photo ? ` style="background-image:url('${esc(b.photo)}')"` : ""}>${b.photo ? "" : esc(b.name.trim().charAt(0).toUpperCase())}</div><h3>${esc(b.name)}</h3><p class="bloc">${PIN}<span>${esc((b.area ? b.area + ", " : "") + b.city)}</span></p><div class="bsp">${b.specs.map(x => `<span>${esc(x)}</span>`).join("")}</div><p class="pdn">Listed by Baker’s Bridge</p></div>
-    <div class="pdr">${b.about ? `<h4>About</h4><p class="ab2">${esc(b.about)}</p>` : ""}${det ? `<h4>Details</h4><dl class="dl">${det}</dl>` : ""}
+  <div class="pdg"><div class="pdl"><div class="pdph"${(b.photo || b.logo) ? ` style="background-image:url('${esc(b.photo || b.logo)}')"` : ""}>${(b.photo || b.logo) ? "" : esc(b.name.trim().charAt(0).toUpperCase())}${b.photo && b.logo ? `<i class="pdlg" style="background-image:url('${esc(b.logo)}')"></i>` : ""}</div><h3>${esc(b.name)}</h3><p class="bloc">${PIN}<span>${esc((b.area ? b.area + ", " : "") + b.city)}</span></p><div class="bsp">${b.specs.map(x => `<span>${esc(x)}</span>`).join("")}</div><p class="pdn">Listed by Baker’s Bridge</p></div>
+    <div class="pdr">${b.about ? `<h4>About</h4><p class="ab2">${esc(b.about)}</p>` : ""}${det ? `<h4>Details</h4><dl class="dl">${det}</dl>` : ""}${b.products.length ? `<div class="pi"><button type="button" class="pit" aria-expanded="false" aria-controls="pig">Product Images <span>${b.products.length}</span><b aria-hidden="true">+</b></button><div class="pig" id="pig" hidden>${b.products.map(p => `<figure><img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy"><figcaption><b>${esc(p.title)}</b>${p.description ? `<span>${esc(p.description)}</span>` : ""}</figcaption></figure>`).join("")}</div></div>` : ""}
       ${n ? `<div class="wab"><p class="wn">Enquire on WhatsApp</p><p class="m">Ask about:</p><div class="tp" id="tp">${TOPICS.map(t => `<button type="button" class="tpc on" aria-pressed="true">${t}</button>`).join("")}</div><a id="waBtn" class="btn wa" target="_blank" rel="noopener">WhatsApp Enquiry</a></div>` : `<p class="m" style="margin-top:6px">This baker hasn’t added a WhatsApp number yet.</p>`}
       <button class="btn ghost" style="margin-top:12px" onclick="closeProf();openEnquiry('${esc(b.id)}')">Enquire via Baker’s Bridge</button></div></div>`;
   if (n) { const upd = () => { const sel = [...document.querySelectorAll("#tp .on")].map(x => x.textContent.toLowerCase()), l = sel.length ? sel : TOPICS.map(t => t.toLowerCase());
       $("waBtn").href = `https://wa.me/${n}?text=` + encodeURIComponent(`Hi ${b.name}! I found your bakery on Baker’s Bridge. I’d like to ask about ${l.join(", ")}. Could you please share the details?`); };
     $("tp").addEventListener("click", e => { const c = e.target.closest(".tpc"); if (c) { c.classList.toggle("on"); c.setAttribute("aria-pressed", c.classList.contains("on")); upd(); } }); upd(); }
+  const pit = $("profBody").querySelector(".pit"); if (pit) pit.onclick = () => { const g = $("pig"), o = g.hidden; g.hidden = !o; pit.setAttribute("aria-expanded", o); pit.querySelector("b").textContent = o ? "–" : "+"; };
   $("prof").classList.add("on"); $("prof").querySelector(".box").scrollTop = 0;
 }
 document.addEventListener("click", e => { if (!e.target.closest("#cb")) { cl.hidden = true; cq.value = CITY; } });
 setBakers([]);
-const mapB = (b, i) => ({id:String(b.id || "b" + i), name:String(b.name), city:String(b.city), area:String(b.area || ""), specs:Array.isArray(b.specs) ? b.specs.map(String) : [], about:String(b.about || ""), lead:String(b.lead || ""), mode:String(b.mode || ""), insta:String(b.insta || ""), whatsapp:String(b.whatsapp || b.phone || ""), photo:/^\/images\//.test(b.photo || "") ? b.photo : ""});
+const img = u => /^\/images\/[^"'<>()\s]+$/.test(String(u || "")) ? String(u) : "";
+const mapB = (b, i) => ({id:String(b.id || "b" + i), name:String(b.name), city:String(b.city), area:String(b.area || ""), specs:Array.isArray(b.specs) ? b.specs.map(String) : [], about:String(b.about || ""), lead:String(b.lead || ""), mode:String(b.mode || ""), insta:String(b.insta || ""), whatsapp:String(b.whatsapp || b.phone || ""), photo:img(b.photo), logo:img(b.logo), products:(Array.isArray(b.products) ? b.products : []).map(p => ({image:img(p && p.image), title:String(p && p.title || "").trim(), description:String(p && p.description || "").trim()})).filter(p => p.image && p.title).slice(0, 24)});
 fetch("bakers.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : []).catch(() => []).then(l => { const real = Array.isArray(l) ? l.filter(b => b && b.name && b.city).map(mapB) : []; setBakers(real); });
 
 /* Enquiry flow (same behaviour as before) */
