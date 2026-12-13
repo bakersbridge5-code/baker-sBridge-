@@ -1,0 +1,60 @@
+name: Sync blog from Firebase
+
+# Copies the posts you PUBLISH in the admin (Blog Management) into the website.
+# Runs about once an hour by itself. To publish straight away: GitHub > Actions > "Sync blog from Firebase" > Run workflow.
+# It only reads published posts (public data), needs no password or secret, and only changes files it manages
+# (the ones with a cms_id line). Hand-made posts are never touched.
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+    inputs:
+      allow_bulk_delete:
+        description: "Allow removing more than 3 posts in one run (only if you really unpublished that many)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # to save the new post files
+  pages: write      # to ask GitHub Pages to rebuild the site
+
+concurrency:
+  group: blog-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Copy published posts from Firebase
+        env:
+          ALLOW_BULK_DELETE: ${{ inputs.allow_bulk_delete }}
+        run: node _scripts/sync-blog.mjs
+
+      - name: Save the changes
+        id: save
+        run: |
+          if [ -n "$(git status --porcelain -- _posts blog)" ]; then
+            git config user.name "Baker's Bridge blog sync"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A _posts blog
+            git commit -m "Blog sync from Firebase"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nothing to save. The website files already match Firebase."
+          fi
+
+      - name: Ask GitHub Pages to rebuild the site
+        if: steps.save.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Could not request a rebuild by hand. GitHub normally rebuilds by itself after a push."
