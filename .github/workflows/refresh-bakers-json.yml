@@ -1,0 +1,59 @@
+name: Refresh baker backup list
+
+# Keeps bakers.json (the backup list the homepage uses only if Firebase cannot be reached) the same as the bakers you
+# published in the admin. Runs once a night by itself. To run it now: GitHub > Actions > "Refresh baker backup list" > Run workflow.
+# It only reads the public published copy, needs no password or secret, and only touches bakers.json.
+
+on:
+  schedule:
+    - cron: "41 20 * * *"   # 02:11 Indian time
+  workflow_dispatch:
+    inputs:
+      allow_empty:
+        description: "Allow an empty list (only if you really unpublished every baker)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # to save bakers.json
+  pages: write      # to ask GitHub Pages to rebuild the site
+
+concurrency:
+  group: bakers-json
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Copy the published bakers into bakers.json
+        env:
+          ALLOW_EMPTY: ${{ inputs.allow_empty }}
+        run: node _scripts/refresh-bakers-json.mjs
+
+      - name: Save the change
+        id: save
+        run: |
+          if [ -n "$(git status --porcelain -- bakers.json)" ]; then
+            git config user.name "Baker's Bridge backup list"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add bakers.json
+            git commit -m "Refresh bakers.json from the published bakers"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nothing to save. bakers.json already matches."
+          fi
+
+      - name: Ask GitHub Pages to rebuild the site
+        if: steps.save.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Could not request a rebuild by hand. GitHub normally rebuilds by itself after a push."
