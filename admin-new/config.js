@@ -15,7 +15,7 @@ export const FIREBASE = {
    cloudName  = the "cloud name" shown on the Cloudinary dashboard
    uploadPreset = the name of an UNSIGNED upload preset (Settings > Upload > Upload presets) */
 export const CLOUDINARY = {
-  cloudName: "",
-  uploadPreset: "",
+  cloudName: "ept2dlkv",
+  uploadPreset: "bb_unsigned",
   folder: "baker-bridge"
 };
