@@ -1,6 +1,7 @@
 ---
 ---
-{%- assign list = site.bakers | where_exp: "b", "b.consent == true and b.published != false" -%}
+{%- comment -%} GitHub Pages (Jekyll 3.10) allows only ONE condition per where_exp, so the two checks are chained. {%- endcomment -%}
+{%- assign list = site.bakers | where_exp: "b", "b.consent == true" | where_exp: "b", "b.published != false" -%}
 [
 {%- for b in list -%}
 {
