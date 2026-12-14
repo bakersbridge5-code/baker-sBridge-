@@ -1,25 +1,71 @@
----
----
-{%- comment -%} GitHub Pages (Jekyll 3.10) allows only ONE condition per where_exp, so the two checks are chained. {%- endcomment -%}
-{%- assign list = site.bakers | where_exp: "b", "b.consent == true" | where_exp: "b", "b.published != false" -%}
 [
-{%- for b in list -%}
-{
-"id": {{ b.slug | jsonify }},
-"name": {{ b.title | jsonify }},
-"city": {{ b.city | jsonify }},
-"area": {{ b.area | jsonify }},
-"specs": {{ b.specs | jsonify }},
-"about_title": {{ b.about_title | jsonify }},
-"about": {{ b.about | jsonify }},
-"lead": {{ b.lead | jsonify }},
-"mode": {{ b.mode | jsonify }},
-"insta": {{ b.insta | jsonify }},
-"whatsapp": {{ b.whatsapp | jsonify }},
-"logo": {{ b.logo | jsonify }},
-"logo_alt": {{ b.logo_alt | jsonify }},
-"photo": {{ b.photo | jsonify }},
-"products": {{ b.products | jsonify }}
-}{% unless forloop.last %},{% endunless %}
-{%- endfor -%}
+ {
+  "id": "bon-bytes",
+  "name": "Bon Bytes",
+  "city": "Chennai",
+  "area": "velachery",
+  "specs": [
+   "customized cupcakes",
+   "popsickles"
+  ],
+  "about_title": "About our business",
+  "about": "A homegrown baking brand creating fresh, delicious, small-batch baked treats with love, quality, and creativity.",
+  "about_full": "Bon Bytes is a homegrown baking brand dedicated to creating delicious, freshly prepared baked treats in small batches. We believe that every bite should bring happiness, combining quality ingredients, careful preparation, and a passion for baking.\n\nFrom delightful cakes and brownies to cookies and other baked specialties, we focus on freshness, taste, and quality in every creation.\n\nBon Bytes – Little Batches, Big Happiness!",
+  "lead": "2",
+  "mode": "Pickup and delivery",
+  "pickup": true,
+  "delivery": true,
+  "insta": "",
+  "website": "",
+  "phone": "",
+  "whatsapp": "",
+  "logo": "https://res.cloudinary.com/ept2dlkv/image/upload/v1797178733/baker-bridge/qhrl6319t3omosckzbvc.webp",
+  "logo_alt": "",
+  "photo": "",
+  "verified": false,
+  "available": true,
+  "plan": "free",
+  "priority": 0,
+  "products": []
+ },
+ {
+  "id": "tira-tiramisu-club",
+  "name": "Tira Club",
+  "city": "Chennai",
+  "area": "Maduravoyal",
+  "specs": [
+   "Tiramisu",
+   "Classic Coffee Tiramisu",
+   "Eggless Tiramisu",
+   "Alcohol-free and Alcohol-infused Tiramisu",
+   "Customised Flavours and Dessert Portions"
+  ],
+  "about_title": "",
+  "about": "Specialising in freshly prepared, premium tiramisu with customisable flavours, portion sizes and options to suit different preferences and occasions",
+  "about_full": "Tira Club is a Chennai-based speciality dessert venture focused on handcrafted tiramisu. Our signature offering is classic coffee tiramisu, prepared with coffee-soaked Savoiardi ladyfingers and rich mascarpone cream.\n\nWe offer multiple portion sizes, including 160 ml individual servings, 200 ml portions and 500 ml sharing sizes. Customers can choose between egg and eggless versions, as well as alcohol-free or alcohol-infused preparations.\n\nWhile classic coffee tiramisu is our speciality, additional flavours can also be prepared upon request. We cater to individual orders, bulk bookings, corporate gifting, celebrations and special events, with customised options based on client requirements.",
+  "lead": "2-3  DAYS",
+  "mode": "Pickup and delivery",
+  "pickup": true,
+  "delivery": true,
+  "insta": "",
+  "website": "",
+  "phone": "73050 76624",
+  "whatsapp": "73050 76624",
+  "logo": "https://res.cloudinary.com/ept2dlkv/image/upload/v1797175464/baker-bridge/ac3zlszex1efpjope0uk.webp",
+  "logo_alt": "TIRA CLUB",
+  "photo": "/images/bakers/WhatsApp Image 2026-12-13 at 12.32.20 PM.webp",
+  "verified": false,
+  "available": true,
+  "plan": "free",
+  "priority": 0,
+  "products": [
+   {
+    "image": "/images/bakers/WhatsApp Image 2026-12-13 at 12.32.20 PM.webp",
+    "title": "Tiramisu",
+    "description": "Classic coffee tiramisu",
+    "price": "",
+    "category": ""
+   }
+  ]
+ }
 ]
