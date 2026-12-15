@@ -698,6 +698,79 @@ const SOON = {find:{name:"Find bakers",tag:"First bakers joining"},vendors:{name
 /* ===================== */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* ===== Analytics: business events for Google Analytics 4 =====
+   Events go through the Google tag that already lives in the Tag Manager container (gtag('event', …) below), so no second GA4 tag is added.
+   Nothing here reads a form field: only public facts are sent (which button, which section, which package, which listed bakery).
+   Add ?ga_debug=1 to the address to make the events show up in GA4 DebugView. */
+const GA = (() => {
+  const dbg = /[?&]ga_debug=1(&|$)/.test(location.search), mem = new Set(), recent = new Map(), KEY = "bb_ga_seen";
+  const seen = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch (e) { return []; } };
+  /* true only the first time in this browser session: refreshing or coming back does not count again */
+  const once = k => { if (mem.has(k)) return false; mem.add(k); const s = seen(); if (s.includes(k)) return false; s.push(k); try { sessionStorage.setItem(KEY, JSON.stringify(s.slice(-200))); } catch (e) {} return true; };
+  const clean = o => { const r = {}; Object.keys(o).forEach(k => { let v = o[k]; if (v === undefined || v === null || v === "") return; if (typeof v === "string") v = v.slice(0, 100); r[k] = v; }); return r; };
+  function send(name, params){
+    try {
+      const p = clean(Object.assign({page_location: location.href}, params || {})), sig = name + JSON.stringify(p), now = Date.now();
+      if (recent.has(sig) && now - recent.get(sig) < 800) return false;   /* a double tap is one event */
+      recent.set(sig, now);
+      if (dbg) p.debug_mode = true;
+      (typeof window.gtag === "function" ? window.gtag : function(){ (window.dataLayer = window.dataLayer || []).push(arguments); })("event", name, p);
+      if (dbg) console.log("[GA4]", name, p);
+      return true;
+    } catch (e) { return false; }
+  }
+  const safe = f => function(){ try { return f.apply(this, arguments); } catch (e) {} };
+  const self = {last: null, cur: null, joinSrc: "", joinCity: ""};
+  /* where on the page a click happened */
+  const where = el => { if (!el || !el.closest) return "page";
+    return el.closest("#profBody .pwb") ? "baker_profile_sticky" : el.closest("#profBody") ? "baker_profile" : el.closest("#done") ? "enquiry_confirmation" : el.closest("#mm") ? "mobile_menu" : el.closest("nav") ? "header" : el.closest("footer") ? "footer" : el.closest(".hero") ? "hero" : el.closest("#plans") ? "growth_services" : el.closest("#bakers") ? "find_bakers" : el.closest("#vendors") ? "vendor_network" : el.closest("#why") ? "why_list_modal" : "page"; };
+  document.addEventListener("click", e => { self.last = e.target; }, true);
+
+  /* 1. WhatsApp: every link that opens WhatsApp */
+  const wa = safe(e => {
+    const a = e.target.closest && e.target.closest('a[href*="wa.me"],a[href*="whatsapp.com"]'); if (!a) return;
+    const loc = where(a), p = {button_location: loc, destination: a.href.indexOf(OWNER_WA) > -1 ? "baker_bridge" : "baker"};
+    if (loc.indexOf("baker_profile") === 0 && self.cur) { p.baker_name = self.cur.name; p.baker_id = self.cur.id; }
+    if (loc === "enquiry_confirmation") { const c = cur || {};
+      p.enquiry_flow = c.join ? "baker_registration" : c.soon ? "notify_me" : c.baker ? "baker_enquiry" : "package_enquiry";
+      if (c.baker) p.baker_name = c.name; else if (c.id) p.package_name = c.name; }
+    send("whatsapp_click", p); });
+  document.addEventListener("click", wa, true);
+  document.addEventListener("auxclick", e => { if (e.button === 1) wa(e); }, true);
+
+  /* 4. Find a baker: the buttons and links that lead to the bakers */
+  document.addEventListener("click", safe(e => { const a = e.target.closest && e.target.closest('a[href="#bakers"]'); if (!a) return;
+    send("find_baker_click", {button_location: where(a), link_text: (a.textContent || "").trim()}); }), true);
+
+  /* 4. A baker's profile is opened (card, shared link or back button): once per baker per session */
+  self.profileView = safe((b, fromHash) => { self.cur = {id: b.id, name: b.name};
+    if (!once("bp|" + b.id)) return;
+    send("baker_profile_view", {baker_id: b.id, baker_name: b.name, baker_city: normCity(b.city), baker_verified: b.verified ? "yes" : "no", view_source: fromHash ? "direct_link" : "baker_card"}); });
+
+  /* 3 + 5. A package is chosen ("Choose This Package"); the Scale package is the premium service */
+  const growth = (c, step) => { const p = {enquiry_step: step, package_name: c.name, package_id: c.id, enquiry_source_section: "growth_services", enquiry_page: location.pathname};
+    send("growth_enquiry", p); if (c.id === "scale") send("premium_enquiry", Object.assign({service_name: c.name}, p)); };
+  self.planPick = safe(c => { if (c && c.id) growth(c, "button_click"); });
+
+  /* 2. The registration form: opened from where, and a successful submission */
+  self.joinOpen = safe(city => { const s = self.last;
+    self.joinSrc = city ? "find_bakers_slot" : s && s.closest ? (s.closest("#why") ? "why_list_modal" : s.closest("#bakers") ? "find_bakers_note" : s.closest("footer") ? "footer" : s.closest("nav,#mm") ? "header" : "other") : "other";
+    self.joinCity = city || "";
+    if (once("view|baker_registration_form")) send("section_view", {section_name: "baker_registration_form"}); });
+  /* called once the form has really been submitted and the confirmation screen is showing; never called for a click or an invalid form */
+  self.leadDone = safe(c => {
+    if (c.join) send("baker_registration", {registration_status: "success", registration_source: self.joinSrc || "other", registration_page: location.pathname, source_city: self.joinCity});
+    else if (c.id) growth(c, "form_submitted"); });
+
+  /* 6. Sections of the one-page site, counted once per session when they are properly on screen */
+  const SECTIONS = {bakers: "find_bakers", roadmap: "how_it_works", plans: "growth_services", vendors: "vendor_network"};
+  if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => es.forEach(e => {
+      const need = Math.min(.5 * e.boundingClientRect.height, .5 * innerHeight);
+      if (e.isIntersecting && e.intersectionRect.height >= need - 1) { io.unobserve(e.target); if (once("view|" + e.target.id)) send("section_view", {section_name: SECTIONS[e.target.id]}); } }), {threshold: [0, .1, .25, .4, .5, .75, 1]});
+    Object.keys(SECTIONS).forEach(id => { const el = document.getElementById(id); if (el) io.observe(el); }); }
+  return self;
+})();
+
 
 const CHEF = '<svg viewBox="0 0 120 170" aria-hidden="true"><g class="leg l1"><rect x="45" y="138" width="12" height="24" rx="5" fill="#51301C"/><ellipse cx="50" cy="164" rx="9" ry="4.5" fill="#160C07"/></g><g class="leg l2"><rect x="63" y="138" width="12" height="24" rx="5" fill="#51301C"/><ellipse cx="70" cy="164" rx="9" ry="4.5" fill="#160C07"/></g><rect x="38" y="86" width="44" height="58" rx="14" fill="#F5F0E8"/><path d="M47 86h26l-13 14z" fill="#F59E0B"/><circle cx="60" cy="112" r="2.4" fill="#D6A84F"/><circle cx="60" cy="126" r="2.4" fill="#D6A84F"/><g class="arm a1"><g class="in"><rect x="27" y="92" width="13" height="36" rx="6.5" fill="#F5F0E8"/><circle cx="33.5" cy="130" r="6" fill="#E8C7A0"/><g class="kn"><rect x="32" y="127" width="3.4" height="11" rx="1.7" fill="#51301C"/><path d="M33.7 137v3l3 3" stroke="#B7AAA0" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M34.8 143h4.4l-.5 21q-1.7 2-3.4 0z" fill="#E3DCD2"/></g></g></g><g class="arm a2"><g class="in"><rect x="80" y="92" width="13" height="36" rx="6.5" fill="#F5F0E8"/><circle cx="86.5" cy="130" r="6" fill="#E8C7A0"/><g class="wk"><rect x="85" y="126" width="3" height="16" rx="1.5" fill="#D6A84F"/><path d="M86.5 141c-9 6-9 19 0 23 9-4 9-17 0-23zM86.5 141v23M81.5 146v13M91.5 146v13" stroke="#E8C77E" stroke-width="1.5" fill="none" stroke-linecap="round"/></g></g></g><circle cx="60" cy="66" r="21" fill="#E8C7A0"/><g class="eyes"><circle cx="52" cy="66" r="2.4" fill="#160C07"/><circle cx="68" cy="66" r="2.4" fill="#160C07"/></g><path d="M52 75q8 7 16 0" stroke="#160C07" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="46" cy="72" r="3.5" fill="#F59E0B" opacity=".35"/><circle cx="74" cy="72" r="3.5" fill="#F59E0B" opacity=".35"/><g class="hat"><rect x="36" y="40" width="48" height="13" rx="3" fill="#F5F0E8"/><circle cx="42" cy="36" r="13" fill="#F5F0E8"/><circle cx="60" cy="28" r="16" fill="#F5F0E8"/><circle cx="78" cy="36" r="13" fill="#F5F0E8"/><rect x="36" y="47" width="48" height="3" fill="#D6A84F"/></g></svg>';
 document.querySelectorAll("[data-chef]").forEach(e => e.innerHTML = CHEF);
@@ -1033,6 +1106,7 @@ function openProfile(id, fromHash){
   items.forEach(x => profIO.observe(x)); clearTimeout(profT); profT = setTimeout(() => items.forEach(x => x.classList.add("in")), 1600);
   $("profBody").querySelectorAll(".pimg").forEach(i => { if (i.complete && i.naturalWidth) i.parentNode.classList.add("ld"); });
   if (!fromHash) { const h = "#baker-" + encodeURIComponent(b.id); if (location.hash !== h) { try { history.pushState({bk:1}, "", h); } catch (err) {} } }
+  GA.profileView(b, fromHash);
 }
 function profProg(){ const m = profEl.scrollHeight - profEl.clientHeight; $("profBar").style.transform = `scaleX(${m > 0 ? Math.min(1, profEl.scrollTop / m) : 0})`; }
 profEl.addEventListener("scroll", () => requestAnimationFrame(profProg), {passive:true});
@@ -1082,10 +1156,10 @@ function openModal(title, label, btn, nl, join){
   $("joinChk").hidden = !join; $("jc").required = !!join; $("jc").checked = false; form.note.value = ""; if (form.city.dataset.auto && form.city.value === form.city.dataset.auto) form.city.value = ""; delete form.city.dataset.auto;
   form.hidden = false; $("done").hidden = true; modal.classList.add("on"); $("name").focus({preventScroll:true});
 }
-function openPlan(id){ cur = PACKAGES.find(p => p.id === id); openModal("Package enquiry", cur.name + " Package", "Send enquiry"); }
+function openPlan(id){ cur = PACKAGES.find(p => p.id === id); openModal("Package enquiry", cur.name + " Package", "Send enquiry"); GA.planPick(cur); }
 function openSoon(id, city){ cur = {...SOON[id], soon:true}; openModal("Get notified", cur.name + " · " + cur.tag, "Notify me"); if (city) form.note.value = "City: " + city; }
 function openEnquiry(id){ const b = BAKERS.find(x => x.id === id); if (!b || b.available === false) return; cur = {name:b.name, baker:true}; openModal("Enquire about " + b.name, b.city + (b.area ? " · " + b.area : ""), "Send enquiry", "What do you need and by when? (optional)"); }
-function openJoin(city){ cur = {name:"Baker listing", join:true}; openModal("Join as a baker", "Get listed on Baker’s Bridge", "Send application", "Your bakery name and what you bake", true); if (city) { form.city.value = city; form.city.dataset.auto = city; } }
+function openJoin(city){ cur = {name:"Baker listing", join:true}; openModal("Join as a baker", "Get listed on Baker’s Bridge", "Send application", "Your bakery name and what you bake", true); if (city) { form.city.value = city; form.city.dataset.auto = city; } GA.joinOpen(city); }
 function closeM(){ modal.classList.remove("on"); }
 form.addEventListener("submit", e => {
   e.preventDefault();
@@ -1097,6 +1171,7 @@ form.addEventListener("submit", e => {
   form.hidden = true; $("done").hidden = false; $("wa").hidden = !ready;
   if (ready) { $("wa").href = "https://wa.me/" + OWNER_WA + "?text=" + encodeURIComponent(msg); $("doneMsg").textContent = "Tap below to send your enquiry to us on WhatsApp."; }
   else $("doneMsg").textContent = cur.soon ? "We’ll let you know when " + lead.plan + " opens." : cur.join ? "Thanks! We’ll review your details and contact you on WhatsApp." : cur.baker ? "We’ll connect you with " + lead.plan + " soon." : "We’ve noted your enquiry about the " + lead.plan + " Package and will contact you soon.";
+  GA.leadDone(cur);
 });
 
 /* Legal (edit OPERATOR once you decide the legal name) */
