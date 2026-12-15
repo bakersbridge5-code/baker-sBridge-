@@ -55,10 +55,6 @@ nav ul a:hover,nav ul a.on,nav ul button:hover{color:var(--iv);border-color:var(
 .ben div{padding:16px;border:1px solid var(--line);border-radius:14px;background:rgba(36,19,12,.75);font:500 14px/1.3 'Space Grotesk';display:flex;align-items:center;gap:10px}
 .ben div:before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--gold)}
 /* steps */
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:96px;position:relative}
-.steps:before{content:"";position:absolute;top:27px;left:12%;right:12%;border-top:1px dashed var(--line)}
-.step{text-align:center;position:relative}.step b{width:54px;height:54px;border-radius:50%;background:var(--c1);border:1px solid var(--gold);display:grid;place-items:center;margin:0 auto 16px;font:700 18px 'Space Grotesk';color:var(--gold)}
-.step h3{font-size:17px;letter-spacing:.14em;margin-bottom:6px}.step p{color:var(--gr);font-size:14px}
 /* bakers */
 .filters{display:flex;gap:12px;margin-bottom:22px;flex-wrap:wrap}
 input,select{width:100%;background:var(--c1);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--iv);font:inherit;min-height:46px}
@@ -86,8 +82,6 @@ input:focus,select:focus{outline:0;border-color:var(--gold)}
 .from{margin:40px auto 0;max-width:640px;text-align:center;font:600 clamp(20px,3vw,28px)/1.3 'Space Grotesk'}.from b{color:var(--gold)}
 .note.c{text-align:center}
 /* health / vendors / why */
-.hc{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center}
-.hs{display:grid;gap:14px}.hs div{padding:18px 22px;border-left:3px solid var(--gold);background:var(--card);border-radius:0 14px 14px 0}.hs b{font-family:'Space Grotesk';color:var(--champ);letter-spacing:.14em}
 .row{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px;scrollbar-width:thin;scrollbar-color:var(--brown) transparent}
 .vc{flex:0 0 260px;scroll-snap-align:start;aspect-ratio:3/4;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(0deg,rgba(22,12,7,.95),rgba(81,48,28,.45)),var(--card)}
 .vc h3{font-size:22px}.vc p{color:var(--gr);font-size:14px;margin:6px 0 16px}
@@ -116,7 +110,7 @@ label{display:block;font-size:13px;color:var(--gr);margin:12px 0 5px}.box .btn{w
 .rv{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}.rv.in{opacity:1;transform:none}
 :focus-visible{outline:2px solid var(--amber);outline-offset:3px}
 @media(max-width:1000px){nav ul{gap:16px;font-size:13px}.grid4{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:900px){nav ul,nav .btn{display:none}.ham{display:block}nav .w{gap:6px}.logo{margin-right:auto}.ben,.steps{grid-template-columns:1fr 1fr}.steps:before{display:none}.grid3,.hc,.wg,.fg{grid-template-columns:1fr}section{padding:60px 0}}
+@media(max-width:900px){nav ul,nav .btn{display:none}.ham{display:block}nav .w{gap:6px}.logo{margin-right:auto}.ben{grid-template-columns:1fr 1fr}.grid3,.wg,.fg{grid-template-columns:1fr}section{padding:60px 0}}
 @media(max-width:560px){.ben,.grid4,.wl{grid-template-columns:1fr}.cta .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
 
@@ -129,14 +123,13 @@ label{display:block;font-size:13px;color:var(--gr);margin:12px 0 5px}.box .btn{w
 .hero .cta .btn:first-child{animation:wig 6s ease-in-out infinite}.hero .cta .btn:first-child:hover{animation:none}
 @keyframes wig{0%,86%,100%{transform:none}90%{transform:translateX(-4px)}94%{transform:translateX(4px)}98%{transform:translateX(-2px)}}
 .badge{animation:bob 3s ease-in-out infinite}.ib svg{transition:transform .3s}.ib:hover svg{transform:scale(1.15) rotate(8deg)}
-.step b{transition:.3s}.step:hover b{transform:scale(1.12);box-shadow:0 0 24px rgba(245,158,11,.35)}
 /* chef */
 .hero{position:relative;overflow:hidden}.hero .w{position:relative;z-index:1;width:100%}
 .hero-chef{position:absolute;right:4%;top:20%;width:clamp(120px,17vw,220px);pointer-events:none;z-index:0;animation:drift 26s ease-in-out infinite;filter:drop-shadow(0 14px 24px rgba(0,0,0,.5))}
 .hero-chef svg{display:block;width:100%;animation:bob 3.2s ease-in-out infinite}
 @keyframes drift{0%,100%{transform:translate(0,0)}20%{transform:translate(-4vw,-26px)}45%{transform:translate(-1vw,40px)}70%{transform:translate(2vw,-14px)}85%{transform:translate(-3vw,24px)}}
 @keyframes bob{50%{transform:translateY(-10px) rotate(2deg)}}
-.hero-chef svg,.walker svg{overflow:visible}
+.hero-chef svg{overflow:visible}
 .hero-chef .arm{transition:transform .9s ease}
 .hero-chef .a1,.hero-chef .a1 .in{transform-origin:33px 96px}.hero-chef .a2,.hero-chef .a2 .in{transform-origin:86px 96px}
 .hero-chef .a1{transform:rotate(var(--r1,8deg))}.hero-chef .a2{transform:rotate(var(--r2,-8deg))}
@@ -153,38 +146,6 @@ label{display:block;font-size:13px;color:var(--gr);margin:12px 0 5px}.box .btn{w
 @keyframes leg{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(22deg)}}@keyframes arm{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}}
 @media(max-width:900px){.hero-chef{top:66px;right:9%;width:92px}.say{left:auto;right:0;translate:0 0;white-space:normal;width:88px;text-align:center;font-size:10.5px;padding:4px 8px;line-height:1.3}.steps{row-gap:104px}}
 
-/* steps chef */
-.walker{position:absolute;top:-84px;left:0;width:54px;z-index:2;pointer-events:none;transition:left var(--t,2.4s) cubic-bezier(.45,.05,.3,1),top var(--t,2.4s) cubic-bezier(.45,.05,.3,1)}
-.walker .wf{width:54px}.walker svg{display:block;width:100%;transform-origin:50% 100%}
-.walker .l1{transform-origin:51px 138px}.walker .l2{transform-origin:69px 138px}
-.walker .arm{transition:transform .8s ease}.walker .a1,.walker .a1 .in{transform-origin:33px 96px}.walker .a2,.walker .a2 .in{transform-origin:86px 96px}
-.walker .a1{transform:rotate(var(--r1,8deg))}.walker .a2{transform:rotate(var(--r2,-8deg))}
-.walker[data-do=learn]{--r1:6deg;--r2:-38deg}.walker[data-do=build]{--r1:72deg;--r2:-6deg}.walker[data-do=market]{--r1:8deg;--r2:120deg}.walker[data-do=grow]{--r1:150deg;--r2:-150deg}
-.walker.walk .l1{animation:leg 1.1s ease-in-out infinite}.walker.walk .l2{animation:leg 1.1s ease-in-out infinite reverse}
-.walker.walk .a1 .in{animation:arm 1.1s ease-in-out infinite reverse}.walker.walk .a2 .in{animation:arm 1.1s ease-in-out infinite}.walker.walk svg{animation:step .55s ease-in-out infinite}
-.walker[data-do=learn] .a2 .in{animation:shake .28s ease-in-out infinite alternate}.walker[data-do=learn] .a1 .in{animation:tap .55s ease-in-out 5}
-.walker[data-do=build] .a1 .in{animation:shake .7s ease-in-out infinite alternate}
-.walker[data-do=market] svg{animation:tilt 2.6s ease-in-out infinite}
-.walker[data-do=grow] .a1 .in,.walker[data-do=grow] .a2 .in{animation:cheer .5s ease-in-out infinite alternate}
-.walker .kn,.walker .wk{transition:opacity .4s}.walker:not([data-do=build]) .kn{opacity:0}.walker[data-do=market] .wk{opacity:0}
-@keyframes tap{50%{transform:rotate(-16deg)}}@keyframes tilt{50%{transform:rotate(4deg)}}@keyframes cheer{to{transform:rotate(-9deg)}}
-.pr{position:absolute;opacity:0;transition:opacity .5s}
-.walker[data-do=learn] .bowl,.walker[data-do=build] .lay,.walker[data-do=market] .bub,.walker[data-do=grow] .spr{opacity:1}
-.bowl{left:42px;top:62px;width:30px;height:14px;border-radius:2px 2px 15px 15px;background:linear-gradient(#F5F0E8,#CFC3B0)}.bowl:before{content:"";position:absolute;left:0;right:0;top:-3px;height:6px;border-radius:50%;background:#E8C77E}
-.lay{left:48px;top:40px;width:30px;height:36px;display:flex;flex-direction:column-reverse;gap:1px;align-items:center}
-.lay b{display:block;height:8px;border-radius:3px;opacity:0;transform:translateY(-8px)}.lay b:nth-child(1){width:30px;background:#F5F0E8}.lay b:nth-child(2){width:24px;background:var(--gold)}.lay b:nth-child(3){width:18px;background:var(--amber)}
-.walker[data-do=build] .lay b{animation:drop .5s ease-out forwards}.walker[data-do=build] .lay b:nth-child(2){animation-delay:.7s}.walker[data-do=build] .lay b:nth-child(3){animation-delay:1.4s}@keyframes drop{to{opacity:1;transform:none}}
-.bub{left:36px;top:-30px;width:40px;height:22px;border-radius:99px;background:#F5F0E8;display:flex;gap:4px;align-items:center;justify-content:center}
-.bub:after{content:"";position:absolute;left:-3px;bottom:-8px;width:7px;height:7px;border-radius:50%;background:#F5F0E8;box-shadow:-5px 6px 0 -1px #F5F0E8}
-.bub u{width:5px;height:5px;border-radius:50%;background:#51301C;animation:dot 1.2s infinite}.bub u:nth-child(2){animation-delay:.2s}.bub u:nth-child(3){animation-delay:.4s}@keyframes dot{50%{opacity:.25;transform:translateY(-2px)}}
-.spr{left:-26px;top:46px;width:22px;height:30px;transform-origin:50% 100%}.walker[data-do=grow] .spr{animation:grw 1.8s ease-out both}@keyframes grw{from{transform:scale(.1)}to{transform:none}}
-.step b{position:relative}.step .no{display:inline-block;margin-top:10px;font:600 11px 'Space Grotesk';letter-spacing:.12em;text-transform:uppercase;color:var(--gold);border:1px solid var(--line);border-radius:99px;padding:3px 12px;opacity:.35;transition:.4s}
-.step.on b{background:var(--amber);color:var(--c0);border-color:var(--amber);box-shadow:0 0 0 6px rgba(245,158,11,.15),0 0 30px rgba(245,158,11,.45)}
-.step.on .no{opacity:1;background:rgba(245,158,11,.14);border-color:var(--amber);color:var(--champ)}.step.on h3{color:var(--champ)}
-.step[data-k=learn].on b{animation:press 1.1s ease-in-out 3 .2s}.step[data-k=learn].on b:after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--amber);animation:rip 1.1s ease-out 3 .2s}
-.step[data-k=build].on b{animation:turn 1.6s ease-in-out}.step[data-k=market].on b{animation:pulse 1.2s ease-in-out 3}.step[data-k=grow].on b{animation:rise 1.4s ease-out}
-@keyframes press{40%{transform:scale(.84)}70%{transform:scale(1.12)}}@keyframes rip{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.7)}}
-@keyframes turn{from{transform:rotate(-180deg) scale(.8)}to{transform:none}}@keyframes pulse{50%{transform:scale(1.14)}}@keyframes rise{0%{transform:translateY(8px) scale(.9)}60%{transform:translateY(-8px) scale(1.16)}100%{transform:none}}
 /* supplies icons */
 .vc{position:relative;overflow:hidden}.vc>*{position:relative;z-index:1}.vc .vw{position:absolute;z-index:0;right:-26px;top:-14px;width:170px;height:170px;color:var(--gold);opacity:.07}
 .vi{width:68px;height:68px;padding:12px;border-radius:50%;border:1px solid var(--gold);background:radial-gradient(circle at 30% 25%,rgba(214,168,79,.3),rgba(214,168,79,.06));color:var(--gold);margin-bottom:auto;box-shadow:0 0 0 7px rgba(214,168,79,.06);transition:.35s}
@@ -464,6 +425,105 @@ html{scroll-padding-top:96px}
 .has-ann .hero{padding-top:44px}
 @media(max-width:560px){nav .w{height:76px}nav.s .w{height:68px}.logo{font-size:21px;gap:10px}.lg{width:54px;height:54px}nav.s .lg{width:46px;height:46px}.ann{margin-top:76px}.hero{padding-top:104px}.has-ann .hero{padding-top:36px}html{scroll-padding-top:84px}.lg.big{width:104px;height:104px}}
 @media(prefers-reduced-motion:reduce){.lg,.lg:before,.lg:after{animation:none!important}.lg:after{display:none}}
+
+/* ===== Find Bakers: choose a city, six positions per city ===== */
+.ctabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 2px}
+.ct{display:inline-flex;align-items:center;gap:9px;height:40px;padding:0 8px 0 16px;border-radius:999px;border:1px solid var(--kl);background:rgba(243,235,221,.04);color:var(--ki);font:600 14px 'Space Grotesk';cursor:pointer;transition:background .25s,border-color .25s,color .25s,transform .25s}
+.ct b{font:600 11.5px/1 'Space Grotesk';padding:5px 8px;border-radius:99px;background:rgba(199,169,107,.15);color:var(--kg)}
+.ct:hover{border-color:var(--kg);transform:translateY(-1px)}
+.ct:focus-visible{outline:2px solid var(--kg);outline-offset:2px}
+.ct.on{background:var(--kg);border-color:var(--kg);color:#0B0B0A}.ct.on b{background:rgba(11,11,10,.16);color:#0B0B0A}
+.ct:not(.on).full b{background:rgba(154,155,103,.2);color:#C9CA9B}
+.cmeta{margin:10px 0 0;color:var(--km);font-size:14px;min-height:21px}.cmeta b{color:var(--ki);font-weight:600}.cmeta .lnk{background:none;border:0;padding:0;margin-left:6px;cursor:pointer;font:inherit}
+.cl li small{float:right;margin-left:12px;font:600 11.5px 'Space Grotesk';color:var(--kg);opacity:.9}
+/* six cards at once: three across on a computer, two on a tablet, a swipe row on a phone */
+@media(min-width:701px){
+ #bakerGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;overflow:visible;scroll-snap-type:none;padding-bottom:10px}
+ .rail-wrap:before,.rail-wrap:after{display:none}
+}
+@media(min-width:701px) and (max-width:1000px){#bakerGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* an empty position */
+.bk.bslot{background:linear-gradient(180deg,rgba(199,169,107,.08),rgba(21,21,19,.55) 72%);border:1.5px dashed rgba(199,169,107,.6);cursor:default}
+.bk.bslot:hover{border-color:var(--kg);transform:translateY(-4px);box-shadow:0 18px 38px rgba(0,0,0,.45),0 0 0 1px rgba(199,169,107,.2)}
+.bslot .bcov{background:radial-gradient(circle at 30% 20%,rgba(199,169,107,.2),transparent 60%),repeating-linear-gradient(135deg,#1a1510 0 10px,#201a13 10px 20px);display:grid;place-items:start center;padding-top:36px}
+.bslot .bsl-i{width:46px;height:46px;fill:none;stroke:var(--kg);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.5;position:relative;z-index:1}
+.bsl-no{position:absolute;top:34px;left:14px;z-index:5;font:600 11px/1 'Space Grotesk';letter-spacing:.06em;color:var(--kg);background:rgba(11,11,10,.72);border:1px solid rgba(199,169,107,.5);border-radius:99px;padding:6px 10px}
+.bpl.bsl-pl{background:var(--k1);border:2px dashed var(--kg);color:var(--kg);font:300 58px/1 'Space Grotesk';padding-bottom:6px}
+.bslot .bnm{color:var(--kg)}
+.bsl-tx{margin:9px 22px 0;color:var(--km);font-size:13.5px;line-height:1.5}
+.bsl-btn{margin:auto 0 0;position:relative;top:0;padding:12px 26px;border:0;border-radius:999px;background:var(--kg);color:#0B0B0A;font:700 14px 'Space Grotesk';cursor:pointer;box-shadow:0 8px 20px rgba(199,169,107,.22);transition:transform .25s,box-shadow .25s,background .25s}
+.bk.bslot{padding-bottom:20px}.bsl-btn{margin-top:20px}
+.bsl-btn:hover{background:#E0C58A;transform:translateY(-2px);box-shadow:0 12px 26px rgba(199,169,107,.35)}.bsl-btn:focus-visible{outline:2px solid var(--ki);outline-offset:3px}
+@media(max-width:700px){.ctabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding:0 20px 6px}.ctabs::-webkit-scrollbar{display:none}.ct{flex:none}.bsl-no{top:28px}}
+@media(prefers-reduced-motion:reduce){.bk.bslot:hover,.ct:hover,.bsl-btn:hover{transform:none}}
+
+/* ===== How it works: a growth roadmap, Learn → Build → Market → Grow (SVG + CSS only) ===== */
+.rm{position:relative;margin-top:44px;margin-bottom:30px;aspect-ratio:1040/500}
+.rm:before{content:"";position:absolute;inset:-6px;background:radial-gradient(circle,rgba(214,168,79,.2) 1.1px,transparent 1.6px) 0 0/30px 30px;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 52%,#000,transparent 78%);mask-image:radial-gradient(ellipse 62% 62% at 50% 52%,#000,transparent 78%);pointer-events:none}
+.rm-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rm-track{fill:none;stroke:rgba(214,168,79,.34);stroke-width:3;stroke-dasharray:1 11;stroke-linecap:round}
+.rm-glow,.rm-grow,.rm-fl{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rm-glow{stroke:#F59E0B;stroke-width:13;opacity:.13;stroke-dasharray:1 1;stroke-dashoffset:1}
+.rm-grow{stroke:#D6A84F;stroke-width:4.5;stroke-dasharray:1 1;stroke-dashoffset:1}
+.rm-fl{stroke:#FFF1CC;stroke-width:5.5;stroke-dasharray:.045 .955;stroke-dashoffset:0;opacity:0}
+.rm.go .rm-glow,.rm.go .rm-grow{animation:rmdraw 3.6s cubic-bezier(.45,.05,.3,1) .2s forwards}
+.rm.go .rm-fl{animation:rmflow 7s linear 4.2s infinite,rmfade 1s ease 4.2s forwards}
+@keyframes rmdraw{to{stroke-dashoffset:0}}
+@keyframes rmflow{to{stroke-dashoffset:-1}}
+@keyframes rmfade{to{opacity:.6}}
+/* the four stops */
+.rm-ni{transform-box:fill-box;transform-origin:center;opacity:0;scale:.4;transition:scale .3s cubic-bezier(.3,1.5,.5,1)}
+.rm.go .rm-ni{animation:rmpop .75s cubic-bezier(.2,.9,.3,1.25) var(--d) forwards}
+.rm-n{cursor:default}.rm-n:hover .rm-ni,.rm-n.hl .rm-ni{scale:1.1}
+.rm-halo{fill:#F59E0B;opacity:0;transform-box:fill-box;transform-origin:center}
+.rm.go .rm-halo{animation:rmpulse 4.2s ease-out calc(var(--d) + 1.2s) infinite}
+.rm-ring{fill:none;stroke:rgba(214,168,79,.4);stroke-width:1.2}
+.rm-disc{fill:#2A170E;stroke:#D6A84F;stroke-width:2;transition:stroke .3s,fill .3s}
+.rm-n:hover .rm-disc,.rm-n.hl .rm-disc{stroke:#F59E0B;fill:#3A2010}
+.rm-ic{fill:none;stroke:#E8C77E;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.rm-bd{fill:#F59E0B;stroke:#160C07;stroke-width:2}
+.rm-bt{font:700 13px 'Space Grotesk';fill:#160C07}
+.rm-sp{fill:#F5D58A;opacity:0}
+.rm.go .rm-sp{animation:rmtwinkle 4.8s ease-in-out calc(4.2s + var(--s)*1s) infinite}
+@keyframes rmpop{to{opacity:1;scale:1}}
+@keyframes rmpulse{0%{opacity:.26;transform:scale(.82)}70%,100%{opacity:0;transform:scale(1.4)}}
+@keyframes rmtwinkle{0%,100%{opacity:.1}50%{opacity:.85}}
+/* the four notes */
+.rm-cards{list-style:none;margin:0;padding:0}
+.rm-c{position:absolute;left:var(--l);top:var(--t);bottom:var(--b);width:22.1%;padding:clamp(10px,1.3vw,16px) clamp(12px,1.4vw,18px) clamp(11px,1.4vw,17px);border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(56,32,20,.82),rgba(36,19,12,.82));box-shadow:0 14px 30px rgba(0,0,0,.3);text-align:left;opacity:0;transform:translateY(14px);transition:translate .3s,border-color .3s,box-shadow .3s}
+.rm.go .rm-c{animation:rmcard .8s cubic-bezier(.2,.8,.3,1) var(--d) forwards}
+.rm-c.hl{border-color:var(--gold);box-shadow:0 18px 38px rgba(0,0,0,.4),0 0 0 1px rgba(214,168,79,.25)}
+@keyframes rmcard{to{opacity:1;transform:none}}
+.rm-c:hover{translate:0 -4px;border-color:var(--gold);box-shadow:0 18px 38px rgba(0,0,0,.4),0 0 0 1px rgba(214,168,79,.25)}
+.rm-st{display:block;font:600 10.5px 'Space Grotesk';letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.rm-c h3{font-size:clamp(14px,1.4vw,18px);letter-spacing:.14em;color:var(--champ);margin:0 0 5px}
+.rm-c p{margin:0;color:var(--gr);font-size:clamp(12px,1.08vw,14px);line-height:1.5}
+.rm-nd{display:none}
+.rm.off *{animation-play-state:paused!important}
+/* phones and small tablets: the road runs straight down */
+@media(max-width:820px){
+ .rm{aspect-ratio:auto;margin-top:30px}.rm:before,.rm-svg{display:none}
+ .rm-cards{position:relative;display:grid;gap:18px;padding-left:82px}
+ .rm-cards{counter-reset:none}
+ .rm-c:not(:last-child):after{content:"";position:absolute;left:-54.5px;top:60px;height:calc(100% - 40px);width:3px;border-radius:2px;background:linear-gradient(#D6A84F,#F59E0B);transform:scaleY(0);transform-origin:top}
+ .rm.go .rm-c:not(:last-child):after{animation:rmline .7s ease-out calc(var(--d) * .55 + .25s) forwards}
+ @keyframes rmline{to{transform:none}}
+ .rm-c{position:relative;left:auto;top:auto;bottom:auto;width:auto;padding:16px 18px 17px;transform:translateX(18px)}
+ .rm-c h3{font-size:16px}.rm-c p{font-size:14px}
+ .rm-nd{display:grid;place-items:center;position:absolute;left:-82px;top:2px;width:58px;height:58px;border-radius:50%;background:#2A170E;border:2px solid var(--gold);box-shadow:0 0 0 6px rgba(214,168,79,.1)}
+ .rm-nd svg{width:30px;height:30px}
+ .rm-nd i{position:absolute;right:-8px;top:-8px;width:24px;height:24px;border-radius:50%;background:var(--amber);color:#160C07;font:700 12.5px/24px 'Space Grotesk';text-align:center;font-style:normal}
+ .rm.go .rm-c{animation-delay:calc(var(--d) * .55)}
+ .rm.go .rm-c .rm-nd{animation:rmpopm .6s cubic-bezier(.2,.9,.3,1.25) calc(var(--d) * .55) backwards}
+ @keyframes rmpopm{from{opacity:0;transform:scale(.4)}}
+}
+@media(prefers-reduced-motion:reduce){
+ .rm-glow,.rm-grow{animation:none!important;stroke-dashoffset:0!important}
+ .rm-ni{animation:none!important;opacity:1!important;scale:1!important}
+ .rm-c{animation:none!important;opacity:1!important;transform:none!important}
+ .rm-fl,.rm-halo{animation:none!important;opacity:0!important}.rm-sp{animation:none!important;opacity:.55!important}
+ .rm-c:after{animation:none!important;transform:none!important}.rm-nd{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -498,16 +558,17 @@ html{scroll-padding-top:96px}
 <section id="bakers" class="bkr rv"><div class="w">
   <div class="bh"><div><span class="lab">Find bakers</span><h2>Discover Home Bakers</h2><p class="sub">Browse home bakers by city and speciality across Tamil Nadu. Send an enquiry and we’ll connect you.</p></div>
     <div class="bctl"><div class="filters" id="bFilters" hidden><select id="fSpec" aria-label="Speciality"></select></div><div class="cb" id="cb"><label class="sr" for="cq">Search city</label><div class="cbi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="cq" type="text" placeholder="Search city" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="cl"><button id="cx" type="button" aria-label="Clear city" hidden>×</button></div><ul class="cl" id="cl" role="listbox" hidden></ul></div></div></div>
+  <div class="ctabs" id="cityTabs" role="group" aria-label="Choose a city"></div>
+  <p class="cmeta" id="cityMeta" aria-live="polite"></p>
   <div class="rail-wrap" id="railWrap"><button type="button" class="rbtn rprev" id="railPrev" aria-label="Show previous bakers" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div id="bakerGrid" role="list" aria-label="Home bakers"></div><button type="button" class="rbtn rnext" id="railNext" aria-label="Show more bakers" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div class="rbar" id="railBar" hidden><i></i></div>
-  <div class="empty" id="bakerEmpty" hidden><h3>Our first bakers are joining soon</h3><p>We’re listing our first home bakers now. Tell us what you’re looking for and we’ll let you know when bakers are listed, or apply if you’re a home baker.</p><span class="peek"><span class="pkw" data-peek></span><button class="btn" onclick="openJoin()">Join as a baker</button></span><button class="btn ghost" onclick="openSoon('find',CITY)">Notify me</button></div>
   <p class="note">Listing does not guarantee orders. Bakers are listed by Baker’s Bridge, and we don’t make, sell or deliver their products. Home baker? <a href="#" class="lnk" onclick="openJoin();return false">Apply to be listed</a> · <a href="#" class="lnk" onclick="openWhy();return false">Why list your bakery</a></p>
 </div></section>
 
 <section id="promo" class="promo" aria-label="Promotion" hidden></section>
 
-<section class="rv"><div class="w"><span class="lab">How it works</span><h2>Learn. Build. Market. Grow.</h2>
-  <div class="steps"><div class="walker" id="wk" aria-hidden="true"><div class="wf" data-chef></div><i class="pr bowl"></i><div class="pr lay"><b></b><b></b><b></b></div><div class="pr bub"><u></u><u></u><u></u></div><svg class="pr spr" viewBox="0 0 24 32"><path d="M12 32V10" stroke="#D6A84F" stroke-width="2.2" fill="none"/><path d="M12 16C4 16 3 8 3 6c8 0 9 4 9 10z" fill="#E8C77E"/><path d="M12 11c8 0 9-6 9-8-8 0-9 4-9 8z" fill="#F59E0B"/></svg></div><div class="step" data-k="learn"><b>1</b><h3>LEARN</h3><p>Build your baking knowledge and business skills.</p><span class="no">Learn No. 1</span></div><div class="step" data-k="build"><b>2</b><h3>BUILD</h3><p>Improve your menu, pricing and operations.</p><span class="no">Build No. 2</span></div><div class="step" data-k="market"><b>3</b><h3>MARKET</h3><p>Increase visibility and reach more customers.</p><span class="no">Market No. 3</span></div><div class="step" data-k="grow"><b>4</b><h3>GROW</h3><p>Build a sustainable and profitable bakery business.</p><span class="no">Grow No. 4</span></div></div>
+<section class="rmsec rv" id="roadmap"><div class="w"><span class="lab">How it works</span><h2>Learn. Build. Market. Grow.</h2>
+  <div class="rm" id="rm"><svg class="rm-svg" viewBox="0 0 1040 500" role="img" aria-label="A roadmap with four connected stages: Learn, Build, Market and Grow."><defs><symbol id="rm-i-learn" viewBox="0 0 48 48"><path d="M24 15C19 11.8 12 11.6 7 13.6V36.6C12 34.6 19 34.8 24 38"/><path d="M24 15C29 11.8 36 11.6 41 13.6V36.6C36 34.6 29 34.8 24 38"/><path d="M24 15v23"/><path d="M24 3v6M21 6h6"/></symbol><symbol id="rm-i-build" viewBox="0 0 48 48"><rect x="8" y="31" width="32" height="10" rx="2.5"/><rect x="13" y="21.5" width="22" height="9.5" rx="2.5"/><rect x="18" y="13" width="12" height="8.5" rx="2.5"/><path d="M24 13V8"/><circle cx="24" cy="6" r="1.7"/></symbol><symbol id="rm-i-market" viewBox="0 0 48 48"><path d="M8 19h7l15-8v26l-15-8H8z"/><path d="M15 29l2.5 9h5l-2-9"/><path d="M35 18c3 2.4 3 9.6 0 12"/><path d="M39.5 13.5c5.2 4.6 5.2 16.4 0 21"/></symbol><symbol id="rm-i-grow" viewBox="0 0 48 48"><rect x="9" y="29" width="7" height="11" rx="1.5"/><rect x="20.5" y="22" width="7" height="18" rx="1.5"/><rect x="32" y="15" width="7" height="25" rx="1.5"/><path d="M9 21l9-8 7 5 11-10"/><path d="M32 8h5v5"/></symbol></defs><path class="rm-track" d="M30 335C80 335 90 300 130 300C260 300 260 210 390 210C520 210 520 300 650 300C780 300 780 190 910 190C955 190 985 170 1012 142"/><path class="rm-glow" pathLength="1" d="M30 335C80 335 90 300 130 300C260 300 260 210 390 210C520 210 520 300 650 300C780 300 780 190 910 190C955 190 985 170 1012 142"/><path class="rm-grow" pathLength="1" d="M30 335C80 335 90 300 130 300C260 300 260 210 390 210C520 210 520 300 650 300C780 300 780 190 910 190C955 190 985 170 1012 142"/><path class="rm-fl" pathLength="1" d="M30 335C80 335 90 300 130 300C260 300 260 210 390 210C520 210 520 300 650 300C780 300 780 190 910 190C955 190 985 170 1012 142"/><path class="rm-sp" style="--s:0" d="M0-9L2.4-2.4 9 0 2.4 2.4 0 9-2.4 2.4-9 0-2.4-2.4z" transform="translate(1016 196) scale(0.9)"/><path class="rm-sp" style="--s:1.3" d="M0-9L2.4-2.4 9 0 2.4 2.4 0 9-2.4 2.4-9 0-2.4-2.4z" transform="translate(868 146) scale(0.55)"/><path class="rm-sp" style="--s:2.4" d="M0-9L2.4-2.4 9 0 2.4 2.4 0 9-2.4 2.4-9 0-2.4-2.4z" transform="translate(1004 252) scale(0.5)"/><path class="rm-sp" style="--s:3.2" d="M0-9L2.4-2.4 9 0 2.4 2.4 0 9-2.4 2.4-9 0-2.4-2.4z" transform="translate(958 236) scale(0.4)"/><g class="rm-n" data-k="learn" style="--d:0.5s" transform="translate(130 300)"><g class="rm-ni"><circle class="rm-halo" r="46"/><circle class="rm-ring" r="46"/><circle class="rm-disc" r="38"/><use class="rm-ic" href="#rm-i-learn" x="-24" y="-24" width="48" height="48"/><g transform="translate(31 -31)"><circle class="rm-bd" r="12.5"/><text class="rm-bt" text-anchor="middle" dy=".35em">1</text></g></g></g><g class="rm-n" data-k="build" style="--d:1.6s" transform="translate(390 210)"><g class="rm-ni"><circle class="rm-halo" r="46"/><circle class="rm-ring" r="46"/><circle class="rm-disc" r="38"/><use class="rm-ic" href="#rm-i-build" x="-24" y="-24" width="48" height="48"/><g transform="translate(31 -31)"><circle class="rm-bd" r="12.5"/><text class="rm-bt" text-anchor="middle" dy=".35em">2</text></g></g></g><g class="rm-n" data-k="market" style="--d:2.5s" transform="translate(650 300)"><g class="rm-ni"><circle class="rm-halo" r="46"/><circle class="rm-ring" r="46"/><circle class="rm-disc" r="38"/><use class="rm-ic" href="#rm-i-market" x="-24" y="-24" width="48" height="48"/><g transform="translate(31 -31)"><circle class="rm-bd" r="12.5"/><text class="rm-bt" text-anchor="middle" dy=".35em">3</text></g></g></g><g class="rm-n" data-k="grow" style="--d:3.3s" transform="translate(910 190)"><g class="rm-ni"><circle class="rm-halo" r="46"/><circle class="rm-ring" r="46"/><circle class="rm-disc" r="38"/><use class="rm-ic" href="#rm-i-grow" x="-24" y="-24" width="48" height="48"/><g transform="translate(31 -31)"><circle class="rm-bd" r="12.5"/><text class="rm-bt" text-anchor="middle" dy=".35em">4</text></g></g></g></svg><ol class="rm-cards"><li class="rm-c" data-k="learn" style="--l:1.44%;--t:73.2%;--b:auto;--d:0.85s"><span class="rm-nd" aria-hidden="true"><svg viewBox="0 0 48 48" class="rm-ic"><use href="#rm-i-learn"/></svg><i>1</i></span><span class="rm-st">Stage 1</span><h3>LEARN</h3><p>Build your baking knowledge and business skills.</p></li><li class="rm-c" data-k="build" style="--l:26.44%;--t:auto;--b:74.8%;--d:1.95s"><span class="rm-nd" aria-hidden="true"><svg viewBox="0 0 48 48" class="rm-ic"><use href="#rm-i-build"/></svg><i>2</i></span><span class="rm-st">Stage 2</span><h3>BUILD</h3><p>Improve your menu, pricing and operations.</p></li><li class="rm-c" data-k="market" style="--l:51.44%;--t:73.2%;--b:auto;--d:2.85s"><span class="rm-nd" aria-hidden="true"><svg viewBox="0 0 48 48" class="rm-ic"><use href="#rm-i-market"/></svg><i>3</i></span><span class="rm-st">Stage 3</span><h3>MARKET</h3><p>Increase visibility and reach more customers.</p></li><li class="rm-c" data-k="grow" style="--l:76.44%;--t:auto;--b:78.8%;--d:3.65s"><span class="rm-nd" aria-hidden="true"><svg viewBox="0 0 48 48" class="rm-ic"><use href="#rm-i-grow"/></svg><i>4</i></span><span class="rm-st">Stage 4</span><h3>GROW</h3><p>Build a sustainable and profitable bakery business.</p></li></ol></div>
 </div></section>
 
 <section id="fromblog" class="fromblog" aria-labelledby="fbH" hidden></section>
@@ -518,11 +579,6 @@ html{scroll-padding-top:96px}
   <div class="grid3" id="planGrid"></div>
   <p class="from">Packages start from <b>₹2,500</b>. Tell us about your bakery and we’ll guide you to the right one.</p>
   <p class="note c">Packages offer training, guidance and support. Baker’s Bridge does not guarantee orders, leads or revenue; results depend on your product, effort and market.</p>
-</div></section>
-
-<section class="rv"><div class="w hc">
-  <div><span class="lab">Business health check</span><h2>Understand Your Bakery. Improve Your <span class="gold">Business.</span></h2><p class="sub">Get a detailed bakery business assessment with a personalised report and actionable 30-day improvement plan.</p><button class="btn" onclick="openSoon('health')">Notify me when it opens</button></div>
-  <div class="hs"><div><b>START</b><br>Build your foundation.</div><div><b>GROW</b><br>Improve your business.</div><div><b>SCALE</b><br>Expand your bakery.</div></div>
 </div></section>
 
 <section id="vendors" class="rv"><div class="w">
@@ -612,7 +668,7 @@ const PACKAGES = [
     {t:"Sales support and business growth", i:["Sales Process Improvement","Sales Support and Customer Follow-Ups","Product and Menu Performance Review","Identifying Growth Opportunities","Marketing Performance Tracking","Monthly Business Review and Action Plan"]}]}
 ];
 let BAKERS = [];   // filled from the Firebase admin's published copy; falls back to bakers.json
-const SOON = {find:{name:"Find bakers",tag:"First bakers joining"},vendors:{name:"Vendor marketplace",tag:"Coming soon"},health:{name:"Baker Business Health Check",tag:"Coming soon"}};
+const SOON = {find:{name:"Find bakers",tag:"First bakers joining"},vendors:{name:"Vendor marketplace",tag:"Coming soon"}};
 /* ===================== */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -671,22 +727,15 @@ document.querySelectorAll("[data-chef]").forEach(e => e.innerHTML = CHEF);
     hero.addEventListener("pointerleave", () => { map.style.setProperty("--px", 0); map.style.setProperty("--py", 0); });
   }
 })();
-/* ===== chef walks through the four steps ===== */
+/* ===== How it works: roadmap starts when it comes into view, pauses when it leaves ===== */
 (() => {
-  const wk = $("wk"), box = wk.parentElement, st = [...box.querySelectorAll(".step")], DO = ["learn","build","market","grow"], wf = wk.querySelector(".wf");
-  let i = 0, px = null, py = 0, tm, live = false;
-  const at = n => { const b = box.getBoundingClientRect(), r = st[n].getBoundingClientRect(); return [r.left - b.left + r.width / 2 - wk.offsetWidth / 2, r.top - b.top - 84]; };
-  const show = n => { wk.classList.remove("walk"); wf.style.transform = "scaleX(1)"; wk.dataset.do = DO[n]; st.forEach((s, j) => s.classList.toggle("on", j === n)); };
-  if (matchMedia("(prefers-reduced-motion:reduce)").matches) { const [x, y] = at(0); wk.style.left = x + "px"; wk.style.top = y + "px"; show(0); return; }
-  const step = n => {
-    const [x, y] = at(n), moved = px !== null, d = moved ? Math.hypot(x - px, y - py) : 0, t = moved ? Math.max(1.8, Math.min(4.4, d / 140)) : 0;
-    wk.style.setProperty("--t", t + "s");
-    if (moved && d > 4) { st.forEach(s => s.classList.remove("on")); wk.dataset.do = "walk"; wk.classList.add("walk"); wf.style.transform = `scaleX(${x < px ? -1 : 1})`; }
-    wk.style.left = x + "px"; wk.style.top = y + "px"; px = x; py = y;
-    tm = setTimeout(() => { show(n); tm = setTimeout(() => step(i = (i + 1) % 4), 6400); }, moved && d > 4 ? t * 1000 + 120 : 60);
-  };
-  new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !live) { live = true; step(i); } else if (!e.isIntersecting && live) { live = false; clearTimeout(tm); } }), {threshold:.25}).observe(box);
-  addEventListener("resize", () => { if (live) { clearTimeout(tm); px = null; step(i); } });
+  const rm = $("rm"); if (!rm) return;
+  const nodes = [...rm.querySelectorAll(".rm-n")], cards = [...rm.querySelectorAll(".rm-c")];
+  const lit = (k, on) => { nodes.forEach(n => n.classList.toggle("hl", on && n.dataset.k === k)); };
+  cards.forEach(c => { c.addEventListener("mouseenter", () => lit(c.dataset.k, true)); c.addEventListener("mouseleave", () => lit(c.dataset.k, false)); });
+  nodes.forEach(n => { n.addEventListener("mouseenter", () => cards.forEach(c => c.classList.toggle("hl", c.dataset.k === n.dataset.k))); n.addEventListener("mouseleave", () => cards.forEach(c => c.classList.remove("hl"))); });
+  if (!("IntersectionObserver" in window)) { rm.classList.add("go"); return; }
+  new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) rm.classList.add("go"); rm.classList.toggle("off", !e.isIntersecting); }), {threshold: .25}).observe(rm);
 })();
 
 /* ===== peeking chef behind the Join buttons ===== */
@@ -734,20 +783,27 @@ const ICO = {
 /* a small picture strip of the baker’s own product photos (up to three); with none, a quiet patterned panel */
 const coverOf = (b, cls) => { const im = b.products.slice(0, 3); return `<span class="${cls}${im.length > 1 ? " m" + im.length : ""}" aria-hidden="true">${im.map(p => `<img class="cimg" src="${esc(p.image)}" alt="" loading="lazy" decoding="async">`).join("")}<i class="baw"></i></span>`; };
 function renderBakers(){
-  const c = CITY, sp = fSpec.value, grid = $("bakerGrid"), em = $("bakerEmpty");
-  const list = BAKERS.filter(b => (!c || normCity(b.city) === c) && (!sp || b.specs.includes(sp)));
-  const cityEmpty = !!CITY && !list.length;
-  $("bFilters").hidden = !BAKERS.length;
-  em.hidden = LOADING || LOADERR || !(BAKERS.length === 0 || cityEmpty);
-  if (!em.hidden) { em.querySelector("h3").textContent = CITY ? `No bakers in ${CITY} yet` : "Our first bakers are joining soon"; em.querySelector("p").textContent = CITY ? `We’re adding home bakers city by city. Tell us you’re looking in ${CITY} and we’ll let you know, or apply if you’re a home baker there.` : "We’re listing our first home bakers now. Tell us what you’re looking for and we’ll let you know when bakers are listed, or apply if you’re a home baker."; }
+  const c = CITY, sp = fSpec.value, grid = $("bakerGrid"), meta = $("cityMeta");
+  drawTabs();
+  $("cityTabs").hidden = LOADERR;
   grid.setAttribute("aria-busy", LOADING ? "true" : "false");
   grid.scrollLeft = 0;
-  if (LOADING) { grid.innerHTML = '<div class="bk sk" aria-hidden="true"><span class="bcov"><i class="baw"></i></span><span class="bpl"></span><i></i><i></i></div>'.repeat(4); railState(); return; }
-  if (LOADERR) { grid.innerHTML = OFFLINE ? '<div class="bkerr"><p>Baker profiles load from the live website, so they don’t appear when this page is opened from a file or a preview.</p></div>' : '<div class="bkerr"><p>We couldn’t load the baker list right now.</p><button type="button" class="btn ghost" onclick="loadBakers()">Try again</button></div>'; railState(); return; }
-  grid.innerHTML = BAKERS.length && !list.length && !CITY ? '<p class="note">No bakers match yet. Try another filter.</p>' : list.map((b, i) => {
+  meta.innerHTML = "";
+  if (LOADING) { $("bFilters").hidden = true; grid.innerHTML = '<div class="bk sk" aria-hidden="true"><span class="bcov"><i class="baw"></i></span><span class="bpl"></span><i></i><i></i></div>'.repeat(SLOTS); railState(); return; }
+  if (LOADERR) { $("bFilters").hidden = true; grid.innerHTML = OFFLINE ? '<div class="bkerr"><p>Baker profiles load from the live website, so they don’t appear when this page is opened from a file or a preview.</p></div>' : '<div class="bkerr"><p>We couldn’t load the baker list right now.</p><button type="button" class="btn ghost" onclick="loadBakers()">Try again</button></div>'; railState(); return; }
+  /* six positions in every city: the real bakers first (never more than six), then one "Book Your Slot" card for each position still free */
+  const mine = inCity(c), placed = mine.slice(0, SLOTS), free = SLOTS - placed.length;
+  const list = placed.filter(b => !sp || b.specs.includes(sp));
+  $("bFilters").hidden = !mine.length;
+  meta.innerHTML = `<b>${esc(c)}</b> · ${placed.length} of ${SLOTS} home baker slots filled · ${free ? free + " available" : "all slots taken"}${sp ? ` · showing ${list.length} for “${esc(sp)}”` : ""}${mine.length ? "" : ` <button type="button" class="lnk" onclick="openSoon('find',CITY)">Notify me when bakers join ${esc(c)}</button>`}`;
+  const real = list.map((b, i) => {
     const sps = b.specs.slice(0, 3), more = b.specs.length - sps.length, area = b.area ? b.area + ", " : "";
     const meta = (b.lead ? `<span>${ICO.clock}Lead time ${esc(b.lead)}</span>` : "") + (b.mode ? `<span>${ICO.bag}${esc(b.mode)}</span>` : "");
     return `<a class="bk" style="--i:${Math.min(i, 6)}" href="#baker-${encodeURIComponent(b.id)}" data-id="${esc(b.id)}" aria-label="View ${esc(b.name)}’s profile"><span class="bgfx" aria-hidden="true"></span>${coverOf(b, "bcov")}${plate(b, "bpl")}<h3 class="bnm">${esc(b.name)}</h3><p class="bct">${PIN}<span>${esc(area + normCity(b.city))}</span></p>${sps.length ? `<span class="bsp">${sps.map(x => `<span>${esc(x)}</span>`).join("")}${more > 0 ? `<span class="more">+${more}</span>` : ""}</span>` : ""}${meta ? `<span class="bmt">${meta}</span>` : ""}${(b.verified || b.available === false) ? `<span class="bchips">${b.verified ? `<span class="bchip vf" title="Verified by Baker’s Bridge">${TICK}Verified</span>` : ""}${b.available === false ? '<span class="bchip off">Currently unavailable</span>' : ""}</span>` : ""}<span class="bvw" aria-hidden="true">View profile</span></a>`; }).join("");
+  const slots = Array.from({length: free}, (_, k) => {
+    const n = placed.length + k + 1;
+    return `<div class="bk bslot" style="--i:${Math.min(list.length + k, 6)}" data-slot="${esc(c)}"><span class="bgfx" aria-hidden="true"></span><span class="bcov" aria-hidden="true"><i class="baw"></i><svg class="bsl-i" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 30h36v22a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z"/><path d="M10 30a22 14 0 0 1 44 0z"/><path d="M32 8v8M26 12h12"/></svg></span><span class="bsl-no">Slot ${n} of ${SLOTS} · Available</span><span class="bpl bsl-pl" aria-hidden="true">+</span><h3 class="bnm">Your Brand Belongs Here!</h3><p class="bct">${PIN}<span>${esc(c)}</span></p><p class="bsl-tx">Join our curated network of home bakers.</p><button type="button" class="bsl-btn" data-slot-btn="${esc(c)}">Book Your Slot</button></div>`; }).join("");
+  grid.innerHTML = real + slots;
   railState();
 }
 /* the row scrolls sideways: arrows, a thin progress line and soft edges that show there is more */
@@ -765,26 +821,49 @@ addEventListener("resize", railState);
 const railGo = d => railEl.scrollBy({left: d * Math.max(240, railEl.clientWidth * .8), behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"});
 rPrev.onclick = () => railGo(-1); rNext.onclick = () => railGo(1);
 $("bakerGrid").addEventListener("click", e => { const c = e.target.closest(".bk[data-id]"); if (!c || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); openProfile(c.dataset.id); });
+/* Six positions in every city. Cities come from the CITIES list plus any city found in the baker data; bakers are never typed in here. */
+const SLOTS = 6;
+const cityList = () => [...CITIES, ...[...new Set(BAKERS.map(b => normCity(b.city)))].filter(c => c && !CITIES.includes(c))];
+const inCity = c => BAKERS.filter(b => normCity(b.city) === c);
+const bestCity = () => { let best = "", n = -1; cityList().forEach(c => { const k = inCity(c).length; if (k > n) { n = k; best = c; } }); return best; };
+const cq = $("cq"), cl = $("cl"), cx = $("cx"); let ci = -1;
+function drawTabs(){
+  const showN = !LOADING && !LOADERR;
+  $("cityTabs").innerHTML = cityList().map(c => { const n = Math.min(inCity(c).length, SLOTS);
+    return `<button type="button" class="ct${c === CITY ? " on" : ""}${showN && n >= SLOTS ? " full" : ""}" data-city="${esc(c)}" aria-pressed="${c === CITY}"><span>${esc(c)}</span>${showN ? `<b title="${n} of ${SLOTS} slots filled">${n}/${SLOTS}</b>` : ""}</button>`; }).join("");
+}
+function refreshSpecs(reset){
+  const keep = reset ? "" : fSpec.value, sp = [...new Set(inCity(CITY).slice(0, SLOTS).flatMap(b => b.specs))];
+  fSpec.innerHTML = '<option value="">All specialities</option>' + sp.map(x => `<option>${esc(x)}</option>`).join("");
+  fSpec.value = sp.includes(keep) ? keep : "";
+}
 function setBakers(list){
   BAKERS = list;
-  fSpec.innerHTML = '<option value="">All specialities</option>' + [...new Set(BAKERS.flatMap(b => b.specs))].map(x => `<option>${esc(x)}</option>`).join("");
-  renderBakers();
+  if (!CITY || !cityList().includes(CITY)) CITY = bestCity();
+  cq.value = CITY; cx.hidden = !CITY;
+  refreshSpecs(); renderBakers();
 }
 fSpec.onchange = renderBakers;
-const cq = $("cq"), cl = $("cl"), cx = $("cx"); let ci = -1;
-const cityList = () => [...CITIES, ...[...new Set(BAKERS.map(b => normCity(b.city)))].filter(c => c && !CITIES.includes(c))];
 function drawCities(){ const q = cq.value.trim().toLowerCase(), all = cityList(), m = (CITY && q === CITY.toLowerCase()) ? all : all.filter(c => c.toLowerCase().includes(q));
-  cl.innerHTML = m.length ? m.map(c => `<li role="option" data-c="${esc(c)}"${c === CITY ? ' aria-selected="true"' : ""}>${esc(c)}</li>`).join("") : '<li class="no">No city found</li>'; cl.hidden = false; cq.setAttribute("aria-expanded", "true"); ci = -1; }
-function pickCity(c){ CITY = c; cq.value = c; cl.hidden = true; cq.setAttribute("aria-expanded", "false"); cx.hidden = !c; renderBakers(); }
+  cl.innerHTML = m.length ? m.map(c => `<li role="option" data-c="${esc(c)}"${c === CITY ? ' aria-selected="true"' : ""}>${esc(c)}${LOADING || LOADERR ? "" : `<small>${Math.min(inCity(c).length, SLOTS)}/${SLOTS}</small>`}</li>`).join("") : '<li class="no">No city found</li>'; cl.hidden = false; cq.setAttribute("aria-expanded", "true"); ci = -1; }
+function pickCity(c){
+  if (!c) return;
+  CITY = c; cq.value = c; cl.hidden = true; cq.setAttribute("aria-expanded", "false"); cx.hidden = false;
+  refreshSpecs(true); renderBakers();
+  const on = $("cityTabs").querySelector(".ct.on"); if (on && on.scrollIntoView) on.scrollIntoView({block: "nearest", inline: "center", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"});
+}
+$("cityTabs").addEventListener("click", e => { const b = e.target.closest("[data-city]"); if (b) pickCity(b.dataset.city); });
 cq.addEventListener("focus", drawCities); cq.addEventListener("click", () => { if (cl.hidden) drawCities(); });
-cq.addEventListener("input", () => { if (!cq.value.trim() && CITY) pickCity(""); drawCities(); });
+cq.addEventListener("input", () => { cx.hidden = !cq.value; drawCities(); });
 cl.addEventListener("mousedown", e => { const li = e.target.closest("[data-c]"); if (li) { e.preventDefault(); pickCity(li.dataset.c); } });
-cx.onclick = () => { pickCity(""); cq.focus(); };
+cx.onclick = () => { cq.value = ""; cx.hidden = true; drawCities(); cq.focus(); };
 cq.addEventListener("keydown", e => { const it = [...cl.querySelectorAll("[data-c]")];
   if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (cl.hidden) drawCities(); else if (it.length) { ci = (ci + (e.key === "ArrowDown" ? 1 : -1) + it.length) % it.length; it.forEach((x, i) => x.classList.toggle("act", i === ci)); } }
   else if (e.key === "Enter") { e.preventDefault(); const t = it[ci] || it[0]; if (t) pickCity(t.dataset.c); }
   else if (e.key === "Escape") { cl.hidden = true; } });
-document.addEventListener("click", e => { if (!e.target.closest("#cb")) { cl.hidden = true; cq.value = CITY; } });
+document.addEventListener("click", e => { if (!e.target.closest("#cb")) { cl.hidden = true; cq.value = CITY; cx.hidden = !CITY; } });
+/* an empty position leads to the same "Join as a baker" form the site already uses, with the city filled in */
+$("bakerGrid").addEventListener("click", e => { const b = e.target.closest("[data-slot-btn]"); if (b) { e.preventDefault(); openJoin(b.dataset.slotBtn); } });
 /* Baker data comes from the Firebase admin's published copy (one public Firestore document), and falls back to bakers.json if that cannot be read.
    Fields: name, city, area, specs, about_title, about, about_full, lead, mode, insta, website, phone, whatsapp, logo, logo_alt, photo (older records), verified, available, products [{image, title, description, price}] */
 const FB_SNAPSHOT = "https://firestore.googleapis.com/v1/projects/bakers-bridge/databases/(default)/documents/site_content/bakers_snapshot?key=AIzaSyCtkGXq8suc8SqFT7269QjZZKOpjhz2FZE";
@@ -954,13 +1033,13 @@ const modal = $("modal"), form = $("lead"); let cur = null;
 function openModal(title, label, btn, nl, join){
   $("mtitle").textContent = title; $("mplan").textContent = label; $("msub").textContent = btn;
   $("nlab").textContent = nl || "Anything we should know? (optional)";
-  $("joinChk").hidden = !join; $("jc").required = !!join; $("jc").checked = false; form.note.value = "";
+  $("joinChk").hidden = !join; $("jc").required = !!join; $("jc").checked = false; form.note.value = ""; if (form.city.dataset.auto && form.city.value === form.city.dataset.auto) form.city.value = ""; delete form.city.dataset.auto;
   form.hidden = false; $("done").hidden = true; modal.classList.add("on"); $("name").focus({preventScroll:true});
 }
 function openPlan(id){ cur = PACKAGES.find(p => p.id === id); openModal("Package enquiry", cur.name + " Package", "Send enquiry"); }
 function openSoon(id, city){ cur = {...SOON[id], soon:true}; openModal("Get notified", cur.name + " · " + cur.tag, "Notify me"); if (city) form.note.value = "City: " + city; }
 function openEnquiry(id){ const b = BAKERS.find(x => x.id === id); if (!b || b.available === false) return; cur = {name:b.name, baker:true}; openModal("Enquire about " + b.name, b.city + (b.area ? " · " + b.area : ""), "Send enquiry", "What do you need and by when? (optional)"); }
-function openJoin(){ cur = {name:"Baker listing", join:true}; openModal("Join as a baker", "Get listed on Baker’s Bridge", "Send application", "Your bakery name and what you bake", true); }
+function openJoin(city){ cur = {name:"Baker listing", join:true}; openModal("Join as a baker", "Get listed on Baker’s Bridge", "Send application", "Your bakery name and what you bake", true); if (city) { form.city.value = city; form.city.dataset.auto = city; } }
 function closeM(){ modal.classList.remove("on"); }
 form.addEventListener("submit", e => {
   e.preventDefault();
