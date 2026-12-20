@@ -533,6 +533,19 @@ html{scroll-padding-top:96px}
  .rm-fl,.rm-halo{animation:none!important;opacity:0!important}.rm-sp{animation:none!important;opacity:.55!important}
  .rm-c:after{animation:none!important;transform:none!important}.rm-nd{animation:none!important}
 }
+
+/* Packaging suppliers (from the admin's Vendors page) */
+.pksec{padding-top:72px}
+#packGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;padding:10px 0 6px}
+#packGrid .bk{flex-basis:auto}
+.pkhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.pkq{position:relative;width:min(320px,100%)}.pkq input{width:100%;padding:12px 16px 12px 40px;border-radius:999px}
+.pkq svg{position:absolute;left:14px;top:50%;width:18px;height:18px;translate:0 -50%;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round}
+.pkempty{grid-column:1/-1;text-align:center;color:var(--gr);padding:24px}
+.ptag{display:inline-flex;align-items:center;gap:6px;margin:4px 0 2px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);color:var(--champ);font:600 11px 'Space Grotesk';letter-spacing:.14em;text-transform:uppercase}
+.vc.live{border-color:var(--gold)}.vc .vlive{display:inline-block;align-self:flex-start;width:max-content;margin-bottom:8px;padding:3px 10px;border-radius:999px;background:rgba(214,168,79,.16);color:var(--champ);font:600 10.5px 'Space Grotesk';letter-spacing:.14em;text-transform:uppercase}
+@media(max-width:700px){#packGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pksec{padding-top:52px}}
+@media(max-width:420px){#packGrid{grid-template-columns:1fr}}
 </style>
 <!-- Meta Pixel Code -->
 <script>
@@ -610,7 +623,14 @@ src="https://www.facebook.com/tr?id=1652523452690771&ev=PageView&noscript=1"
 <section id="vendors" class="rv"><div class="w">
   <span class="lab">Vendor network · Coming soon</span><h2>Your Bakery Supply Network.</h2>
   <p class="sub">Ingredients, packaging and tools from trusted suppliers. Tell us what you want first and we’ll let you know when it opens.</p>
-  <div class="row"><div class="vc"><svg class="sy vw" aria-hidden="true"><use href="#v-ing"/></svg><div class="vi"><svg class="sy" aria-hidden="true"><use href="#v-ing"/></svg></div><h3>Ingredients</h3><p>Flours, chocolate, dairy and baking essentials.</p><button class="btn ghost" onclick="openSoon('vendors')">Notify me</button></div><div class="vc"><svg class="sy vw" aria-hidden="true"><use href="#v-pack"/></svg><div class="vi"><svg class="sy" aria-hidden="true"><use href="#v-pack"/></svg></div><h3>Packaging</h3><p>Boxes, boards and branded packaging.</p><button class="btn ghost" onclick="openSoon('vendors')">Notify me</button></div><div class="vc"><svg class="sy vw" aria-hidden="true"><use href="#v-tool"/></svg><div class="vi"><svg class="sy" aria-hidden="true"><use href="#v-tool"/></svg></div><h3>Baking Tools</h3><p>Moulds, tins and decorating tools.</p><button class="btn ghost" onclick="openSoon('vendors')">Notify me</button></div><div class="vc"><svg class="sy vw" aria-hidden="true"><use href="#v-print"/></svg><div class="vi"><svg class="sy" aria-hidden="true"><use href="#v-print"/></svg></div><h3>Edible Prints</h3><p>Toppers and edible print suppliers.</p><button class="btn ghost" onclick="openSoon('vendors')">Notify me</button></div></div>
+  <div class="row"><div class="vc"><svg class="sy vw" aria-hidden="true"><use href="#v-ing"/></svg><div class="vi"><svg class="sy" aria-hidden="true"><use href="#v-ing"/></svg></div><h3>Ingredients</h3><p>Flours, chocolate, dairy and baking essentials.</p><button class="btn ghost" onclick="openSoon('vendors')">Notify me</button></div><div class="vc"><svg class="sy vw" aria-hidden="true"><use href="#v-pack"/></svg><div class="vi"><svg class="sy" aria-hidden="true"><use href="#v-pack"/></svg></div><h3>Packaging</h3><p>Boxes, boards and branded packaging.</p><button class="btn ghost" id="vcPack" onclick="openSoon('vendors')">Notify me</button></div><div class="vc"><svg class="sy vw" aria-hidden="true"><use href="#v-tool"/></svg><div class="vi"><svg class="sy" aria-hidden="true"><use href="#v-tool"/></svg></div><h3>Baking Tools</h3><p>Moulds, tins and decorating tools.</p><button class="btn ghost" onclick="openSoon('vendors')">Notify me</button></div><div class="vc"><svg class="sy vw" aria-hidden="true"><use href="#v-print"/></svg><div class="vi"><svg class="sy" aria-hidden="true"><use href="#v-print"/></svg></div><h3>Edible Prints</h3><p>Toppers and edible print suppliers.</p><button class="btn ghost" onclick="openSoon('vendors')">Notify me</button></div></div>
+</div></section>
+
+<section id="packaging" class="pksec rv" aria-labelledby="pkH" hidden><div class="w">
+  <div class="pkhead"><div><span class="lab">Vendor network · Packaging</span><h2 id="pkH">Packaging Suppliers</h2><p class="sub">Cake boxes, boards, jars, bags and branded packaging from suppliers we list. Open a supplier to see their products and enquire on WhatsApp.</p></div>
+    <div class="pkq" id="pkqW" hidden><label class="sr" for="pkq">Search packaging suppliers</label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="pkq" type="search" placeholder="Search supplier, city or product" autocomplete="off"></div></div>
+  <div id="packGrid" role="list" aria-label="Packaging suppliers"></div>
+  <p class="note">Suppliers are independent businesses listed by Baker’s Bridge. We don’t make, sell or deliver their products. Please confirm prices, minimum orders and delivery with the supplier. Packaging supplier? <a href="#" class="lnk" onclick="openSoon('pack');return false">Ask to be listed</a></p>
 </div></section>
 
 <section class="alt rv"><div class="w"><span class="lab">Why Baker’s Bridge</span><h2>More Than a Marketplace. Your Bakery <span class="gold">Growth Partner.</span></h2>
@@ -694,7 +714,7 @@ const PACKAGES = [
     {t:"Sales support and business growth", i:["Sales Process Improvement","Sales Support and Customer Follow-Ups","Product and Menu Performance Review","Identifying Growth Opportunities","Marketing Performance Tracking","Monthly Business Review and Action Plan"]}]}
 ];
 let BAKERS = [];   // filled from the Firebase admin's published copy; falls back to bakers.json
-const SOON = {find:{name:"Find bakers",tag:"First bakers joining"},vendors:{name:"Vendor marketplace",tag:"Coming soon"}};
+const SOON = {find:{name:"Find bakers",tag:"First bakers joining"},vendors:{name:"Vendor marketplace",tag:"Coming soon"},pack:{name:"Packaging supplier listing",tag:"Ask to be listed"}};
 /* ===================== */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -723,14 +743,16 @@ const GA = (() => {
   const self = {last: null, cur: null, joinSrc: "", joinCity: ""};
   /* where on the page a click happened */
   const where = el => { if (!el || !el.closest) return "page";
-    return el.closest("#profBody .pwb") ? "baker_profile_sticky" : el.closest("#profBody") ? "baker_profile" : el.closest("#done") ? "enquiry_confirmation" : el.closest("#mm") ? "mobile_menu" : el.closest("nav") ? "header" : el.closest("footer") ? "footer" : el.closest(".hero") ? "hero" : el.closest("#plans") ? "growth_services" : el.closest("#bakers") ? "find_bakers" : el.closest("#vendors") ? "vendor_network" : el.closest("#why") ? "why_list_modal" : "page"; };
+    const vend = el.closest("#profBody") && document.getElementById("prof").dataset.kind === "vendor";
+    return el.closest("#profBody .pwb") ? (vend ? "vendor_profile_sticky" : "baker_profile_sticky") : el.closest("#profBody") ? (vend ? "vendor_profile" : "baker_profile") : el.closest("#packaging") ? "packaging_suppliers" : el.closest("#done") ? "enquiry_confirmation" : el.closest("#mm") ? "mobile_menu" : el.closest("nav") ? "header" : el.closest("footer") ? "footer" : el.closest(".hero") ? "hero" : el.closest("#plans") ? "growth_services" : el.closest("#bakers") ? "find_bakers" : el.closest("#vendors") ? "vendor_network" : el.closest("#why") ? "why_list_modal" : "page"; };
   document.addEventListener("click", e => { self.last = e.target; }, true);
 
   /* 1. WhatsApp: every link that opens WhatsApp */
   const wa = safe(e => {
     const a = e.target.closest && e.target.closest('a[href*="wa.me"],a[href*="whatsapp.com"]'); if (!a) return;
-    const loc = where(a), p = {button_location: loc, destination: a.href.indexOf(OWNER_WA) > -1 ? "baker_bridge" : "baker"};
+    const loc = where(a), p = {button_location: loc, destination: a.href.indexOf(OWNER_WA) > -1 ? "baker_bridge" : loc.indexOf("vendor_profile") === 0 ? "vendor" : "baker"};
     if (loc.indexOf("baker_profile") === 0 && self.cur) { p.baker_name = self.cur.name; p.baker_id = self.cur.id; }
+    if (loc.indexOf("vendor_profile") === 0 && self.vcur) { p.vendor_name = self.vcur.name; p.vendor_id = self.vcur.id; p.vendor_category = self.vcur.cat; }
     if (loc === "enquiry_confirmation") { const c = cur || {};
       p.enquiry_flow = c.join ? "baker_registration" : c.soon ? "notify_me" : c.baker ? "baker_enquiry" : "package_enquiry";
       if (c.baker) p.baker_name = c.name; else if (c.id) p.package_name = c.name; }
@@ -746,6 +768,11 @@ const GA = (() => {
   self.profileView = safe((b, fromHash) => { self.cur = {id: b.id, name: b.name};
     if (!once("bp|" + b.id)) return;
     send("baker_profile_view", {baker_id: b.id, baker_name: b.name, baker_city: normCity(b.city), baker_verified: b.verified ? "yes" : "no", view_source: fromHash ? "direct_link" : "baker_card"}); });
+
+  /* Packaging suppliers: a supplier's profile is opened, once per supplier per session */
+  self.vendorView = safe((v, fromHash) => { self.vcur = {id: v.id, name: v.name, cat: v.category};
+    if (!once("vp|" + v.id)) return;
+    send("vendor_profile_view", {vendor_id: v.id, vendor_name: v.name, vendor_category: v.category, vendor_city: v.city, view_source: fromHash ? "direct_link" : "supplier_card"}); });
 
   /* 3 + 5. A package is chosen ("Choose This Package"); the Scale package is the premium service */
   const growth = (c, step) => { const p = {enquiry_step: step, package_name: c.name, package_id: c.id, enquiry_source_section: "growth_services", enquiry_page: location.pathname};
@@ -1096,7 +1123,7 @@ function openProfile(id, fromHash){
   const prods = b.products.length ? `<div class="psec rvp"><h4>Products${hp ? " and pricing" : ""}</h4>${catBar}<div class="pgrid" id="pgrid">${prodTiles(b.products, b, false)}</div></div>` : "";
   $("profBody").innerHTML = `<div class="pdg"><div class="pdl"><div class="pds">${coverOf(b, "pcv")}${plate(b, "pdp")}<h3>${esc(b.name)}</h3><p class="bct">${PIN}<span>${esc(loc)}</span></p>${badges}${act}${n && !away ? `<button type="button" class="plink" data-enq="${esc(b.id)}">Or enquire via Baker’s Bridge</button>` : ""}${det ? `<dl class="pdd">${det}</dl>` : ""}${b.specs.length ? `<div class="pch">${b.specs.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : ""}</div></div>
     <div class="pdr">${aboutHtml}${prods}<p class="pfine rvp">Listed by Baker’s Bridge. We don’t make, sell or deliver these products.${hp ? " Prices are set by the baker and may change, so please confirm before ordering." : ""}</p></div></div><div class="pwb">${act}</div>`;
-  profEl.setAttribute("aria-label", b.name + " – baker profile");
+  profEl.setAttribute("aria-label", b.name + " – baker profile"); profEl.dataset.kind = "baker";
   if (!profEl.classList.contains("on")) lastFocus = document.activeElement;
   profEl.classList.add("on"); profEl.scrollTop = 0; $("profX").focus({preventScroll:true}); profProg();
   /* sections settle in as they come into view; a short timer makes sure nothing is ever left hidden */
@@ -1119,9 +1146,9 @@ function showCat(c){
 }
 function hideProf(){ closeLb(); profEl.classList.remove("on"); clearTimeout(profT); if (lastFocus && lastFocus.isConnected) { try { lastFocus.focus({preventScroll:true}); } catch (err) {} } lastFocus = null; }
 function closeProf(){ if (!profEl.classList.contains("on")) return; hideProf();
-  if (history.state && history.state.bk) history.back(); else if (/^#baker-/.test(location.hash)) { try { history.replaceState(null, "", location.pathname + location.search); } catch (err) {} } }
+  if (history.state && history.state.bk) history.back(); else if (/^#(baker|vendor)-/.test(location.hash)) { try { history.replaceState(null, "", location.pathname + location.search); } catch (err) {} } }
 function openFromHash(){ const m = location.hash.match(/^#baker-(.+)$/); if (!m) return; let id = m[1]; try { id = decodeURIComponent(id); } catch (err) {} if (BAKERS.some(x => x.id === id)) openProfile(id, true); }
-addEventListener("popstate", () => { if (/^#baker-/.test(location.hash)) openFromHash(); else if (profEl.classList.contains("on")) hideProf(); });
+addEventListener("popstate", () => { if (/^#baker-/.test(location.hash)) openFromHash(); else if (/^#vendor-/.test(location.hash)) vendorFromHash(); else if (profEl.classList.contains("on")) hideProf(); });
 $("profX").onclick = closeProf;
 profEl.addEventListener("click", e => { if (e.target === profEl) closeProf(); });
 $("profBody").addEventListener("click", e => {
@@ -1147,6 +1174,65 @@ lb.addEventListener("touchstart", e => { tx = e.touches.length === 1 ? e.touches
 lb.addEventListener("touchend", e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) showLb(LI + (dx < 0 ? 1 : -1)); }, {passive:true});
 addEventListener("keydown", e => { if (lb.hidden) return;
   if (e.key === "Escape") { e.stopImmediatePropagation(); closeLb(); } else if (e.key === "ArrowRight") showLb(LI + 1); else if (e.key === "ArrowLeft") showLb(LI - 1); }, true);
+
+/* Packaging suppliers: read the admin's published supplier list (one public Firestore document).
+   Only approved suppliers who agreed to be listed are in it. If it cannot be read, or it is empty, the section stays hidden and the page is unchanged. */
+const FB_VENDORS = "https://firestore.googleapis.com/v1/projects/bakers-bridge/databases/(default)/documents/site_content/vendors_snapshot?key=AIzaSyCtkGXq8suc8SqFT7269QjZZKOpjhz2FZE";
+let VENDORS = [];
+const cleanVendor = (v, i) => ({
+  id: String(v.id || "v" + i).slice(0, 60), name: String(v.name).slice(0, 100), category: String(v.category || ""), city: String(v.city || "").slice(0, 60),
+  logo: imgUrl(v.logo), logoAlt: String(v.logo_alt || ""), photo: "", offerings: String(v.offerings || "").slice(0, 300), description: String(v.description || "").slice(0, 600),
+  phone: String(v.phone || ""), whatsapp: String(v.whatsapp || v.phone || ""), website: webUrl(v.website), insta: String(v.instagram || "").replace(/^@/, "").slice(0, 30),
+  products: (Array.isArray(v.products) ? v.products : []).filter(p => p && p.title && imgUrl(p.image)).slice(0, 30).map(p => {
+    const moq = String(p.moq || "").slice(0, 40), d = String(p.description || "").slice(0, 160);
+    return {image: imgUrl(p.image), title: String(p.title).slice(0, 60), price: String(p.price || "").slice(0, 40), category: String(p.type || "").trim().slice(0, 30), description: [moq && "Min. order " + moq, d].filter(Boolean).join(" · ")}; })
+});
+const vendCard = (v, i) => { const types = [...new Set(v.products.map(p => p.category).filter(Boolean))], sps = types.slice(0, 3), more = types.length - sps.length;
+  return `<a class="bk" role="listitem" style="--i:${Math.min(i, 6)}" href="#vendor-${encodeURIComponent(v.id)}" data-vid="${esc(v.id)}" aria-label="View ${esc(v.name)}, packaging supplier"><span class="bgfx" aria-hidden="true"></span>${coverOf(v, "bcov")}${plate(v, "bpl")}<h3 class="bnm">${esc(v.name)}</h3>${v.city ? `<p class="bct">${PIN}<span>${esc(normCity(v.city))}</span></p>` : ""}${sps.length ? `<span class="bsp">${sps.map(x => `<span>${esc(x)}</span>`).join("")}${more > 0 ? `<span class="more">+${more}</span>` : ""}</span>` : ""}${v.products.length ? `<span class="bmt"><span>${ICO.bag}${v.products.length} product${v.products.length === 1 ? "" : "s"}</span></span>` : ""}<span class="bvw" aria-hidden="true">View supplier</span></a>`; };
+function renderVendors(){
+  const q = ($("pkq").value || "").trim().toLowerCase();
+  const list = VENDORS.filter(v => !q || [v.name, v.city, normCity(v.city), v.offerings, ...v.products.map(p => p.title + " " + p.category)].join(" ").toLowerCase().includes(q));
+  $("packGrid").innerHTML = list.length ? list.map(vendCard).join("") : `<p class="pkempty">No packaging supplier matches “${esc(q)}”.</p>`;
+}
+function setVendors(list){
+  VENDORS = list.filter(v => v.category === "packaging");
+  if (!VENDORS.length) return;
+  $("packaging").hidden = false; $("pkqW").hidden = VENDORS.length < 4; renderVendors();
+  const b = $("vcPack"); if (b) { b.textContent = "View suppliers"; b.onclick = () => $("packaging").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); const c = b.closest(".vc"); c.classList.add("live"); c.querySelector("h3").insertAdjacentHTML("beforebegin", '<span class="vlive">Now open</span>'); const l = document.querySelector("#vendors .lab"); if (l) l.textContent = "Vendor network · Packaging now open"; }
+  vendorFromHash();
+}
+$("pkq").addEventListener("input", renderVendors);
+$("packGrid").addEventListener("click", e => { const c = e.target.closest(".bk[data-vid]"); if (!c || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); openVendor(c.dataset.vid); });
+fetchTimeout(FB_VENDORS, {cache:"no-store"}, 8000).then(r => r.ok ? r.json() : null)
+  .then(d => { const j = d && d.fields && d.fields.json && d.fields.json.stringValue; if (typeof j !== "string") return; const o = JSON.parse(j); if (o && Array.isArray(o.vendors)) setVendors(o.vendors.filter(v => v && v.name).map(cleanVendor)); })
+  .catch(() => {});
+function openVendor(id, fromHash){
+  const v = VENDORS.find(x => x.id === id); if (!v) return;
+  const n = waNum(v), pn = numOf(v.phone) || n, hp = hasPrice(v.products);
+  const msg = encodeURIComponent(`Hi ${v.name}! I found you on Baker’s Bridge. I’d like to ask about your packaging products, prices, minimum order and delivery. Could you please share the details?`);
+  const row = (k, x) => x ? `<div><dt>${k}</dt><dd>${x}</dd></div>` : "";
+  const det = row("Call", pn ? `<a href="tel:+${pn}">${esc(waFmt(pn))}</a>` : "") + row("Website", v.website ? `<a href="${esc(v.website)}" target="_blank" rel="noopener nofollow">${esc(v.website.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>` : "") + row("Instagram", v.insta ? `<a href="https://instagram.com/${encodeURIComponent(v.insta)}" target="_blank" rel="noopener">@${esc(v.insta)}</a>` : "");
+  const act = n ? `<a class="pwa" href="https://wa.me/${n}?text=${msg}" target="_blank" rel="noopener">${WA_ICON}WhatsApp Enquiry</a>` : (pn ? `<a class="pwa" href="tel:+${pn}">Call ${esc(v.name)}</a>` : "");
+  const about = v.description ? `<div class="psec rvp"><h4>About</h4><p class="pab">${esc(v.description)}</p></div>` : "";
+  const supply = v.offerings ? `<div class="psec rvp"><h4>What they supply</h4><p class="pab">${esc(v.offerings)}</p></div>` : "";
+  PB = v.products; PG = v.products;
+  const cats = [...new Set(v.products.map(p => p.category).filter(Boolean))], other = cats.length && v.products.some(p => !p.category);
+  const catBar = cats.length > 1 || (cats.length === 1 && other) ? `<div class="pcats" role="group" aria-label="Product types"><button type="button" data-cat="" aria-pressed="true">All</button>${cats.map(c => `<button type="button" data-cat="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join("")}${other ? '<button type="button" data-cat="\u0000" aria-pressed="false">Other</button>' : ""}</div>` : "";
+  const prods = v.products.length ? `<div class="psec rvp"><h4>Products${hp ? " and pricing" : ""}</h4>${catBar}<div class="pgrid" id="pgrid">${prodTiles(v.products, v, false)}</div></div>` : "";
+  $("profBody").innerHTML = `<div class="pdg"><div class="pdl"><div class="pds">${coverOf(v, "pcv")}${plate(v, "pdp")}<h3>${esc(v.name)}</h3>${v.city ? `<p class="bct">${PIN}<span>${esc(normCity(v.city))}</span></p>` : ""}<div class="pbadges"><span class="ptag">Packaging supplier</span></div>${act}${det ? `<dl class="pdd">${det}</dl>` : ""}</div></div>
+    <div class="pdr">${about}${supply}${prods}<p class="pfine rvp">Listed by Baker’s Bridge. This supplier is an independent business.${hp ? " Prices are set by the supplier and may change, so please confirm before ordering." : ""}</p></div></div>${act ? `<div class="pwb">${act}</div>` : ""}`;
+  profEl.setAttribute("aria-label", v.name + " – packaging supplier"); profEl.dataset.kind = "vendor";
+  if (!profEl.classList.contains("on")) lastFocus = document.activeElement;
+  profEl.classList.add("on"); profEl.scrollTop = 0; $("profX").focus({preventScroll:true}); profProg();
+  if (profIO) profIO.disconnect();
+  const items = [...$("profBody").querySelectorAll(".rvp")];
+  profIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); profIO.unobserve(e.target); } }), {root: profEl, threshold: .1});
+  items.forEach(x => profIO.observe(x)); clearTimeout(profT); profT = setTimeout(() => items.forEach(x => x.classList.add("in")), 1600);
+  $("profBody").querySelectorAll(".pimg").forEach(i => { if (i.complete && i.naturalWidth) i.parentNode.classList.add("ld"); });
+  if (!fromHash) { const h = "#vendor-" + encodeURIComponent(v.id); if (location.hash !== h) { try { history.pushState({bk:1}, "", h); } catch (err) {} } }
+  GA.vendorView(v, fromHash);
+}
+function vendorFromHash(){ const m = location.hash.match(/^#vendor-(.+)$/); if (!m) return; let id = m[1]; try { id = decodeURIComponent(id); } catch (err) {} if (VENDORS.some(x => x.id === id)) openVendor(id, true); }
 
 /* Enquiry flow (same behaviour as before) */
 const modal = $("modal"), form = $("lead"); let cur = null;
