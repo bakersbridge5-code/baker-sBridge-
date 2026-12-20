@@ -33,6 +33,7 @@ export async function createBackend() {
     async listVendors() { return (await F.getDocs(F.collection(db, "vendors"))).docs.map(withId); },
     setVendor: (id, data) => F.setDoc(F.doc(db, "vendors", id), data),
     deleteVendor: id => F.deleteDoc(F.doc(db, "vendors", id)),
+    setVendorSnapshot: doc => F.setDoc(F.doc(db, "site_content", "vendors_snapshot"), doc),
     async listEnquiries() { return (await F.getDocs(F.collection(db, "enquiries"))).docs.map(withId); },
     setEnquiry: (id, data) => F.setDoc(F.doc(db, "enquiries", id), data),
     deleteEnquiry: id => F.deleteDoc(F.doc(db, "enquiries", id)),

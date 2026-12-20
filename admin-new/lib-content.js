@@ -68,7 +68,7 @@ export const VENDOR_STATUS = { pending: "Pending approval", approved: "Approved"
 
 export const emptyVendor = () => ({
   name: "", logo: "", logoAlt: "", city: "", address: "", phone: "", whatsapp: "", category: "ingredients", offerings: "", description: "",
-  website: "", instagram: "", status: "pending", visible: false, consent: false, note: "", createdAt: 0, updatedAt: 0
+  website: "", instagram: "", status: "pending", visible: false, consent: false, note: "", products: [], createdAt: 0, updatedAt: 0
 });
 
 export function validateVendor(f) {
@@ -94,6 +94,37 @@ export function validateVendor(f) {
   return e;
 }
 export const vendorLive = v => !!(v && v.status === "approved" && v.visible === true && v.consent === true);
+
+/* ----- supplier products and the public supplier list ----- */
+export const VENDOR_PRODUCT_LIMIT = 30;
+/* Categories that have a section on the website. Suppliers in other categories are kept in the admin only. */
+export const VENDOR_PUBLIC_CATEGORIES = ["packaging"];
+export function validateVendorProduct(p) {
+  const e = {};
+  const t = String(p.title || "").trim();
+  if (!t) e.title = "Enter the product name."; else if (t.length > 60) e.title = "Keep the name under 60 characters.";
+  if (!isImageRef(p.image)) e.image = "Add a product photo (upload one or paste an https:// link).";
+  if (String(p.price || "").length > 40) e.price = "Keep the price text under 40 characters.";
+  if (String(p.moq || "").length > 40) e.moq = "Keep the minimum order under 40 characters.";
+  if (String(p.type || "").length > 30) e.type = "Keep the type under 30 characters.";
+  if (String(p.description || "").length > 160) e.description = "Keep the description under 160 characters.";
+  return e;
+}
+/* The public copy: only suppliers that are approved, agreed to be listed and switched on, in a category that has a website section.
+   Private fields (address, private note, status history) never leave the admin. */
+export function buildVendorSnapshot(vendors, now = Date.now()) {
+  const list = (vendors || []).filter(v => vendorLive(v) && VENDOR_PUBLIC_CATEGORIES.includes(v.category))
+    .sort((a, b) => String(a.name).localeCompare(String(b.name), "en", { sensitivity: "base" }))
+    .map(v => ({
+      id: v.id, name: String(v.name || ""), category: v.category, city: String(v.city || ""), logo: v.logo || "", logo_alt: v.logoAlt || "",
+      offerings: String(v.offerings || ""), description: String(v.description || ""), phone: String(v.phone || ""), whatsapp: String(v.whatsapp || ""),
+      website: String(v.website || ""), instagram: String(v.instagram || ""),
+      products: (Array.isArray(v.products) ? v.products : []).filter(p => p && p.status !== "hidden" && isImageRef(p.image) && p.title)
+        .map(p => ({ title: String(p.title), image: p.image, price: String(p.price || ""), moq: String(p.moq || ""), type: String(p.type || ""), description: String(p.description || "") }))
+    }));
+  const json = JSON.stringify({ version: 1, generatedAt: now, vendors: list });
+  return { json, count: list.length, generatedAt: now };
+}
 
 /* =====================  blog posts  ===================== */
 export const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
