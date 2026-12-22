@@ -68,8 +68,11 @@ export const VENDOR_STATUS = { pending: "Pending approval", approved: "Approved"
 
 export const emptyVendor = () => ({
   name: "", logo: "", logoAlt: "", city: "", address: "", phone: "", whatsapp: "", category: "ingredients", offerings: "", description: "",
-  website: "", instagram: "", status: "pending", visible: false, consent: false, note: "", products: [], createdAt: 0, updatedAt: 0
+  website: "", instagram: "", status: "pending", visible: false, consent: false, note: "", products: [], createdAt: 0, updatedAt: 0,
+  /* supplier storefront (Packaging directory) */
+  tagline: "", cover: "", businessType: "", established: "", deliveryArea: "", customisation: "", email: "", showAddress: false, verified: false
 });
+export const VENDOR_BUSINESS_TYPES = ["Manufacturer", "Wholesaler", "Distributor", "Printer / converter", "Retailer", "Importer"];
 
 export function validateVendor(f) {
   const e = {};
@@ -82,7 +85,15 @@ export function validateVendor(f) {
   if (!f.phone && !f.whatsapp) e.phone = "Add a contact number or a WhatsApp number.";
   if (!VENDOR_CATEGORY[f.category]) e.category = "Choose a category.";
   if (String(f.offerings || "").length > 300) e.offerings = "Keep this under 300 characters.";
-  if (String(f.description || "").length > 600) e.description = "Keep the description under 600 characters.";
+  if (String(f.description || "").length > 3000) e.description = "Keep the description under 3000 characters.";
+  if (String(f.tagline || "").length > 120) e.tagline = "Keep the tagline under 120 characters.";
+  if (f.cover && !isImageRef(f.cover)) e.cover = "The cover must be an uploaded image or an https:// link.";
+  if (String(f.businessType || "").length > 40) e.businessType = "Keep this under 40 characters.";
+  if (f.established && !/^(19|20)\d{2}$/.test(String(f.established))) e.established = "Enter a year, for example 2015.";
+  if (String(f.deliveryArea || "").length > 160) e.deliveryArea = "Keep this under 160 characters.";
+  if (String(f.customisation || "").length > 600) e.customisation = "Keep this under 600 characters.";
+  if (f.email && !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(f.email)) e.email = "Enter a valid email address.";
+  if (f.verified && f.status !== "approved") e.verified = "Approve the supplier before marking them verified.";
   if (f.website && !/^https:\/\/[^\s<>"]+$/.test(f.website)) e.website = "The website link must start with https://";
   const ig = String(f.instagram || "").replace(/^@/, "");
   if (ig && !/^[A-Za-z0-9._]{1,30}$/.test(ig)) e.instagram = "Instagram handle: letters, numbers, dots and underscores only.";
@@ -107,7 +118,10 @@ export function validateVendorProduct(p) {
   if (String(p.price || "").length > 40) e.price = "Keep the price text under 40 characters.";
   if (String(p.moq || "").length > 40) e.moq = "Keep the minimum order under 40 characters.";
   if (String(p.type || "").length > 30) e.type = "Keep the type under 30 characters.";
-  if (String(p.description || "").length > 160) e.description = "Keep the description under 160 characters.";
+  if (String(p.description || "").length > 300) e.description = "Keep the description under 300 characters.";
+  if (String(p.sizes || "").length > 160) e.sizes = "Keep the sizes under 160 characters.";
+  if (String(p.material || "").length > 100) e.material = "Keep the material under 100 characters.";
+  if (String(p.custom || "").length > 160) e.custom = "Keep this under 160 characters.";
   return e;
 }
 /* The public copy: only suppliers that are approved, agreed to be listed and switched on, in a category that has a website section.
@@ -119,8 +133,12 @@ export function buildVendorSnapshot(vendors, now = Date.now()) {
       id: v.id, name: String(v.name || ""), category: v.category, city: String(v.city || ""), logo: v.logo || "", logo_alt: v.logoAlt || "",
       offerings: String(v.offerings || ""), description: String(v.description || ""), phone: String(v.phone || ""), whatsapp: String(v.whatsapp || ""),
       website: String(v.website || ""), instagram: String(v.instagram || ""),
+      tagline: String(v.tagline || ""), cover: v.cover && isImageRef(v.cover) ? v.cover : "", business_type: String(v.businessType || ""), established: String(v.established || ""),
+      delivery_area: String(v.deliveryArea || ""), customisation: String(v.customisation || ""), email: String(v.email || ""), verified: v.verified === true,
+      address: v.showAddress === true ? String(v.address || "") : "", updated_at: Number(v.updatedAt) || 0,
       products: (Array.isArray(v.products) ? v.products : []).filter(p => p && p.status !== "hidden" && isImageRef(p.image) && p.title)
-        .map(p => ({ title: String(p.title), image: p.image, price: String(p.price || ""), moq: String(p.moq || ""), type: String(p.type || ""), description: String(p.description || "") }))
+        .map(p => ({ title: String(p.title), image: p.image, price: String(p.price || ""), moq: String(p.moq || ""), type: String(p.type || ""), description: String(p.description || ""),
+          sizes: String(p.sizes || ""), material: String(p.material || ""), custom: String(p.custom || "") }))
     }));
   const json = JSON.stringify({ version: 1, generatedAt: now, vendors: list });
   return { json, count: list.length, generatedAt: now };

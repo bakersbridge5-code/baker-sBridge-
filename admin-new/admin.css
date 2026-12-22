@@ -242,3 +242,8 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 @media (max-width:700px){.ct-now .nowlist{grid-template-columns:1fr}.ct-h{grid-template-columns:34px minmax(0,1fr)}.ct-r{grid-column:2;grid-row:2}.ct-pic{grid-template-columns:1fr}.ct-sec .artlist li{grid-template-columns:28px minmax(0,1fr)}.ct-sec .artlist li .aact{grid-column:1/-1;justify-content:flex-end}.ct-sec .inline-row{flex-wrap:wrap}.ct-g{padding-left:12px;padding-right:12px}}
 .ct-r:empty{display:none}
 .ct-sec .fld>input:not([type=checkbox]):not([type=hidden]):not([type=file]),.ct-sec .fld>select{height:44px}
+
+/* supplier logos: rounded square, the whole logo is shown (never cropped) */
+.lg.sq{border-radius:14px}.lg.sq img{object-fit:contain;padding:8%}
+#vdForm .imgprev.square{background:#fff}#vdForm .imgprev.square img{object-fit:contain;padding:6%}
+#vdForm .imgprev.wide img{object-fit:cover}

@@ -2,7 +2,7 @@
    and the public copy that the website's Packaging section reads (site_content/vendors_snapshot). */
 import { S, $, $$, toast, fail, busy, confirmBox, fld, setErrors, selectHtml } from "./ui.js";
 import { esc, tidyCity, fmtDateTime } from "./lib.js";
-import { VENDOR_CATEGORY, VENDOR_STATUS, emptyVendor, validateVendor, vendorLive, newId, VENDOR_PRODUCT_LIMIT, VENDOR_PUBLIC_CATEGORIES, validateVendorProduct, buildVendorSnapshot } from "./lib-content.js";
+import { VENDOR_CATEGORY, VENDOR_STATUS, VENDOR_BUSINESS_TYPES, emptyVendor, validateVendor, vendorLive, newId, VENDOR_PRODUCT_LIMIT, VENDOR_PUBLIC_CATEGORIES, validateVendorProduct, buildVendorSnapshot } from "./lib-content.js";
 import { chip } from "./data.js";
 import { imageField, wireImageFields } from "./bakers.js";
 import { imgSrc } from "./data.js";
@@ -15,7 +15,7 @@ const stChip = v => chip({ pending: "warn", approved: "ok", declined: "bad" }[v.
 const onSite = v => vendorLive(v) && VENDOR_PUBLIC_CATEGORIES.includes(v.category);
 const visChip = v => onSite(v) ? chip("ok", "On website") : vendorLive(v) ? chip("", "Set to show (no website section yet)") : v.status === "approved" ? chip("", "Not shown") : "";
 const prods = v => Array.isArray(v.products) ? v.products : [];
-const logo = v => `<span class="lg${v.logo ? "" : " mono"}">${v.logo ? `<img src="${esc(imgSrc(v.logo))}" alt="" loading="lazy" data-fb="${esc((v.name || "S").trim().charAt(0).toUpperCase())}">` : esc((v.name || "S").trim().charAt(0).toUpperCase())}</span>`;
+const logo = v => `<span class="lg sq${v.logo ? "" : " mono"}">${v.logo ? `<img src="${esc(imgSrc(v.logo))}" alt="" loading="lazy" data-fb="${esc((v.name || "S").trim().charAt(0).toUpperCase())}">` : esc((v.name || "S").trim().charAt(0).toUpperCase())}</span>`;
 
 /* Writes the public supplier list the website reads. Returns how many suppliers are shown. */
 export async function publishVendors() {
@@ -61,7 +61,7 @@ export function vendorsPage(el) {
   el.innerHTML = `<div class="page-head"><div><h1>Vendors / Suppliers</h1><p class="sub">Suppliers of ingredients, packaging, equipment and printing for home bakers. You approve each one, and you choose who is shown.</p></div>
       <div class="actions"><button type="button" class="btn ghost" id="vdPub"${S.vendorsError ? " disabled" : ""}>Update website</button><button type="button" class="btn gold" id="vdAdd"${S.vendorsError ? " disabled" : ""}>+ Add supplier</button></div></div>
     ${S.vendorsError ? `<div class="note warn"><b>The suppliers could not be loaded.</b> Your Firebase security rules probably do not include the latest version yet. Paste the new <code>firestore.rules</code> into Firestore, Rules, and press Publish. Then reload this page.</div>` : ""}
-    <p class="note"><b>Packaging suppliers are live on the website.</b> A Packaging supplier appears in the website’s Packaging section once you approve them, tick their consent and switch on “Show on website”. Their logo, description, contact numbers, website, Instagram and active products are shown. The address and private note never are. Suppliers in other categories are kept here until those sections open.</p>
+    <p class="note"><b>Packaging suppliers are live on the website.</b> A Packaging supplier appears in the website’s Packaging section once you approve them, tick their consent and switch on “Show on website”. Each one gets a storefront page with their logo, cover, about text, catalogue and contact details. The private note is never shown, and the address only if you tick “Show this address”. Suppliers in other categories are kept here until those sections open.</p>
     <div class="toolbar cs"><label class="sr" for="vdQ">Search suppliers</label><input id="vdQ" type="search" placeholder="Search by name, city or what they supply" value="${esc(F.q)}">
       ${selectHtml("vdCat", "All categories", Object.entries(VENDOR_CATEGORY), F.cat)}${selectHtml("vdSt", "All listing statuses", Object.entries(VENDOR_STATUS), F.st)}${selectHtml("vdCity", "All cities", cities.map(c => [c, c]), F.city)}</div>
     <div id="vdRes"></div>`;
@@ -101,26 +101,35 @@ export function vendorsPage(el) {
 }
 
 export function openVendor(id, done) {
-  const existing = id ? byId(id) : null, d = $("#dlg"), v = existing || { ...emptyVendor(), category: "packaging" };
+  const existing = id ? byId(id) : null, d = $("#dlg"), v = { ...emptyVendor(), ...(existing || { category: "packaging" }) };
   const inp = (k, label, extra = "", hint = "") => fld("v_" + k, label, `<input id="v_${k}" value="${esc(v[k])}" ${extra}>`, { hint });
   const cities = [...new Set([...S.cities.map(c => c.name), ...S.vendors.map(x => tidyCity(x.city)), ...S.bakers.map(b => tidyCity(b.city))].filter(Boolean))].sort();
   d.innerHTML = `<form class="dlg-in" id="vdForm" novalidate><div class="dlg-head"><h2>${existing ? "Edit " + esc(v.name) : "Add a supplier"}</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
     <div class="dlg-body">
       ${inp("name", "Supplier or company name", 'maxlength="100" autocomplete="off"')}
-      ${imageField("v_logo", "Logo", v.logo, { shape: "circle" })}
+      ${inp("tagline", "Tagline (optional)", 'maxlength="120" autocomplete="off" placeholder="Food-grade cake boxes and custom printed packaging"')}
+      <div class="two">${imageField("v_logo", "Logo", v.logo, { shape: "square" })}${imageField("v_cover", "Cover banner", v.cover, { shape: "wide" })}</div>
+      <p class="hint">Logo: any shape works. It is shown whole, never cropped. Cover: a wide photo of the factory, products or shop, at least 1600 × 600.</p>
       <div class="two">${fld("v_category", "Category", `<select id="v_category">${Object.entries(VENDOR_CATEGORY).map(([k, t]) => `<option value="${k}"${k === v.category ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`)}
         ${fld("v_city", "City", `<input id="v_city" list="vdCities" value="${esc(v.city)}" maxlength="60" autocomplete="off"><datalist id="vdCities">${cities.map(c => `<option value="${esc(c)}">`).join("")}</datalist>`)}</div>
       ${inp("address", "Address", 'maxlength="200" autocomplete="off"')}
+      <label class="ck"><input type="checkbox" id="v_showAddress"${v.showAddress ? " checked" : ""}> Show this address on the website</label>
+      <div class="two">${fld("v_businessType", "Business type (optional)", `<input id="v_businessType" list="vdTypes" value="${esc(v.businessType)}" maxlength="40" autocomplete="off"><datalist id="vdTypes">${VENDOR_BUSINESS_TYPES.map(t => `<option value="${esc(t)}">`).join("")}</datalist>`)}
+        ${inp("established", "Year established (optional)", 'inputmode="numeric" maxlength="4" placeholder="2015"')}</div>
       <div class="two">${inp("phone", "Contact number", 'inputmode="tel" maxlength="15"', "Digits only, for example 9876543210")}${inp("whatsapp", "WhatsApp number", 'inputmode="tel" maxlength="15"')}</div>
       ${fld("v_offerings", "Products or services", `<textarea id="v_offerings" rows="2" maxlength="300">${esc(v.offerings)}</textarea>`, { hint: "For example: baking chocolate, food colours, piping nozzles." })}
-      ${fld("v_description", "Business description", `<textarea id="v_description" rows="3" maxlength="600">${esc(v.description)}</textarea>`)}
+      ${fld("v_description", "About the company", `<textarea id="v_description" rows="8" maxlength="3000">${esc(v.description)}</textarea>`, { hint: "Up to 3000 characters. Leave an empty line between paragraphs; the website keeps them." })}
+      ${fld("v_customisation", "Customisation and branding options (optional)", `<textarea id="v_customisation" rows="3" maxlength="600">${esc(v.customisation)}</textarea>`, { hint: "For example: logo printing from 500 pieces, foil stamping, custom sizes." })}
+      <div class="two">${inp("deliveryArea", "Delivery area (optional)", 'maxlength="160" placeholder="All of Tamil Nadu, courier across India"')}${inp("email", "Business email (optional)", 'type="email" maxlength="120" autocomplete="off"')}</div>
       <div class="two">${inp("website", "Website", 'type="url" placeholder="https://…" maxlength="200"')}${inp("instagram", "Instagram handle (without @)", 'maxlength="31" autocomplete="off"')}</div>
       <fieldset class="sec"><legend>Listing</legend>
         <div class="two">${fld("v_status", "Listing status", `<select id="v_status">${Object.entries(VENDOR_STATUS).map(([k, t]) => `<option value="${k}"${k === v.status ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`, { hint: "Approve only suppliers you have checked yourself." })}
           ${fld("v_note", "Private note", `<input id="v_note" value="${esc(v.note)}" maxlength="500">`)}</div>
+        <label class="ck"><input type="checkbox" id="v_verified"${v.verified ? " checked" : ""}> Verified by Baker’s Bridge (you have checked their business documents)</label>
+        <p class="ferr" id="e_v_verified" role="alert"></p>
         <fieldset class="checks"><legend class="sr">Website</legend>
           <label class="ck"><input type="checkbox" id="v_consent"${v.consent ? " checked" : ""}> The supplier agreed (WhatsApp is fine) to be listed publicly, with their logo, product photos, prices and contact number</label>
-          <label class="ck"><input type="checkbox" id="v_visible"${v.visible ? " checked" : ""}> Show on the website (Packaging suppliers appear in the Packaging section)</label></fieldset>
+          <label class="ck"><input type="checkbox" id="v_visible"${v.visible ? " checked" : ""}> Show on the website (Packaging suppliers appear in the Packaging Suppliers directory)</label></fieldset>
         <p class="ferr" id="e_v_visible" role="alert"></p></fieldset>
     </div>
     <div class="dlg-foot"><button type="button" class="btn ghost" data-close>Close</button><button type="submit" class="btn gold" id="v_save">${existing ? "Save changes" : "Add supplier"}</button></div></form>`;
@@ -130,7 +139,9 @@ export function openVendor(id, done) {
     e.preventDefault();
     const val = k => $("#v_" + k, d).value.trim();
     const f = { products: prods(v), name: val("name"), logo: val("logo"), logoAlt: v.logoAlt || "", category: val("category"), city: val("city"), address: val("address"), phone: val("phone"), whatsapp: val("whatsapp"), offerings: val("offerings"),
-      description: val("description"), website: val("website"), instagram: val("instagram").replace(/^@/, ""), status: val("status"), note: val("note"), consent: $("#v_consent", d).checked, visible: $("#v_visible", d).checked };
+      description: val("description"), website: val("website"), instagram: val("instagram").replace(/^@/, ""), status: val("status"), note: val("note"), consent: $("#v_consent", d).checked, visible: $("#v_visible", d).checked,
+      tagline: val("tagline"), cover: val("cover"), businessType: val("businessType"), established: val("established"), deliveryArea: val("deliveryArea"), customisation: val("customisation"), email: val("email"),
+      showAddress: $("#v_showAddress", d).checked, verified: $("#v_verified", d).checked };
     const errs = validateVendor(f); setErrors(d, Object.fromEntries(Object.entries(errs).map(([k, m]) => ["v_" + k, m])));
     if (Object.keys(errs).length) return;
     const now = Date.now(), rec = { ...v, ...f, city: tidyCity(f.city), id: existing ? existing.id : newId("s"), createdAt: v.createdAt || now };
@@ -156,13 +167,13 @@ export function openVendorProducts(id, done) {
       ${!onSite(v) ? `<p class="note">These products appear on the website once the supplier is in the Packaging category, approved, has agreed to be listed and is switched to “Show on website”.</p>` : ""}
       ${arr.length ? `<ul class="plist">${arr.map((p, i) => `<li data-i="${i}">
         <span class="pth">${p.image && isImageRef(p.image) ? `<img src="${esc(imgSrc(p.image))}" alt="" loading="lazy">` : ""}</span>
-        <div class="pinfo"><b>${esc(p.title)}</b><span>${esc([p.type, p.price, p.moq && "Min. " + p.moq].filter(Boolean).join(" · "))}${p.status === "hidden" ? " · Hidden" : ""}</span></div>
+        <div class="pinfo"><b>${esc(p.title)}</b><span>${esc([p.type, p.price, p.moq && "MOQ " + p.moq, p.material].filter(Boolean).join(" · "))}${p.status === "hidden" ? " · Hidden" : ""}</span></div>
         <div class="pact"><button type="button" class="btn ghost sm" data-p="up" aria-label="Move up"${i === 0 ? " disabled" : ""}>↑</button><button type="button" class="btn ghost sm" data-p="down" aria-label="Move down"${i === arr.length - 1 ? " disabled" : ""}>↓</button>
         <button type="button" class="btn ghost sm" data-p="edit">Edit</button><button type="button" class="btn ghost sm" data-p="hide">${p.status === "hidden" ? "Show" : "Hide"}</button><button type="button" class="btn ghost sm danger-t" data-p="del">Delete</button></div></li>`).join("")}</ul>` : `<p class="note">No products yet. Add the first one: for example “Cake box 8×8×5 inch, window lid”.</p>`}
       </div>
       <div class="dlg-foot"><button type="button" class="btn ghost" data-close>Close</button><button type="button" class="btn gold" id="vpAdd"${full ? " disabled" : ""}>+ Add product</button></div></div>`;
     $$("[data-close]", d).forEach(x => x.onclick = () => d.close());
-    $("#vpAdd", d).onclick = () => { edit = { id: newId("vp"), title: "", image: "", price: "", moq: "", type: "", description: "", status: "active", _new: true }; form(); };
+    $("#vpAdd", d).onclick = () => { edit = { id: newId("vp"), title: "", image: "", price: "", moq: "", type: "", description: "", sizes: "", material: "", custom: "", status: "active", _new: true }; form(); };
     const ul = $(".plist", d);
     if (ul) ul.onclick = async e => {
       const bt = e.target.closest("[data-p]"); if (!bt) return;
@@ -188,7 +199,10 @@ export function openVendorProducts(id, done) {
         <div class="two">${fld("vp_type", "Type (optional)", `<input id="vp_type" list="vpTypes" value="${esc(p.type)}" maxlength="30"><datalist id="vpTypes">${["Cake boxes", "Cake boards", "Cupcake boxes", "Dessert jars", "Cookie boxes", "Bags", "Labels and stickers", "Ribbons", "Gift hampers", "Other"].map(c => `<option value="${c}">`).join("")}</datalist>`)}
           ${fld("vp_price", "Price (optional)", `<input id="vp_price" value="${esc(p.price)}" maxlength="40" placeholder="₹18 per piece">`)}</div>
         ${fld("vp_moq", "Minimum order (optional)", `<input id="vp_moq" value="${esc(p.moq)}" maxlength="40" placeholder="50 pieces">`)}
-        ${fld("vp_description", "Short description (optional)", `<input id="vp_description" value="${esc(p.description)}" maxlength="160">`, { hint: "Size, material, colours. Up to 160 characters." })}
+        <div class="two">${fld("vp_sizes", "Sizes available (optional)", `<input id="vp_sizes" value="${esc(p.sizes || "")}" maxlength="160" placeholder="6×6×4, 8×8×5, 10×10×5 inch">`)}
+          ${fld("vp_material", "Material (optional)", `<input id="vp_material" value="${esc(p.material || "")}" maxlength="100" placeholder="350 GSM food-grade board">`)}</div>
+        ${fld("vp_custom", "Customisation (optional)", `<input id="vp_custom" value="${esc(p.custom || "")}" maxlength="160" placeholder="Logo print from 500 pieces">`)}
+        ${fld("vp_description", "Description (optional)", `<textarea id="vp_description" rows="3" maxlength="300">${esc(p.description || "")}</textarea>`, { hint: "Up to 300 characters." })}
         ${fld("vp_status", "Status", `<select id="vp_status"><option value="active"${p.status !== "hidden" ? " selected" : ""}>Active (shown on the website)</option><option value="hidden"${p.status === "hidden" ? " selected" : ""}>Hidden</option></select>`)}
       </div>
       <div class="dlg-foot"><button type="button" class="btn ghost" id="vpBack">Back</button><button type="submit" class="btn gold" id="vpSave">Save product</button></div></form>`;
@@ -198,7 +212,7 @@ export function openVendorProducts(id, done) {
     $("#vpForm", d).addEventListener("submit", async e => {
       e.preventDefault();
       const g = k => $("#vp_" + k, d).value.trim();
-      const np = { id: p.id, title: g("title"), image: $("#vp_image", d).value, type: g("type"), price: g("price"), moq: g("moq"), description: g("description"), status: $("#vp_status", d).value };
+      const np = { id: p.id, title: g("title"), image: $("#vp_image", d).value, type: g("type"), price: g("price"), moq: g("moq"), description: g("description"), sizes: g("sizes"), material: g("material"), custom: g("custom"), status: $("#vp_status", d).value };
       const errs = validateVendorProduct(np); setErrors(d, Object.fromEntries(Object.entries(errs).map(([k, m]) => ["vp_" + k, m])));
       if (Object.keys(errs).length) return;
       const arr = prods(cur());
