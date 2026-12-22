@@ -29,6 +29,45 @@
   "products": []
  },
  {
+  "id": "the-frosting-cafe",
+  "name": "The Frosting cafe",
+  "city": "Chennai",
+  "area": "Madipakkam",
+  "specs": [
+   "Brownie",
+   "blondie",
+   "fresh cream cakes",
+   "deserts"
+  ],
+  "about_title": "",
+  "about": "",
+  "about_full": "Welcome to The Frosting Cafe! 🎂❤️\n\nThe Frosting Cafe is your little world of homemade happiness, where every treat is baked with love and crafted with care. From delicious fresh cream cakes to rich brownies, cookies, and delightful desserts, we bring sweetness to every celebration.\n\nBaked with Love, Frosted with Happiness! 🧁✨",
+  "lead": "1 day",
+  "mode": "Pickup and delivery",
+  "pickup": true,
+  "delivery": true,
+  "insta": "thefrostingcafe_2020",
+  "website": "",
+  "phone": "99405 81195",
+  "whatsapp": "99405 81195",
+  "logo": "https://res.cloudinary.com/ept2dlkv/image/upload/v1797876707/baker-bridge/k07nshrnykcfocicsrvz.webp",
+  "logo_alt": "",
+  "photo": "",
+  "verified": false,
+  "available": true,
+  "plan": "free",
+  "priority": 0,
+  "products": [
+   {
+    "image": "https://res.cloudinary.com/ept2dlkv/image/upload/v1797877826/baker-bridge/yquciomtpxnjg0vzekac.webp",
+    "title": "brownie",
+    "description": "",
+    "price": "",
+    "category": ""
+   }
+  ]
+ },
+ {
   "id": "tira-tiramisu-club",
   "name": "Tira Club",
   "city": "Chennai",
