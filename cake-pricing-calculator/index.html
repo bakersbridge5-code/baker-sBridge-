@@ -1,0 +1,107 @@
+---
+layout: default
+title: Cake Pricing Calculator
+seo_title: "Cake Pricing Calculator for Home Bakers (Free, India)"
+description: "Free cake pricing calculator for home bakers in India. Add ingredients, packaging, your time, gas and electricity, and see your cost and a selling price in rupees."
+keywords: "cake pricing calculator, cake cost calculator, how to price cakes, cake price calculator India, home bakery pricing"
+sitemap: true
+---
+<style>
+.cg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:28px;align-items:start}
+.pane{background:var(--ivs);border:1px solid var(--ivb);border-radius:8px;padding:24px}
+.pane h2{font-size:26px;margin:0 0 4px}.pane .h{color:var(--tmi);font-size:14px;margin:0 0 16px}
+.pane+ .pane{margin-top:20px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 130px 40px;gap:8px;margin:0 0 8px;align-items:center}
+.fld2{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:center;margin:0 0 12px}
+.fld2 label{font-weight:600;font-size:15px}.fld2 small{display:block;color:var(--tmi);font-weight:400;font-size:13px}
+.cg input{width:100%;height:42px;border:1px solid var(--ivb);border-radius:4px;background:#fff;padding:0 12px;font:500 15px Manrope,sans-serif;color:var(--tiv)}
+.cg input:focus{outline:2px solid var(--gold);outline-offset:0;border-color:var(--goldd)}
+.rm2{height:42px;border:1px solid var(--ivb);background:#fff;border-radius:4px;cursor:pointer;font-size:18px;color:var(--tmi)}
+.add{margin-top:4px}
+.res{position:sticky;top:88px;background:var(--ink);color:var(--iv);border-radius:8px;padding:26px}
+.res h2{font-size:26px;margin:0 0 14px}
+.res dl{margin:0;display:grid;gap:0}.res dl div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--chb);font-size:15px}.res dt{color:var(--tmc)}.res dd{margin:0;font-weight:700}
+.big{margin:18px 0 4px;color:var(--tmc);font-size:13px;text-transform:uppercase;letter-spacing:1px}.big+ .v{font:400 44px 'DM Serif Display',serif;color:var(--gold)}
+.res .note{color:var(--tmc);font-size:13px;margin:14px 0 0}
+.prose{max-width:760px}.prose h2{font-size:32px;margin:0 0 12px}.prose p,.prose li{font-size:17px;line-height:1.75;color:#2b261d}.prose ul,.prose ol{padding-left:22px}
+@media(max-width:1023px){.cg{grid-template-columns:1fr}.res{position:static}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 100px 40px}.fld2{grid-template-columns:1fr}}
+</style>
+<main>
+<header class="bhero"><div class="w">
+  <p class="crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a> / Cake pricing calculator</p>
+  <span class="lab">Free tool</span>
+  <h1>Cake pricing calculator for home bakers</h1>
+  <p class="lead">Enter what goes into one batch, from ingredients and packaging to your time, gas and electricity. See what each cake really costs you and a selling price that leaves you a profit.</p>
+</div></header>
+<section class="sec"><div class="w">
+<form class="cg" id="calc" onsubmit="return false" novalidate>
+  <div>
+    <div class="pane">
+      <h2>1. Ingredients</h2><p class="h">The cost of what you use in this batch, in rupees, not the full pack price.</p>
+      <div id="ing"></div>
+      <button type="button" class="btn ol add" id="addIng">+ Add ingredient</button>
+    </div>
+    <div class="pane">
+      <h2>2. Other costs for this batch</h2><p class="h">Leave anything at 0 if it doesn’t apply.</p>
+      <div class="fld2"><label for="pk">Packaging<small>Box, cake board, ribbon, label</small></label><input id="pk" type="number" min="0" step="1" inputmode="decimal" value="50"></div>
+      <div class="fld2"><label for="hr">Your time (hours)<small>Baking, decorating, packing</small></label><input id="hr" type="number" min="0" step="0.25" inputmode="decimal" value="2"></div>
+      <div class="fld2"><label for="rate">Your hourly rate (₹)<small>What your time is worth</small></label><input id="rate" type="number" min="0" step="10" inputmode="decimal" value="100"></div>
+      <div class="fld2"><label for="oh">Gas, electricity and overheads (₹)</label><input id="oh" type="number" min="0" step="1" inputmode="decimal" value="30"></div>
+      <div class="fld2"><label for="ws">Wastage allowance (%)<small>Spills, test bakes, broken pieces</small></label><input id="ws" type="number" min="0" max="50" step="1" inputmode="decimal" value="5"></div>
+      <div class="fld2"><label for="dl">Delivery cost (₹)<small>Only if you include delivery in the price</small></label><input id="dl" type="number" min="0" step="1" inputmode="decimal" value="0"></div>
+    </div>
+    <div class="pane">
+      <h2>3. Pricing</h2>
+      <div class="fld2"><label for="qty">Pieces in this batch<small>1 for a whole cake, 12 for a dozen cupcakes</small></label><input id="qty" type="number" min="1" step="1" inputmode="numeric" value="1"></div>
+      <div class="fld2"><label for="mg">Profit margin you want (%)<small>Share of the selling price you keep as profit</small></label><input id="mg" type="number" min="0" max="90" step="1" inputmode="decimal" value="30"></div>
+    </div>
+  </div>
+  <aside class="res" aria-live="polite">
+    <h2>Your result</h2>
+    <dl>
+      <div><dt>Ingredients</dt><dd id="oIng">₹0</dd></div>
+      <div><dt>Packaging</dt><dd id="oPk">₹0</dd></div>
+      <div><dt>Your time</dt><dd id="oLab">₹0</dd></div>
+      <div><dt>Overheads and delivery</dt><dd id="oOh">₹0</dd></div>
+      <div><dt>Wastage</dt><dd id="oWs">₹0</dd></div>
+      <div><dt>Total cost of batch</dt><dd id="oTot">₹0</dd></div>
+      <div><dt>Cost per piece</dt><dd id="oUnit">₹0</dd></div>
+    </dl>
+    <p class="big">Suggested price per piece</p><p class="v" id="oPrice">₹0</p>
+    <dl><div><dt>Profit per piece</dt><dd id="oProf">₹0</dd></div></dl>
+    <p class="note">Rounded up to the nearest ₹10. This is a starting point: compare it with what similar bakers near you charge and what your customers expect. Nothing you type here is saved or sent anywhere.</p>
+  </aside>
+</form>
+
+<div class="prose" style="margin-top:56px">
+  <h2>How this calculator works</h2>
+  <ol>
+    <li><b>Total cost</b> = ingredients + packaging + (hours × hourly rate) + overheads + delivery, plus your wastage allowance on the ingredients.</li>
+    <li><b>Cost per piece</b> = total cost ÷ pieces in the batch.</li>
+    <li><b>Suggested price</b> = cost per piece ÷ (1 − profit margin). With a 30% margin, ₹450 of cost becomes about ₹643, rounded up to ₹650.</li>
+  </ol>
+  <p>Margin isn’t the same as markup. A 30% margin means 30% of the selling price is profit. Adding 30% on top of cost gives you less than that.</p>
+  <p>For the full method with worked examples, read <a href="/blog/how-to-calculate-cake-cost-and-set-the-right-price-for-your-home-bakery/">How to Calculate Cake Cost and Set the Right Price for Your Home Bakery</a>.</p>
+</div>
+<div class="cta"><span class="lab" style="margin:0">Baker’s Bridge</span><h3>Want help with pricing and growth?</h3><p>Our growth services help home bakers with costing, pricing, branding and Instagram. Packages start from ₹2,500.</p><div class="acts"><a class="btn" href="/#plans">See growth services</a><a class="btn ghost" href="/blog/">Read more guides</a></div></div>
+</div></section>
+</main>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Cake pricing calculator for home bakers","url":"https://www.bakersbridge.in/cake-pricing-calculator/","applicationCategory":"BusinessApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en-IN","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"publisher":{"@type":"Organization","name":"Baker’s Bridge","url":"https://www.bakersbridge.in/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bakersbridge.in/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://www.bakersbridge.in/blog/"},{"@type":"ListItem","position":3,"name":"Cake pricing calculator","item":"https://www.bakersbridge.in/cake-pricing-calculator/"}]}]}</script>
+<script>(function(){
+var ing=document.getElementById("ing"),n=0;
+function money(x){return "₹"+Math.round(x).toLocaleString("en-IN")}
+function v(id){var x=parseFloat(document.getElementById(id).value);return isFinite(x)&&x>0?x:0}
+function addRow(name,cost){n++;var d=document.createElement("div");d.className="row";d.innerHTML='<input aria-label="Ingredient '+n+' name" placeholder="Ingredient" value="'+(name||"")+'"><input aria-label="Ingredient '+n+' cost in rupees" type="number" min="0" step="1" inputmode="decimal" placeholder="₹" value="'+(cost==null?"":cost)+'"><button type="button" class="rm2" aria-label="Remove ingredient">×</button>';ing.appendChild(d)}
+[["Flour",30],["Sugar",25],["Butter",90],["Eggs",40],["Cream and frosting",65]].forEach(function(r){addRow(r[0],r[1])});
+document.getElementById("addIng").onclick=function(){addRow("","");ing.lastChild.querySelector("input").focus()};
+ing.addEventListener("click",function(e){var b=e.target.closest(".rm2");if(b){b.parentNode.remove();calc()}});
+function calc(){
+  var ingT=0;ing.querySelectorAll(".row").forEach(function(r){var x=parseFloat(r.children[1].value);if(isFinite(x)&&x>0)ingT+=x});
+  var pk=v("pk"),lab=v("hr")*v("rate"),oh=v("oh")+v("dl"),ws=ingT*Math.min(v("ws"),50)/100,tot=ingT+pk+lab+oh+ws,q=Math.max(1,Math.round(v("qty"))||1),unit=tot/q,mg=Math.min(v("mg"),90)/100,price=mg<1?unit/(1-mg):unit;
+  price=Math.ceil(price/10)*10;
+  var set=function(id,x){document.getElementById(id).textContent=money(x)};
+  set("oIng",ingT);set("oPk",pk);set("oLab",lab);set("oOh",oh);set("oWs",ws);set("oTot",tot);set("oUnit",unit);set("oPrice",price);set("oProf",price-unit);
+}
+document.getElementById("calc").addEventListener("input",calc);calc();
+})();</script>
