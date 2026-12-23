@@ -1015,6 +1015,20 @@ html.bp-open,html.bp-open body{overflow:hidden}
 .hero .hsc .nmwrap{max-width:520px}
 @media(max-width:1023px){.hero .hsc{grid-column:auto}}
 
+/* supplier storefront: cover banner, large logo, business facts */
+.bp-cv{aspect-ratio:2/1;border-radius:8px;overflow:hidden;border:1px solid var(--chb);background:var(--ch)}
+.bp-cv img{width:100%;height:100%;object-fit:cover;display:block}
+.has-cv .bp-nm{align-items:center;gap:20px;margin-top:24px}
+.has-cv .bp-lg{width:112px;height:112px;border-radius:12px;border:3px solid var(--ink);box-shadow:0 0 0 1px var(--gold);background:#fff}
+.has-cv .bp-lg img{padding:10px}
+.has-cv .bp-nm>div{padding-bottom:4px}
+.has-cv .bp-nm h1{font-size:48px;line-height:54px}
+.bp-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;margin:28px 0 0;background:var(--chb);border:1px solid var(--chb);border-radius:8px;overflow:hidden}
+.bp-facts div{background:var(--ch);padding:14px 16px}
+.bp-facts dt{font:600 11px Manrope,sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--tmc);margin:0 0 4px}
+.bp-facts dd{margin:0;color:var(--iv);font:600 15px Manrope,sans-serif}
+@media(max-width:767px){.has-cv .bp-nm{margin-top:16px;gap:14px}.has-cv .bp-lg{width:72px;height:72px}.has-cv .bp-nm h1{font-size:32px;line-height:38px}.bp-facts{grid-template-columns:1fr 1fr}}
+
 /* ===== polish (23 Dec): own logo, medium header, search bar, logo tiles ===== */
 .bblogo{flex:none;display:inline-block;width:40px;height:40px;border-radius:50%;background:var(--logo) center/cover #F5F0E8;box-shadow:0 0 0 1px rgba(199,169,107,.6)}
 .logo .bblogo{width:42px;height:42px}
@@ -1790,13 +1804,16 @@ const bpShell = (inner, back) => `<header class="bp-hd"><div class="w hd-w">${do
   <button type="button" class="ib bp-x" data-bpclose aria-label="Close and go back">${BP_BACK}</button></div></header>
   <main>${inner}</main><footer class="bp-ft">${document.getElementById("contact").innerHTML}</footer>`;
 /* the dark summary band: logo, name, badge, location and delivery, about, speciality chips, and the contact card */
-const bpHero = o => `<section class="bp-top"><div class="w">
+const bpTc = t => (t && !/[a-z]/.test(t) ? t.toLowerCase().replace(/(^|[\s/&(-])(\w)/g, (m, a, c) => a + c.toUpperCase()) : t || "");
+const bpHero = o => `<section class="bp-top${o.cover ? " has-cv" : ""}"><div class="w">
   <button type="button" class="bp-back" data-bpclose>${BP_BACK}<span>${o.backText}</span></button>
   <div class="bp-g"><div class="bp-id">
+    ${o.cover ? `<div class="bp-cv"><img src="${esc(o.cover)}" alt="${esc(o.name)} cover photo" decoding="async"></div>` : ""}
     <div class="bp-nm">${o.logo}<div><h1 id="bpH">${esc(o.name)}</h1>${o.badges}</div></div>
     ${o.meta ? `<p class="bp-meta">${o.meta}</p>` : ""}
     ${o.about}
     ${o.chips.length ? `<ul class="bp-chips" aria-label="${o.chipsLabel}">${o.chips.map(c => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
+    ${o.facts && o.facts.length ? `<dl class="bp-facts">${o.facts.map(([k, x]) => `<div><dt>${k}</dt><dd>${x}</dd></div>`).join("")}</dl>` : ""}
     ${o.extra || ""}
   </div>
   <aside class="bp-card" aria-labelledby="bpC"><h2 id="bpC">${o.cardTitle}</h2>${o.rows ? `<dl>${o.rows}</dl>` : ""}<div class="bp-acts">${o.acts}</div>${o.cardNote || ""}</aside></div></div></section>`;
@@ -1869,7 +1886,9 @@ function openVendor(id, fromHash){
   const n = waNum(v), pn = numOf(v.phone) || n, types = psTypes(v), city = normCity(v.city), moq = psMoq(v);
   const wa = sfWa(v, "I’d like to ask about your packaging products, prices, minimum order and delivery.");
   const badges = `<div class="bp-bd">${v.verified ? `<span class="tag vf">${TICK}Verified Vendor</span>` : `<span class="tag cu">${esc(v.businessType || "Packaging Supplier")}</span>`}${v.established ? `<span class="tag ol">Since ${esc(v.established)}</span>` : ""}</div>`;
-  const meta = `${city ? `<span>${PIN}${esc(city)}</span>` : ""}${v.deliveryArea ? `<span>${BP_TRUCK}${esc(v.deliveryArea)}</span>` : ""}`;
+  const area = bpTc(v.deliveryArea);
+  const meta = `${city ? `<span>${PIN}${esc(city)}</span>` : ""}${area ? `<span>${BP_TRUCK}Delivers to ${esc(area)}</span>` : ""}`;
+  const facts = [["Business type", esc(v.businessType || "Packaging supplier")], ["Based in", esc(city)], ["Delivers to", esc(area)], ["Products listed", v.products.length ? String(v.products.length) : ""], ["Since", esc(v.established)]].filter(x => x[1]);
   const desc = v.description || v.tagline || v.offerings || v.name + " is a packaging supplier listed on Baker’s Bridge.";
   const parts = desc.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean), first = parts.shift() || "";
   const about = `<div class="bp-ab">${v.tagline && v.description ? `<p class="bp-tl">${esc(v.tagline)}</p>` : ""}<p>${esc(first)}</p>${parts.length ? `<div id="bpMore" hidden>${parts.map(x => `<p>${esc(x)}</p>`).join("")}</div><button type="button" class="bp-more" data-bpmore aria-expanded="false" aria-controls="bpMore">Read more</button>` : ""}</div>`;
@@ -1878,17 +1897,17 @@ function openVendor(id, fromHash){
     + bpRow("Email", v.email ? `<a href="mailto:${esc(v.email)}">${esc(v.email)}</a>` : "")
     + bpRow("Website", v.website ? `<a href="${esc(v.website)}" target="_blank" rel="noopener nofollow">${esc(bpLink(v.website))}</a>` : "")
     + bpRow("Instagram", v.insta ? `<a href="https://instagram.com/${encodeURIComponent(v.insta)}" target="_blank" rel="noopener">@${esc(v.insta)}</a>` : "")
-    + bpRow("Minimum order", esc(moq)) + bpRow("Address", esc(v.address)) + bpRow("Delivers to", esc(v.deliveryArea));
+    + bpRow("Minimum order", esc(moq)) + bpRow("Address", esc(v.address).replace(/ - (?=Head Office)/, "<br>"));
   const acts = (wa ? `<a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">${WA_ICON}Send WhatsApp Enquiry</a>` : "") + (pn ? `<a class="btn ghost" href="tel:+${pn}">${PS_PH}Call supplier</a>` : v.email ? `<a class="btn ghost" href="mailto:${esc(v.email)}">Email supplier</a>` : "");
-  BPA = v.products.map(p => ({image: p.image, title: p.title, text: p.text, price: p.price, cat: p.type, tag: p.type,
+  BPA = v.products.map(p => ({image: p.image, title: bpTc(p.title), text: p.text || (!(p.sizes || p.material || p.moq || p.price) ? "Sizes, minimum order and price on request." : ""), price: p.price, cat: p.type, tag: p.type,
     spec: [["Sizes", p.sizes], ["Material", p.material], ["MOQ", p.moq], ["Custom", p.custom]].filter(x => x[1]),
     wa: sfWa(v, `I’d like to know more about “${p.title}”: price, minimum order and delivery.`)}));
   const gallery = BPA.length ? bpGallery({eyebrow: "Product Gallery", title: "Packaging &amp; Customisation Showcase",
     hint: `Select any product photograph to see it larger, then start a direct WhatsApp enquiry with ${esc(v.name)}.`,
-    count: `${BPA.length} product${BPA.length === 1 ? "" : "s"}${v.deliveryArea ? " • " + v.deliveryArea : ""}`, cats: types,
+    count: `${BPA.length} product${BPA.length === 1 ? "" : "s"}${area ? " • Delivers to " + area : ""}`, cats: types,
     fine: `${esc(v.name)} is an independent business listed by Baker’s Bridge. We don’t make, sell or deliver their products. Prices, minimum orders and delivery are set by the supplier, so please confirm them before ordering.`})
     : `<section class="bp-gal"><div class="w"><div class="bp-none"><h2>Catalogue coming soon</h2><p>${esc(v.name)} hasn’t added product photos yet.${wa ? " Message them on WhatsApp for their latest range." : ""}</p></div></div></section>`;
-  bpShow("vendor", bpShell(bpHero({backText: "Back to Packaging Suppliers", logo: psLogo(v, "bp-lg"), name: v.name, badges, meta, about, chips: types, chipsLabel: "Product categories", extra,
+  bpShow("vendor", bpShell(bpHero({backText: "Back to Packaging Suppliers", logo: psLogo(v, "bp-lg"), cover: v.cover, facts, name: v.name, badges, meta, about, chips: types, chipsLabel: "Product categories", extra,
     cardTitle: "Direct Vendor Contact", rows, acts, cardNote: ""}) + gallery), v.name + " – packaging supplier profile", "#vendor-" + encodeURIComponent(v.id), !fromHash);
   GA.vendorView(v, fromHash);
 }
