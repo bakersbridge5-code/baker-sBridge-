@@ -19,6 +19,8 @@ published: true
 
 Are you selling cakes regularly but still unsure whether your home bakery is making a profit?
 
+*இந்த வழிகாட்டியைத் தமிழில் படிக்க: [கேக் விலை நிர்ணயிப்பது எப்படி?](/blog/cake-pricing-guide-in-tamil/)*
+
 You carefully select ingredients, spend hours baking and decorating, and package every order beautifully. But when it comes to pricing, do you calculate every expense—or only the cost of ingredients?
 
 Many home bakers make this mistake. They calculate the cost of flour, sugar, butter, and chocolate, add a small amount, and decide on a selling price.
