@@ -1028,6 +1028,11 @@ html.bp-open,html.bp-open body{overflow:hidden}
 .bp-facts dt{font:600 11px Manrope,sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--tmc);margin:0 0 4px}
 .bp-facts dd{margin:0;color:var(--iv);font:600 15px Manrope,sans-serif}
 @media(max-width:767px){.has-cv .bp-nm{margin-top:16px;gap:14px}.has-cv .bp-lg{width:72px;height:72px}.has-cv .bp-nm h1{font-size:32px;line-height:38px}.bp-facts{grid-template-columns:1fr 1fr}}
+/* supplier logos: clean round white badge, whole logo visible, no inner box */
+#bp .ps-logo.bp-lg,.has-cv .ps-logo.bp-lg{border-radius:50%;background:#fff;border:2px solid var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.35);--pad:5%}
+#bp .ps-logo.bp-lg img{padding:0;background:transparent;border-radius:50%}
+.vc2-lg .ps-logo,.vc2-im .ps-logo{border-radius:50%;--pad:3px;background:#fff;border:2px solid var(--gold)}
+.vc2-lg .ps-logo img,.vc2-im .ps-logo img{background:transparent;border-radius:50%}
 
 /* ===== polish (23 Dec): own logo, medium header, search bar, logo tiles ===== */
 .bblogo{flex:none;display:inline-block;width:40px;height:40px;border-radius:50%;background:var(--logo) center/cover #F5F0E8;box-shadow:0 0 0 1px rgba(199,169,107,.6)}
