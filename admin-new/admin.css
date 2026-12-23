@@ -247,3 +247,85 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 .lg.sq{border-radius:14px}.lg.sq img{object-fit:contain;padding:8%}
 #vdForm .imgprev.square{background:#fff}#vdForm .imgprev.square img{object-fit:contain;padding:6%}
 #vdForm .imgprev.wide img{object-fit:cover}
+
+/* ===== Stitch admin design (23 Dec 2026): deep charcoal sidebar, warm ivory workspace, ivory-soft cards,
+   serif numbers, uppercase table headers, 4-8px corners. Layout and features are unchanged. ===== */
+:root{--iv:#F3EBDD;--ivs:#FBEFDE;--ivb:#D0C5B5;--ch0:#0B0B0A;--ch1:#151513;--chb:#363024;--tmi:#655D50;--tmc:#B4AA9B;--goldd:#735B25;--olt:#E6E6AC;--old:#48491E;--r:8px}
+body{background:var(--ch0)}
+.side{background:var(--ch0);border-right:1px solid var(--chb);padding:0;gap:0}
+.side .brand{padding:22px 20px;border-bottom:1px solid var(--chb)}
+.side .brand .bb{border-radius:4px}
+.side .brand small{color:var(--gold);letter-spacing:.5px;font-weight:600}
+.side nav{padding:14px 12px}
+.side nav ul{gap:4px}
+.side nav a{border-radius:4px;border:1px solid transparent;padding:10px 12px;color:var(--iv);transition:background .18s,color .18s}
+.side nav a svg{color:var(--tmc)}
+.side nav a:hover{background:var(--ch1);color:var(--gold)}.side nav a:hover svg{color:var(--gold)}
+.side nav a[aria-current=page]{background:var(--ch1);border-color:var(--gold);color:var(--gold)}.side nav a[aria-current=page] svg{color:var(--gold)}
+.who{margin:auto 0 0;padding:16px 20px;border-top:1px solid var(--chb)}
+.who small{color:var(--tmc)}
+main#main{background:var(--iv);color:var(--ink)}
+.page-head{margin:-30px -34px 24px;padding:20px 34px;min-height:80px;align-items:center;background:var(--ivs);border-bottom:1px solid var(--ivb)}
+.page-head h1{font-size:24px;line-height:32px;color:var(--ink)}
+.page-head .sub,main#main>#view>.sub,.count,.soonnote{color:var(--tmi)}
+main#main .sub{color:var(--tmi)}
+main#main .btn.ghost{color:var(--ink);border-color:var(--ink)}
+main#main .btn.ghost:hover{background:var(--iv);color:var(--goldd);border-color:var(--goldd)}
+.btn{border-radius:4px;font-weight:600}
+.btn.gold{background:var(--gold);color:#151513}.btn.gold:hover{background:#A98D52}
+.btn.dk{background:var(--ch1);color:var(--iv);border-color:var(--ch1)}.btn.dk:hover{background:#201B11}
+.cs{background:var(--ivs);border:1px solid var(--ivb);border-radius:8px}
+.dlg-in{background:var(--ivs);border-radius:8px}
+.dlg-head{border-bottom:1px solid var(--ivb)}
+.chip{border-radius:4px;font-weight:600}
+.chip.ok{background:var(--olt);color:var(--old)}.chip.warn{background:#F1E2BE;color:var(--goldd)}.chip.gold{background:var(--gold);color:#151513}
+.note{border-radius:6px}
+input:not([type=checkbox]):not([type=hidden]):not([type=file]),select,textarea{border-radius:4px;background:#FFFBF4;border-color:var(--ivb)}
+.seg{border-radius:4px;border-color:var(--ivb)}.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--ch1);color:var(--gold)}
+.stats{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+.stat{padding:18px}
+.stat span{font-size:12px;letter-spacing:.5px;color:var(--tmi);text-transform:uppercase}
+.stat b{font:400 30px/38px var(--serif);color:var(--ink);font-variant-numeric:tabular-nums}
+.stat.dk{background:var(--ch1);border-color:var(--chb)}.stat.dk span{color:var(--gold)}.stat.dk b{color:var(--iv)}
+.stat small{font-size:13px;color:var(--tmi)}.stat.dk small{color:var(--tmc)}
+.tbl th{background:var(--iv);font-size:12px;letter-spacing:.5px;color:var(--tmi);border-bottom:1px solid var(--ivb);padding:12px 16px}
+.tbl td{padding:14px 16px;border-bottom:1px solid var(--ivb)}
+.bars .btrack{border-radius:2px;background:var(--iv)}.bars .bfill{border-radius:2px;background:var(--gold)}.bars .bfill.alt{background:#9A9B67}
+#toasts>*{border-radius:6px}
+/* dashboard (Stitch overview) */
+.dash{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:24px;align-items:start}
+.dash-l,.dash-r{display:grid;gap:24px;min-width:0}
+.dpanel{padding:0;overflow:hidden}
+.dpanel>header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:20px 24px;border-bottom:1px solid var(--ivb)}
+.dpanel>header h2{margin:0;font:700 20px/28px var(--sans);color:var(--ink)}
+.dpanel>header p{margin:2px 0 0;font-size:13px;color:var(--tmi)}
+.dpanel .tablewrap{overflow-x:auto}
+.dpanel .empty{padding:20px 24px;margin:0;color:var(--tmi)}
+.dpanel>footer{padding:14px 24px;border-top:1px solid var(--ivb)}
+.dcard{padding:24px;display:grid;gap:14px}
+.dcard h2{margin:0;font:700 20px/28px var(--sans)}
+.dcard.dk{background:var(--ch1);border-color:var(--chb);color:var(--iv)}
+.dcard.dk h2{color:var(--iv)}
+.dcard.dk p{color:var(--tmc);margin:0}
+.dcard.dk .chip{background:var(--ch0);color:var(--gold);border:1px solid var(--gold)}
+.dcard.dk .chip.warn{color:#E9C77A;border-color:#E9C77A}
+.drows{display:grid;gap:0;margin:0;font-size:13px}
+.drows>div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--chb)}
+.drows>div:last-child{border-bottom:0}
+.drows dt{color:var(--tmc)}.drows dd{margin:0;font-weight:600;color:var(--iv);font-variant-numeric:tabular-nums}.drows dd.g{color:var(--gold)}
+.dcard .actions{margin-top:0}
+.dcard .act{margin:0}
+.ttag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600;background:var(--iv);border:1px solid var(--ivb);color:var(--tmi)}
+@media(max-width:1180px){.dash{grid-template-columns:1fr}}
+@media(max-width:900px){
+  .side{padding:0}
+  .page-head{margin:-20px -14px 18px;padding:16px 14px;min-height:0}
+  .mbar{background:var(--ch0);border-bottom-color:var(--chb)}
+  .mbar button{border-radius:4px;border-color:var(--chb)}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .stat b{font-size:26px;line-height:32px}
+}
+.dcard .actions.col{display:grid;gap:8px}.dcard .actions.col .btn{width:100%;height:auto}
+#impBody{overflow-x:auto}
+.ttag{white-space:nowrap}
+@media(max-width:600px){.mtbl th:nth-child(2),.mtbl td:nth-child(2),.mtbl th:nth-child(3),.mtbl td:nth-child(3){display:none}.dpanel>header,.dcard{padding:16px}.dpanel .tbl th,.dpanel .tbl td{padding:12px}}

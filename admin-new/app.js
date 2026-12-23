@@ -13,7 +13,7 @@ import { promotionsPage } from "./promotions.js";
 import { analyticsPage } from "./analytics.js";
 import { contentPage, resetContentDraft } from "./content.js";
 import { backupSection, retireSection, refreshRetire } from "./retire.js";
-import { canOpen, KNOWN_ROLES, ROLE_NOTE, enquiryCounts, postState } from "./lib-content.js";
+import { canOpen, KNOWN_ROLES, ROLE_NOTE, enquiryCounts, postState, ENQ_STATUS, ENQ_TYPE } from "./lib-content.js";
 
 const root = $("#root");
 
@@ -39,7 +39,7 @@ const NAV = [
 ];
 
 /* ---------- screens ---------- */
-const brand = `<div class="brand"><span class="bb" aria-hidden="true">BB</span><div><b>Baker’s Bridge</b><small>Admin</small></div></div>`;
+const brand = `<div class="brand"><span class="bb" aria-hidden="true">BB</span><div><b>Baker’s Bridge</b><small>Admin Console</small></div></div>`;
 
 function showLogin() {
   root.innerHTML = `<main class="center"><div class="authbox cs">${brand}
@@ -118,23 +118,52 @@ function roleHome(el) {
 
 function dashboard(el) {
   if (S.admin.role !== "owner") { roleHome(el); return; }
-  const B = S.bakers, n = f => B.filter(f).length, live = n(isLive), sk = B.map(b => subState(b).kind);
-  const stats = [["Total bakers", B.length], ["On the website", live], ["Verified", n(b => b.verification.status === "verified")], ["Pending verification", n(b => b.verification.status === "pending")],
-    ["Available", n(b => b.available)], ["Unavailable", n(b => !b.available)], ["On Basic Growth", n(b => b.plan === "basic_growth")], ["Renewals due in 7 days", sk.filter(k => k === "due").length], ["Expired subscriptions", sk.filter(k => k === "expired").length],
-    ["Cities set up", S.cities.length], ["Products listed", B.reduce((a, b) => a + b.products.length, 0)],
-    ["Customer enquiries", S.enquiriesError ? "—" : S.enquiries.length], ["New enquiries", S.enquiriesError ? "—" : enquiryCounts(S.enquiries).new], ["Suppliers", S.vendorsError ? "—" : S.vendors.length],
+  const B = S.bakers, V = S.vendorsError ? [] : S.vendors, Q = S.enquiriesError ? [] : S.enquiries, n = f => B.filter(f).length, live = n(isLive), sk = B.map(b => subState(b).kind);
+  const week = Date.now() - 7 * 864e5, fresh = B.filter(b => b.createdAt > week).length + V.filter(v => v.createdAt > week).length;
+  const pendB = B.filter(b => b.verification.status === "pending"), pendV = V.filter(v => v.status === "pending"), pend = pendB.length + pendV.length;
+  const vOn = V.filter(v => v.status === "approved" && v.visible && v.consent).length, qc = enquiryCounts(Q);
+  const stats = [
+    ["Total bakers", B.length, `${live} on the website`],
+    ["Suppliers", S.vendorsError ? "—" : V.length, `${vOn} shown`],
+    ["Customer enquiries", S.enquiriesError ? "—" : Q.length, `${qc.new} new`],
+    ["Cities", S.cities.length, "Set up"],
+    ["New listings", fresh, "Last 7 days"],
+    ["Pending approvals", pend, pend ? "Needs review" : "All clear", "dk"]];
+  const more = [["Verified bakers", n(b => b.verification.status === "verified")], ["Available", n(b => b.available)], ["Unavailable", n(b => !b.available)], ["On Basic Growth", n(b => b.plan === "basic_growth")],
+    ["Renewals due in 7 days", sk.filter(k => k === "due").length], ["Expired subscriptions", sk.filter(k => k === "expired").length], ["Products listed", B.reduce((a, b) => a + b.products.length, 0)],
     ["Published blog posts", S.postsError ? "—" : S.posts.filter(p => postState(p).kind === "live").length]];
   const st = !S.snap ? ["warn", "Not published yet", "The website is not reading from this admin yet. Press Publish to website."]
     : S.snap.count !== live ? ["warn", "Out of date", `The website shows ${S.snap.count} baker${S.snap.count === 1 ? "" : "s"} but ${live} should be live. Press Publish to website.`]
-    : ["ok", "Up to date", `The website shows ${S.snap.count} baker${S.snap.count === 1 ? "" : "s"}. Last published ${fmtDateTime(S.snap.generatedAt)}.`];
-  const recent = [...B].filter(b => b.updatedAt).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 6);
-  el.innerHTML = `<div class="page-head"><div><h1>Dashboard</h1><p class="sub">Live numbers from your Firebase records.</p></div></div>
-    <div class="stats">${stats.map(([k, v]) => `<div class="stat cs"><span>${esc(k)}</span><b>${v}</b></div>`).join("")}</div>
-    <div class="grid2">
-      <section class="cs panel"><h2>Website status</h2><p><span class="chip ${st[0]}">${st[1]}</span></p><p>${esc(st[2])}</p><div class="actions"><button type="button" class="btn gold" id="dPub">Publish to website</button></div></section>
-      <section class="cs panel"><h2>Quick actions</h2><div class="actions col"><a class="btn ghost" href="#/bakers?add=1">+ Add a baker</a><a class="btn ghost" href="#/bakers">Manage bakers</a><a class="btn ghost" href="#/import">Import from the old admin</a></div></section>
-    </div>
-    <section class="cs panel"><h2>Recent activity</h2>${recent.length ? `<ul class="act">${recent.map(b => `<li><b>${esc(b.name)}</b> <span>edited ${esc(fmtDateTime(b.updatedAt))}</span></li>`).join("")}</ul>` : "<p>Nothing yet. Activity shows here once you add or edit a baker.</p>"}</section>`;
+    : ["ok", "Up to date", `The website shows ${S.snap.count} baker${S.snap.count === 1 ? "" : "s"}.`];
+  /* Baker & supplier management: anything waiting for approval first, then the most recently changed */
+  const bChip = b => b.verification.status === "pending" ? `<span class="chip warn">Pending</span>` : isLive(b) ? `<span class="chip ok">On website</span>` : `<span class="chip">Not shown</span>`;
+  const vChip = v => v.status === "pending" ? `<span class="chip warn">Pending</span>` : v.status === "declined" ? `<span class="chip bad">Declined</span>` : v.visible && v.consent ? `<span class="chip ok">On website</span>` : `<span class="chip">Approved</span>`;
+  const rows = [...B.map(b => ({ k: "b", name: b.name, type: "Home Baker", city: b.city, chip: bChip(b), pend: b.verification.status === "pending", at: b.updatedAt || b.createdAt || 0, go: "#/bakers" })),
+    ...V.map(v => ({ k: "v", name: v.name, type: "Supplier", city: v.city, chip: vChip(v), pend: v.status === "pending", at: v.updatedAt || v.createdAt || 0, go: "#/vendors" }))]
+    .sort((a, b) => (b.pend - a.pend) || (b.at - a.at)).slice(0, 6);
+  const enq = [...Q].sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 5);
+  const eChip = s => `<span class="chip ${({ new: "warn", contacted: "gold", in_progress: "gold", closed: "ok" })[s] || ""}">${esc(ENQ_STATUS[s] || s)}</span>`;
+  const byCity = Object.entries(B.filter(isLive).reduce((m, b) => (m[b.city] = (m[b.city] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const cmax = Math.max(1, ...byCity.map(c => c[1]));
+  const recent = [...B].filter(b => b.updatedAt).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 5);
+  el.innerHTML = `<div class="page-head"><div><h1>Dashboard Overview</h1><p class="sub">Curated listings, supplier onboarding, enquiries and website status.</p></div>
+      <div class="actions"><a class="btn ghost" href="#/vendors?add">+ Add Supplier</a><a class="btn dk" href="#/bakers?add">+ Add Baker</a></div></div>
+    <div class="stats">${stats.map(([k, v, sub, cls]) => `<div class="stat cs${cls ? " " + cls : ""}"><span>${esc(k)}</span><b>${v}</b><small>${esc(sub)}</small></div>`).join("")}</div>
+    <div class="dash"><div class="dash-l">
+      <section class="cs dpanel"><header><div><h2>Baker &amp; Supplier Management</h2><p>Approve profiles, check what is on the website, or open a record to edit it.</p></div>${pend ? `<span class="chip warn">${pend} pending</span>` : `<span class="chip ok">Nothing pending</span>`}</header>
+        ${rows.length ? `<div class="tablewrap"><table class="tbl mtbl"><thead><tr><th>Business</th><th>Type</th><th>City</th><th>Status</th><th style="text-align:right">Action</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${esc(r.name)}</b></td><td><span class="ttag">${r.type}</span></td><td>${esc(r.city || "—")}</td><td>${r.chip}</td><td style="text-align:right"><a class="btn ${r.pend ? "dk" : "ghost"} sm" href="${r.go}">${r.pend ? "Review" : "Open"}</a></td></tr>`).join("")}</tbody></table></div>` : `<p class="empty">No bakers or suppliers yet. Add your first one with the buttons above.</p>`}
+        <footer><a href="#/bakers">All bakers</a> · <a href="#/vendors">All suppliers</a></footer></section>
+      <section class="cs dpanel"><header><div><h2>Customer Enquiries</h2><p>The latest celebration-cake and growth-service enquiries you logged.</p></div><a class="btn ghost sm" href="#/enquiries">Open enquiries</a></header>
+        ${S.enquiriesError ? `<p class="empty">Enquiries could not be loaded. Publish the latest Firebase security rules.</p>` : enq.length ? `<div class="tablewrap"><table class="tbl"><thead><tr><th>Customer</th><th>About</th><th>Date</th><th>Status</th></tr></thead><tbody>${enq.map(q => `<tr><td><b>${esc(q.customerName || "—")}</b></td><td>${esc(q.interest || ENQ_TYPE[q.type] || "—")}</td><td>${esc(fmtDate(q.date) || q.date || "—")}</td><td>${eChip(q.status)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="empty">No enquiries logged yet.</p>`}</section>
+      <section class="cs dpanel"><header><div><h2>More numbers</h2><p>Live counts from your Firebase records.</p></div></header><div class="dcard"><div class="stats">${more.map(([k, v]) => `<div class="stat cs"><span>${esc(k)}</span><b>${v}</b></div>`).join("")}</div></div></section>
+    </div><aside class="dash-r">
+      <section class="cs dcard dk"><h2>Website status</h2><p><span class="chip ${st[0]}">${st[1]}</span></p>
+        <dl class="drows"><div><dt>Bakers on the website</dt><dd>${S.snap ? S.snap.count : "—"}</dd></div><div><dt>Bakers set to show</dt><dd>${live}</dd></div><div><dt>Suppliers shown</dt><dd>${vOn}</dd></div><div><dt>Last published</dt><dd class="g">${S.snap ? esc(fmtDateTime(S.snap.generatedAt)) : "Never"}</dd></div></dl>
+        <p>${esc(st[2])}</p><div class="actions"><button type="button" class="btn gold wide" id="dPub">Publish to website</button></div></section>
+      <section class="cs dcard"><h2>Bakers by city</h2>${byCity.length ? `<ul class="bars">${byCity.map(([c, v]) => `<li><span class="bl">${esc(c)}</span><span class="btrack" aria-hidden="true"><span class="bfill" style="width:${Math.round(v / cmax * 100)}%"></span></span><b class="bv">${v}</b></li>`).join("")}</ul>` : `<p class="hint">Shows once a baker is on the website.</p>`}</section>
+      <section class="cs dcard"><h2>Quick actions</h2><div class="actions col"><a class="btn ghost" href="#/bakers?add">+ Add a baker</a><a class="btn ghost" href="#/vendors?add">+ Add a supplier</a><a class="btn ghost" href="#/enquiries">Log an enquiry</a><a class="btn ghost" href="#/import">Import from the old admin</a></div></section>
+      <section class="cs dcard"><h2>Recent activity</h2>${recent.length ? `<ul class="act">${recent.map(b => `<li><b>${esc(b.name)}</b> <span>edited ${esc(fmtDateTime(b.updatedAt))}</span></li>`).join("")}</ul>` : "<p>Nothing yet. Activity shows here once you add or edit a baker.</p>"}</section>
+    </aside></div>`;
   $("#dPub", el).onclick = async e => { await publishNow(e.currentTarget); dashboard(el); };
 }
 
@@ -265,12 +294,12 @@ function route() {
   $("#side").classList.remove("open"); $("#navBtn").setAttribute("aria-expanded", "false");
   document.title = ({ import: "Import" }[r] || NAV.find(n => n[0] === r)[1]) + " · Baker’s Bridge Admin";
   if (r === "dashboard") dashboard(el);
-  else if (r === "bakers") { bakersPage(el); if (qs === "add") { history.replaceState(null, "", "#/bakers"); openEditor(null, () => bakersPage(el)); } }
+  else if (r === "bakers") { bakersPage(el); if (/^add/.test(qs || "")) { history.replaceState(null, "", "#/bakers"); openEditor(null, () => bakersPage(el)); } }
   else if (r === "products") productsPage(el);
   else if (r === "plans") plansPage(el);
   else if (r === "cities") citiesPage(el);
   else if (r === "enquiries") enquiriesPage(el);
-  else if (r === "vendors") vendorsPage(el);
+  else if (r === "vendors") { vendorsPage(el); if (/^add/.test(qs || "")) { history.replaceState(null, "", "#/vendors"); const go = () => { const b = $("#vdAdd"); if (b) b.click(); else setTimeout(go, 150); }; setTimeout(go, 50); } }
   else if (r === "blog") blogPage(el);
   else if (r === "promotions") promotionsPage(el);
   else if (r === "analytics") analyticsPage(el);
