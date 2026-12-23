@@ -3,8 +3,17 @@ cms_id: "legacy-how-to-calculate-cake-cost-and-set-the-r"
 title: "How to Calculate Cake Cost and Set the Right Price for Your Home Bakery"
 date: 2026-10-24
 description: "Learn how to calculate cake costs, including ingredients, packaging, labour and overheads, and set prices that support a profitable home bakery."
-image: "/images/blog/Calculating the Perfect Cake Price.png"
-image_alt: ""
+seo_title: "Cake Pricing Guide: How to Calculate Cake Cost at Home"
+meta_description: "Learn how to calculate cake cost with ingredients, packaging, labour and overheads, then set a cake price that keeps your home bakery profitable."
+category: "Pricing"
+tags:
+  - "cake pricing"
+  - "cake costing"
+  - "how to price cakes"
+  - "home bakery pricing"
+  - "cake cost calculation"
+image: "https://www.bakersbridge.in/images/blog/cake-cost-pricing-guide.webp"
+image_alt: "Home baker working out cake cost with ingredients, a notebook and a calculator"
 published: true
 ---
 

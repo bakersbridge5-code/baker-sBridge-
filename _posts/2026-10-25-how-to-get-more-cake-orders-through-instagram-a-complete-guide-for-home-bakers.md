@@ -3,8 +3,17 @@ cms_id: "legacy-how-to-get-more-cake-orders-through-inst"
 title: "How to Get More Cake Orders Through Instagram: A Complete Guide for Home Bakers"
 date: 2026-10-26
 description: "Learn how to get more cake orders through Instagram with practical tips for your profile, cake photography, Reels, content planning, and customer enquiries."
-image: "/images/blog/Instagram Growth Guide for Home Bakers.png"
-image_alt: ""
+seo_title: "Get More Cake Orders on Instagram: 7 Tips for Home Bakers"
+meta_description: "7 practical Instagram tips for home bakers: set up your profile, take better cake photos, post Reels and turn messages into cake orders."
+category: "Marketing"
+tags:
+  - "Instagram for home bakers"
+  - "cake orders"
+  - "bakery marketing"
+  - "cake photography"
+  - "Instagram Reels for bakers"
+image: "https://www.bakersbridge.in/images/blog/instagram-cake-orders-guide.webp"
+image_alt: "Home baker filming a decorated cake on a phone for Instagram"
 published: true
 ---
 
