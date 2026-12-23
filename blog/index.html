@@ -1,26 +1,30 @@
 ---
 layout: default
 title: Blog
-description: Guides and notes for home bakers in Tamil Nadu from Baker’s Bridge.
+seo_title: "Home Bakery Business Tips & Guides | Baker’s Bridge Blog"
+description: "Free guides for home bakers in Tamil Nadu and India: how to start a home bakery, price your cakes, choose cake packaging and get more orders on Instagram."
+keywords: "home bakery business, home bakers Tamil Nadu, cake pricing, cake packaging ideas, Instagram for home bakers, start a home bakery in India"
 ---
-{% assign icons = "whisk,cupcake,rollpin,cake,tin,cup" | split: "," %}
 <main>
-<header class="bhero"><span class="deco" style="width:92px;height:92px;right:7%;top:46px;transform:rotate(14deg)"><svg class="ic" viewBox="0 0 64 64"><use href="#i-whisk"/></svg></span><span class="deco" style="width:70px;height:70px;right:20%;top:120px;transform:rotate(-12deg)"><svg class="ic" viewBox="0 0 64 64"><use href="#i-cupcake"/></svg></span><span class="deco" style="width:80px;height:80px;right:4%;bottom:30px;transform:rotate(8deg)"><svg class="ic" viewBox="0 0 64 64"><use href="#i-rollpin"/></svg></span><div class="wrap">
-  <span class="eyebrow rv">Blog</span>
-  <h1 class="rv" style="--d:80ms">Notes &amp; guides for <em>home bakers</em></h1>
-  <p class="lead rv" style="--d:160ms;margin-bottom:22px">Guides and notes for home bakers in Tamil Nadu.</p>
-  <div class="fl2 rv" id="fl2" style="--d:240ms" hidden></div>
+<header class="bhero"><div class="w">
+  <p class="crumbs"><a href="/">Home</a> / Blog</p>
+  <span class="lab">Baker’s Bridge Blog</span>
+  <h1>Home bakery business tips and guides</h1>
+  <p class="lead">Practical guides for home bakers in Tamil Nadu and across India: starting a home bakery, pricing your cakes, packaging that looks premium, and getting more orders on Instagram.</p>
+  <div class="fl2" id="fl2" role="group" aria-label="Filter posts by category" hidden></div>
 </div></header>
-<section style="padding-top:28px"><div class="wrap">
+<section class="sec"><div class="w">
   {% if site.posts.size > 0 %}
-  <div class="pgrid">{% for post in site.posts %}{% assign k = forloop.index0 | modulo: 6 %}{% assign ic = icons[k] %}
-    <a class="pcard rv{% if forloop.first %} feat{% endif %}" href="{{ post.url }}" data-cat="{{ post.category | escape }}" style="--d:{{ forloop.index0 | times: 70 }}ms">
-      <div class="cv">{% if post.image != blank %}<img src="{{ post.image }}" alt="{{ post.image_alt | default: post.title | escape }}" loading="lazy">{% else %}<svg class="ic" viewBox="0 0 64 64"><use href="#i-{{ ic }}"/></svg>{% endif %}</div>
-      <div class="pb"><div class="pm">{% if forloop.first %}<span class="when">Latest</span>{% endif %}{% if post.category != blank %}<span class="tag2">{{ post.category | escape }}</span>{% endif %}<span>{{ post.date | date: "%-d %b %Y" }}</span><span>·</span>{% assign rt = post.content | number_of_words | divided_by: 200.0 | ceil %}<span>{{ rt }} min read</span></div>
-      <h2>{{ post.title }}</h2><p>{{ post.description }}</p><span class="rm">Read more <span>→</span></span></div>
+  <div class="pgrid">{% for post in site.posts %}
+    <a class="pcard rv{% if forloop.first %} feat{% endif %}" href="{{ post.url }}" data-cat="{{ post.category | escape }}" style="--d:{{ forloop.index0 | times: 60 }}ms">
+      <div class="cv">{% if post.image != blank %}<img src="{{ post.image }}" alt="{{ post.image_alt | default: post.title | escape }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}" decoding="async" width="1200" height="750">{% else %}<span class="ph" aria-hidden="true">BB</span>{% endif %}</div>
+      <div class="pb"><div class="pm">{% if forloop.first %}<span class="tag2 when">Latest</span>{% endif %}{% if post.category and post.category != "" %}<span class="tag2">{{ post.category | escape }}</span>{% endif %}<time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%-d %b %Y" }}</time><span aria-hidden="true">·</span>{% assign rt = post.content | number_of_words | divided_by: 200.0 | ceil %}<span>{{ rt }} min read</span></div>
+      <h2>{{ post.title }}</h2><p>{{ post.description }}</p><span class="rm">Read the guide →</span></div>
     </a>{% endfor %}</div>
   {% else %}
-  <div class="empty rv"><div class="emb"><svg class="ic" viewBox="0 0 64 64"><use href="#i-cake"/></svg></div><h3>Our first posts are coming soon</h3><p>In the meantime, see how Baker’s Bridge can help your home bakery.</p><a class="btn" href="/#plans">See packages</a></div>
+  <div class="empty"><h3>Our first posts are coming soon</h3><p>In the meantime, see how Baker’s Bridge can help your home bakery.</p><a class="btn dk" href="/#plans">See growth services</a></div>
   {% endif %}
+  <div class="cta rv"><span class="lab" style="margin:0">For home bakers</span><h3>Ready to grow your home bakery?</h3><p>Get listed so customers can find you, or pick a growth package for help with pricing, branding and social media. Packages start from ₹2,500.</p><div class="acts"><a class="btn" href="/#plans">See growth services</a><a class="btn ghost" href="/#bakers">Find home bakers</a></div></div>
 </div></section>
 </main>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Blog","name":"Baker’s Bridge Blog","url":{{ page.url | absolute_url | jsonify }},"description":{{ page.description | jsonify }},"inLanguage":"en-IN","publisher":{"@type":"Organization","name":"Baker’s Bridge","url":"https://www.bakersbridge.in/","logo":{"@type":"ImageObject","url":"https://www.bakersbridge.in/images/brand-logo.jpg"}},"blogPost":[{% for post in site.posts %}{"@type":"BlogPosting","headline":{{ post.title | jsonify }},"url":{{ post.url | absolute_url | jsonify }},"datePublished":{{ post.date | date_to_xmlschema | jsonify }}{% if post.image != blank %},"image":{{ post.image | jsonify }}{% endif %}}{% unless forloop.last %},{% endunless %}{% endfor %}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bakersbridge.in/"},{"@type":"ListItem","position":2,"name":"Blog","item":{{ page.url | absolute_url | jsonify }}}]}]}</script>
