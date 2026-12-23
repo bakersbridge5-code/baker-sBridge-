@@ -1014,6 +1014,39 @@ html.bp-open,html.bp-open body{overflow:hidden}
 .hero .hsc{grid-column:span 6;width:100%;align-items:center}
 .hero .hsc .nmwrap{max-width:520px}
 @media(max-width:1023px){.hero .hsc{grid-column:auto}}
+
+/* ===== polish (23 Dec): own logo, medium header, search bar, logo tiles ===== */
+.bblogo{flex:none;display:inline-block;width:40px;height:40px;border-radius:50%;background:var(--logo) center/cover #F5F0E8;box-shadow:0 0 0 1px rgba(199,169,107,.6)}
+.logo .bblogo{width:42px;height:42px}
+.flogo .bblogo{width:44px;height:44px}
+.mm-t{display:inline-flex;align-items:center;gap:10px}.mm-t .bblogo{width:32px;height:32px}
+.logo{gap:10px}
+.hd-w,#nv .w{height:68px}
+#nv.s .w{height:60px}
+#nv .lg{display:none}
+#nv .hd-n ul{gap:22px;font-size:14px}
+.hd-c .btn{min-height:38px;padding:0 14px;font-size:13.5px}
+.bp-hd .hd-w{height:68px}
+#home.hero{padding:72px 0}
+.hero h1{font-size:46px;line-height:54px;margin:0 0 20px}
+.hero .lead{font-size:16px;line-height:26px}
+@media(max-width:767px){.hd-w,#nv .w,#nv.s .w{height:60px}.logo .bblogo{width:36px;height:36px}.hero h1{font-size:32px;line-height:38px}#home.hero{padding:40px 0}}
+/* baker search + city chips */
+.bk-sub{margin:6px 0 0;color:var(--tmi);max-width:620px}
+#bakers .sh{margin-bottom:20px}
+.bk-tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:0 0 28px}
+.bk-q{flex:1 1 280px;max-width:420px;display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border:1px solid var(--ivb);border-radius:4px;background:var(--ivs);color:var(--tmi)}
+.bk-q:focus-within{border-color:var(--goldd);box-shadow:0 0 0 2px rgba(199,169,107,.35)}
+.bk-q svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.bk-q input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--tiv);font:400 15px Manrope,sans-serif;outline:none}
+.bk-q input::placeholder{color:var(--tmi)}
+.bk-tools .chips{margin:0}
+@media(max-width:767px){.bk-q{max-width:none;flex-basis:100%}.bk-tools .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;width:100%}.bk-tools .chips button{flex:none}}
+/* logos shown in photo tiles: whole logo, centred, on a soft cream tile (no white box behind cream logos) */
+.bk-im img.ct,.ft-im img.ct,.vc2-im img.ct{object-fit:contain;padding:10%;background:#FBF5EA}
+.bk-im:has(img.ct),.ft-im:has(img.ct){background:#FBF5EA}
+.bp-lg img{background:#FBF5EA}
+.vc2-lg .ps-logo{background:#fff}
 </style>
 <!-- Meta Pixel Code -->
 <script>
@@ -1040,12 +1073,12 @@ src="https://www.facebook.com/tr?id=1652523452690771&ev=PageView&noscript=1"
 <symbol id="v-tool" viewBox="0 0 64 64"><path d="M18 6v10M18 16C7 20 7 40 18 50 29 40 29 20 18 16zM18 16c-4 8-4 26 0 34M18 16c4 8 4 26 0 34"/><rect x="34" y="34" width="26" height="10" rx="5" transform="rotate(-38 47 39)"/><path d="M30 58l6-6"/></symbol>
 <symbol id="v-print" viewBox="0 0 64 64"><path d="M16 22V8h32v14M16 46H8V22h48v24h-8M16 36h32v22H16zM22 44h20M22 51h13M50 28h2"/></symbol>
 </defs></svg>
-<div id="mm" role="dialog" aria-modal="true" aria-label="Menu"><div class="mm-p"><div class="mm-h"><span class="mm-t">Baker’s Bridge</span><button type="button" class="ib" onclick="mm(0)" aria-label="Close navigation menu"><svg class="ic" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+<div id="mm" role="dialog" aria-modal="true" aria-label="Menu"><div class="mm-p"><div class="mm-h"><span class="mm-t"><span class="bblogo" aria-hidden="true"></span>Baker’s Bridge</span><button type="button" class="ib" onclick="mm(0)" aria-label="Close navigation menu"><svg class="ic" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
   <nav class="mm-n" aria-label="Mobile navigation"><a href="#home" onclick="mm(0)">Home</a><a href="#bakers" onclick="mm(0)">Find Home Bakers</a><a href="#packaging" onclick="mm(0)">Packaging Suppliers</a><a href="#plans" onclick="mm(0)">Growth Services</a><a href="#whybb" onclick="mm(0)">About Us</a><a href="#contact" onclick="mm(0)">Contact</a></nav>
   <div class="mm-c"><a class="btn ghost" href="#plans" onclick="mm(0)">Grow Your Bakery</a><a class="btn" href="#bakers" onclick="mm(0)">Discover Bakers</a></div></div></div>
 
 <header id="nv" class="hd"><div class="w hd-w">
-  <a href="#home" class="logo" aria-label="Baker’s Bridge home"><svg class="mark" width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="4" stroke="#C7A96B" stroke-width="1.5"/><path d="M8 25V17C8 11.477 12.477 7 18 7C23.523 7 28 11.477 28 17V25" stroke="#C7A96B" stroke-width="1.5"/><path d="M12 25V18C12 14.686 14.686 12 18 12C21.314 12 24 14.686 24 18V25" stroke="#F3EBDD" stroke-width="1.25"/><line x1="6" y1="25" x2="30" y2="25" stroke="#C7A96B" stroke-width="1.5"/></svg><span class="lgt"><span>Baker’s Bridge</span><small>India</small></span></a>
+  <a href="#home" class="logo" aria-label="Baker’s Bridge home"><span class="bblogo" aria-hidden="true"></span><span class="lgt"><span>Baker’s Bridge</span><small>India</small></span></a>
   <nav class="hd-n" aria-label="Primary navigation"><ul><li><a href="#home">Home</a></li><li><a href="#bakers">Find Home Bakers</a></li><li><a href="#packaging">Packaging Suppliers</a></li><li><a href="#plans">Growth Services</a></li><li><a href="#whybb">About Us</a></li><li><a href="#contact">Contact</a></li></ul></nav>
   <div class="hd-c"><a href="#plans" class="btn ghost">Grow Your Bakery</a><a href="#bakers" class="btn">Discover Bakers</a></div>
   <button class="ib ham" onclick="mm(1)" aria-label="Open navigation menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -1065,15 +1098,16 @@ src="https://www.facebook.com/tr?id=1652523452690771&ev=PageView&noscript=1"
 </div></section>
 
 <section id="bakers" class="iv"><div class="w">
-  <div class="sh"><div><span class="lab">City-Wise Discovery</span><h2>Browse Vetted Home Bakers</h2></div>
-    <div class="chips" id="cChips" role="group" aria-label="Filter home bakers by city"></div></div>
+  <div class="sh"><div><span class="lab">Find Home Bakers</span><h2>Discover Home Bakers</h2><p class="sub bk-sub">Browse home bakers by city and speciality, then contact them directly on WhatsApp.</p></div>
+    </div>
+  <div class="bk-tools"><label class="bk-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="sr">Search home bakers</span><input id="bkq" type="search" placeholder="Search by baker, city or speciality" autocomplete="off"></label><div class="chips" id="cChips" role="group" aria-label="Filter home bakers by city"></div></div>
   <div class="bgrid" id="bakerGrid" role="list" aria-label="Home bakers"></div>
   <div class="bempty" id="bkEmpty" hidden></div>
-  <p class="fine">Bakers are reviewed and listed by Baker’s Bridge. We don’t make, sell or deliver their products. Home baker? <a href="#" onclick="openJoin();return false">Apply to be listed</a> · <a href="#" onclick="openWhy();return false">Why list your bakery</a></p>
+  <p class="fine">Bakers are listed by Baker’s Bridge. We don’t make, sell or deliver their products. Home baker? <a href="#" onclick="openJoin();return false">Apply to be listed</a> · <a href="#" onclick="openWhy();return false">Why list your bakery</a></p>
 </div></section>
 
 <section id="featured" class="iv ft" aria-labelledby="ftH" hidden><div class="w">
-  <span class="lab" id="ftLab">Verified Spotlight</span><h2 id="ftH">Featured Home Bakers</h2>
+  <span class="lab" id="ftLab">Baker Spotlight</span><h2 id="ftH">Featured Home Bakers</h2>
   <div class="ftgrid" id="ftGrid" role="list"></div>
 </div></section>
 
@@ -1098,7 +1132,7 @@ src="https://www.facebook.com/tr?id=1652523452690771&ev=PageView&noscript=1"
 <section id="whybb" class="dk2"><div class="w">
   <span class="lab">Platform Value</span><h2>Why Baker’s Bridge?</h2>
   <div class="wgrid">
-    <div class="wcard"><svg class="wci" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.4 8.6-7 10-3.6-1.4-7-5-7-10V6z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/></svg><h3>Discover Trusted Home Bakers</h3><p>Every listed baker is manually reviewed so celebrations begin with confidence.</p></div>
+    <div class="wcard"><svg class="wci" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.4 8.6-7 10-3.6-1.4-7-5-7-10V6z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/></svg><h3>Discover Home Bakers</h3><p>Browse home bakers by city and speciality, see their products and contact them directly.</p></div>
     <div class="wcard"><svg class="wci" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><h3>Connect with Useful Suppliers</h3><p>Direct access to cake box makers, board suppliers and packaging brands, with more vendors on the way.</p></div>
     <div class="wcard"><svg class="wci" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><h3>Explore Growth Opportunities</h3><p>Structured advisory packages designed specifically for Indian home bakeries.</p></div>
     <div class="wcard"><svg class="wci" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V8l5-3v16M10 21V10h9v11M13 13h3M13 16h3M7 11h1M7 14h1M7 17h1"/></svg><h3>Find Services Across Cities</h3><p>City-wise discovery, starting in Chennai and growing across India and Sri Lanka.</p></div>
@@ -1114,7 +1148,7 @@ src="https://www.facebook.com/tr?id=1652523452690771&ev=PageView&noscript=1"
 
 <footer id="contact"><div class="w">
   <div class="fg">
-    <div><a href="#home" class="flogo"><svg class="mark" width="28" height="28" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="4" stroke="#C7A96B" stroke-width="1.5"/><path d="M8 25V17C8 11.477 12.477 7 18 7C23.523 7 28 11.477 28 17V25" stroke="#C7A96B" stroke-width="1.5"/><line x1="6" y1="25" x2="30" y2="25" stroke="#C7A96B" stroke-width="1.5"/></svg><span>Baker’s Bridge</span></a><p class="fblurb">Connecting Indian home bakers, celebration customers, packaging suppliers, and business growth services. www.bakersbridge.in</p></div>
+    <div><a href="#home" class="flogo"><span class="bblogo" aria-hidden="true"></span><span>Baker’s Bridge</span></a><p class="fblurb">Connecting Indian home bakers, celebration customers, packaging suppliers, and business growth services. www.bakersbridge.in</p></div>
     <div><h4>Quick Navigation</h4><nav class="fnav"><a href="#bakers">Find Bakers</a><a href="#packaging">Packaging Suppliers</a><a href="#plans">Growth Services</a><button type="button" onclick="openAbout()">About Us</button><a href="#contact">Contact</a><a href="blog/">Blog</a><button type="button" onclick="openWhy()">Why list your bakery</button></nav></div>
     <div><h4>Connect</h4><ul class="fcon"><li><a href="https://instagram.com/bakers.bridge" target="_blank" rel="noopener">Instagram (@bakers.bridge)</a></li><li><a href="https://wa.me/918637621801" target="_blank" rel="noopener">WhatsApp Concierge</a></li><li><a href="mailto:bakersbridge5@gmail.com">bakersbridge5@gmail.com</a></li></ul></div>
   </div>
@@ -1339,7 +1373,9 @@ const ICO = {
 const coverOf = (b, cls) => { const im = b.products.slice(0, 3); return `<span class="${cls}${im.length > 1 ? " m" + im.length : ""}" aria-hidden="true">${im.map(p => `<img class="cimg" src="${esc(p.image)}" alt="" loading="lazy" decoding="async">`).join("")}<i class="baw"></i></span>`; };
 const CHIP_CITIES = ["Mumbai", "Bengaluru", "Delhi NCR", "Chennai", "Jaipur"];
 const inCity = c => BAKERS.filter(b => normCity(b.city) === c);
-const shown = () => (CITY === "All" ? BAKERS : inCity(CITY));
+const bkQ = () => (($("bkq") || {}).value || "").trim().toLowerCase();
+const bkHit = (b, q) => !q || [b.name, b.city, normCity(b.city), b.area, b.about, b.specs.join(" "), b.products.map(p => p.title + " " + p.category).join(" ")].join(" ").toLowerCase().includes(q);
+const shown = () => (CITY === "All" ? BAKERS : inCity(CITY)).filter(b => bkHit(b, bkQ()));
 const bkSort = (a, b) => (b.featured - a.featured) || (b.priority - a.priority) || (b.verified - a.verified) || (b.products.length - a.products.length);
 const waMsg = b => encodeURIComponent(`Hello ${b.name}, I found you on Baker’s Bridge. I’d like to ask about your products, pricing and availability.`);
 const bkImg = b => b.products[0] ? `<img src="${esc(b.products[0].image)}" alt="${esc(b.products[0].title || b.name + " product")}" loading="lazy" decoding="async">` : (b.photo ? `<img src="${esc(b.photo)}" alt="${esc(b.name)}" loading="lazy" decoding="async">` : (b.logo ? `<img class="ct" src="${esc(b.logo)}" alt="${esc(b.logoAlt || b.name + " logo")}" loading="lazy" decoding="async" data-fb="${initial(b)}">` : `<span class="bk-mono">${initial(b)}</span>`));
@@ -1348,8 +1384,9 @@ const bkCard = (b, i) => { const n = b.available === false ? "" : waNum(b), loc 
     <div class="bk-b"><div class="bk-h"><h3>${esc(b.name)}</h3>${b.verified ? `<span class="tag vf">${TICK}Verified</span>` : b.available === false ? '<span class="tag off">Away</span>' : '<span class="tag cu">Curated</span>'}</div>
     <p class="bk-l">${PIN}<span>${esc(loc)}</span></p>${sp ? `<p class="bk-s">${esc(sp)}</p>` : ""}</div>
     <div class="bk-f">${n ? `<a class="bk-wa" href="https://wa.me/${n}?text=${waMsg(b)}" target="_blank" rel="noopener">${WA_ICON}<span>WhatsApp</span></a>` : `<button type="button" class="bk-wa" data-enq="${esc(b.id)}">Enquire</button>`}<a class="bk-vp" href="#baker-${encodeURIComponent(b.id)}">View Profile</a></div></article>`; };
-function drawChips(){ const extra = [...new Set(BAKERS.map(b => normCity(b.city)))].filter(c => c && !CHIP_CITIES.includes(c));
-  $("cChips").innerHTML = ["All", ...CHIP_CITIES, ...extra].map(c => `<button type="button" data-cc="${esc(c)}" aria-pressed="${c === CITY}"${c === CITY ? ' class="on"' : ""}>${c === "All" ? "All Cities" : esc(c)}</button>`).join(""); }
+function drawChips(){ const have = [...new Set(BAKERS.map(b => normCity(b.city)))].filter(Boolean).sort((x, y) => (CHIP_CITIES.indexOf(x) + 99 * (CHIP_CITIES.indexOf(x) < 0)) - (CHIP_CITIES.indexOf(y) + 99 * (CHIP_CITIES.indexOf(y) < 0)));
+  if (CITY !== "All" && !have.includes(CITY)) have.push(CITY);
+  $("cChips").innerHTML = ["All", ...have].map(c => `<button type="button" data-cc="${esc(c)}" aria-pressed="${c === CITY}"${c === CITY ? ' class="on"' : ""}>${c === "All" ? "All Cities" : esc(c)}</button>`).join(""); }
 function markPins(){ document.querySelectorAll(".mp-pin").forEach(g => { g.classList.toggle("live", inCity(g.dataset.city).length > 0); g.classList.toggle("on", g.dataset.city === CITY); }); if ($("mapBadge")) $("mapBadge").textContent = CITY === "All" ? "All Cities" : CITY; }
 function renderBakers(){
   const grid = $("bakerGrid"), em = $("bkEmpty");
@@ -1359,10 +1396,12 @@ function renderBakers(){
   const list = [...shown()].sort(bkSort);
   grid.innerHTML = list.map(bkCard).join("");
   em.hidden = list.length > 0;
-  if (!list.length) em.innerHTML = `<p><b>No home bakers are listed in ${esc(CITY)} yet.</b> We’re onboarding bakers city by city.</p><div><button type="button" class="btn ghost" onclick="openSoon('find',CITY)">Notify me</button><button type="button" class="btn" onclick="openJoin(CITY)">List your bakery in ${esc(CITY)}</button></div>`;
+  if (!list.length && bkQ()) em.innerHTML = `<p><b>No home bakers match “${esc(bkQ())}”${CITY === "All" ? "" : " in " + esc(CITY)}.</b> Try another word, or choose All Cities.</p><div><button type="button" class="btn ghost" onclick="document.getElementById('bkq').value='';pickCity('All')">Clear search</button></div>`;
+  else if (!list.length) em.innerHTML = `<p><b>No home bakers are listed in ${esc(CITY)} yet.</b> We’re onboarding bakers city by city.</p><div><button type="button" class="btn ghost" onclick="openSoon('find',CITY)">Notify me</button><button type="button" class="btn" onclick="openJoin(CITY)">List your bakery in ${esc(CITY)}</button></div>`;
   markPins();
 }
 function pickCity(c){ CITY = c || "All"; renderBakers(); }
+$("bkq").addEventListener("input", () => renderBakers());
 $("cChips").addEventListener("click", e => { const b = e.target.closest("[data-cc]"); if (b) pickCity(b.dataset.cc); });
 $("bakerGrid").addEventListener("click", e => {
   const q = e.target.closest("[data-enq]"); if (q) { openEnquiry(q.dataset.enq); return; }
@@ -1584,7 +1623,7 @@ const psCover = (v, cls, max) => { if (v.cover) return `<span class="${cls}"><im
 const psTypes = v => [...new Set(v.products.map(p => p.type).filter(Boolean))];
 const psMoq = v => { const m = v.products.map(p => p.moq).filter(Boolean); return m.length ? m[0] : ""; };
 const psPhone = v => { const d = numOf(v.phone) || waNum(v); return d ? waFmt(d) : ""; };
-const psImg = v => v.cover ? `<img src="${esc(v.cover)}" alt="" loading="lazy" decoding="async">` : v.products[0] ? `<img src="${esc(v.products[0].image)}" alt="" loading="lazy" decoding="async">` : v.logo ? `<img class="ct" src="${esc(v.logo)}" alt="${esc(v.name)} logo" loading="lazy" decoding="async" data-fb="${esc((v.name.charAt(0) || "P").toUpperCase())}">` : `<span class="bk-mono">${esc((v.name.charAt(0) || "P").toUpperCase())}</span>`;
+const psImg = v => v.products[0] ? `<img src="${esc(v.products[0].image)}" alt="" loading="lazy" decoding="async">` : v.cover ? `<img src="${esc(v.cover)}" alt="" loading="lazy" decoding="async">` : v.logo ? `<img class="ct" src="${esc(v.logo)}" alt="${esc(v.name)} logo" loading="lazy" decoding="async" data-fb="${esc((v.name.charAt(0) || "P").toUpperCase())}">` : `<span class="bk-mono">${esc((v.name.charAt(0) || "P").toUpperCase())}</span>`;
 const psCard = (v, i) => { const wa = sfWa(v, "I’d like to enquire about your packaging products."), ph = psPhone(v), badge = v.verified ? "Verified" : (v.businessType || "Supplier");
   return `<article class="vc2" role="listitem" style="--i:${Math.min(i, 8)}" data-vid="${esc(v.id)}"><a class="vc2-im" href="#vendor-${encodeURIComponent(v.id)}" tabindex="-1" aria-hidden="true">${psImg(v)}${v.logo && (v.cover || v.products[0]) ? `<span class="vc2-lg">${psLogo(v)}</span>` : ""}</a>
     <div class="vc2-b"><div class="vc2-h"><h3><a href="#vendor-${encodeURIComponent(v.id)}">${esc(v.name)}</a></h3><span class="tag${v.verified ? " vf" : " ol"}">${v.verified ? PS_TICK : ""}${esc(badge)}</span></div>
