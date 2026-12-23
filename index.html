@@ -7,6 +7,7 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KF5X4LGJ"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 </script>
@@ -1319,7 +1320,9 @@ const GA = (() => {
 
   /* 3 + 5. A package is chosen ("Choose This Package"); the Scale package is the premium service */
   const growth = (c, step) => { const p = {enquiry_step: step, package_name: c.name, package_id: c.id, enquiry_source_section: "growth_services", enquiry_page: location.pathname};
-    send("growth_enquiry", p); if (c.id === "scale") send("premium_enquiry", Object.assign({service_name: c.name}, p)); };
+    /* a package button click is growth_enquiry; a sent enquiry form is growth_enquiry_submitted (the GA4 key event) */
+    const sfx = step === "form_submitted" ? "_submitted" : "";
+    send("growth_enquiry" + sfx, p); if (c.id === "scale") send("premium_enquiry" + sfx, Object.assign({service_name: c.name}, p)); };
   self.planPick = safe(c => { if (c && c.id) growth(c, "button_click"); });
 
   /* 2. The registration form: opened from where, and a successful submission */
