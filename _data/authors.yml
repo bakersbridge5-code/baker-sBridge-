@@ -1,0 +1,9 @@
+# People and teams who write the blog. The name must match the "Author" box in the admin exactly.
+# To add a person: copy the block, change type to Person, and add a page in authors/<name>/index.html.
+- name: "Baker’s Bridge"
+  type: Organization
+  role: "Home bakery growth partner, Tamil Nadu"
+  url: /authors/bakers-bridge/
+  image: /images/brand-logo.jpg
+  bio: "Baker’s Bridge helps home bakers in Tamil Nadu learn the basics, set up and price their bakery, build a brand and reach customers. We also run a listing of home bakers and packaging suppliers."
+  same_as: "https://instagram.com/bakers.bridge"

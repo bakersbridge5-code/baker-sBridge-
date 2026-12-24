@@ -1,0 +1,42 @@
+---
+layout: default
+title: "About the author: Baker’s Bridge"
+seo_title: "Baker’s Bridge: Who Writes Our Home Bakery Guides"
+description: "Meet Baker’s Bridge, the Tamil Nadu home bakery growth partner behind these guides. See what we do, how we research and check each guide, and how to reach us."
+sitemap: true
+---
+<style>
+.prose{max-width:760px}.prose h2{font-size:32px;margin:40px 0 12px}.prose p,.prose li{font-size:17px;line-height:1.75;color:#2b261d}.prose ul{padding-left:22px}.prose a{color:var(--goldd);text-decoration:underline;text-underline-offset:3px}
+.auh{display:flex;gap:22px;align-items:center}.auh img{width:96px;height:96px;border-radius:50%;flex:none}
+@media(max-width:600px){.auh{align-items:flex-start;flex-direction:column}}
+</style>
+<main>
+<header class="bhero"><div class="w">
+  <p class="crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a> / Author</p>
+  <div class="auh"><img src="/images/brand-logo.jpg" alt="Baker’s Bridge logo" width="96" height="96"><div><span class="lab" style="margin:0">Author</span><h1>Baker’s Bridge</h1></div></div>
+  <p class="lead">A growth partner for home bakers in Tamil Nadu. We help bakers learn the basics, set up and price their bakery, build a brand and reach customers.</p>
+</div></header>
+<section class="sec"><div class="w"><div class="prose">
+  <h2 style="margin-top:0">What we do</h2>
+  <ul>
+    <li><b>List home bakers.</b> Customers can browse bakers by city and speciality and contact them directly. See <a href="/home-bakers-chennai/">home bakers in Chennai</a>.</li>
+    <li><b>List packaging suppliers.</b> Bakers can compare suppliers and ask them for prices. See <a href="/packaging-suppliers-chennai/">packaging suppliers in Chennai</a>.</li>
+    <li><b>Help bakers grow.</b> Our <a href="/#plans">packages</a> cover home bakery setup, costing and pricing, menu development, branding, social media and lead generation.</li>
+    <li><b>Make free tools.</b> Try the <a href="/cake-pricing-calculator/">cake pricing calculator</a>.</li>
+  </ul>
+  <h2>What we write about</h2>
+  <p>Starting a home bakery, FSSAI registration, pricing, packaging and getting orders. We write for home bakers in Tamil Nadu and across India, in English and Tamil.</p>
+  <h2>How we make our guides</h2>
+  <ul>
+    <li>We link to the pages our prices, fees and rules come from, and use official websites for rules where we can.</li>
+    <li>We say when a number is our own estimate or a worked example.</li>
+    <li>We use AI tools to help research and draft some guides.</li>
+    <li>Our guides are general information, not legal or tax advice.</li>
+  </ul>
+  <h2>Corrections and contact</h2>
+  <p>If something is wrong or out of date, tell us and we’ll fix it. Message us on <a href="https://wa.me/918637621801" target="_blank" rel="noopener">WhatsApp</a>, email <a href="mailto:bakersbridge5@gmail.com">bakersbridge5@gmail.com</a>, or find us on Instagram at <a href="https://instagram.com/bakers.bridge" target="_blank" rel="noopener">@bakers.bridge</a>.</p>
+  <h2>Our guides</h2>
+  <ul>{% for post in site.posts %}{% assign an = post.author | default: "Baker’s Bridge" %}{% if an == "Baker’s Bridge" %}<li><a href="{{ post.url }}">{{ post.title }}</a></li>{% endif %}{% endfor %}</ul>
+</div></div></section>
+</main>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","url":"https://www.bakersbridge.in/authors/bakers-bridge/","mainEntity":{"@type":"Organization","@id":"https://www.bakersbridge.in/#org","name":"Baker’s Bridge","url":"https://www.bakersbridge.in/","logo":"https://www.bakersbridge.in/images/brand-logo.jpg","description":"Growth partner for home bakers in Tamil Nadu.","email":"bakersbridge5@gmail.com","telephone":"+91 86376 21801","areaServed":"Tamil Nadu, India","sameAs":["https://instagram.com/bakers.bridge"]}}</script>
