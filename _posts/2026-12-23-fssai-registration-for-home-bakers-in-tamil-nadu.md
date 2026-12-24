@@ -63,7 +63,7 @@ The portal may ask for something more, such as proof of address for the premises
 3. **Pick your kind of business.** Choose the category that matches making bakery products, and enter your expected yearly turnover. For a home bakery under ₹1.5 crore, the portal will show **Registration**.
 4. **Fill in the form.** Enter your name, your home address as the place of business, the products you make, and your contact details.
 5. **Upload documents.** Add your photo and ID proof, plus anything else the portal asks for.
-6. **Choose how many years.** You can register for 1 to 5 years.
+6. **Choose how many years to pay for.** Your registration does not expire, but the ₹100 fee is due every year. You can pay for more than one year at once.
 7. **Pay the fee online.** ₹100 for each year you choose.
 8. **Note your reference number.** Use it to track your application on FoSCoS.
 9. **Respond quickly to any query.** The food safety officer may ask for more information or visit your kitchen before approving.
@@ -74,14 +74,14 @@ The portal may ask for something more, such as proof of address for the premises
 - **Display it.** Put your FSSAI number on your menu, Instagram bio, WhatsApp catalogue, invoices, and boxes or labels.
 - **Keep the certificate handy.** Save a copy on your phone, and keep one in your kitchen.
 - **Follow food safety basics.** A clean kitchen, safe storage, labelled ingredients and personal hygiene.
-- **Renew on time.** Renew on FoSCoS before your registration expires, so you aren’t selling without one.
+- **Pay the yearly fee on time.** There is no renewal from 1 April 2026. If the yearly fee is not paid, your registration is suspended and you cannot sell until you pay it.
 - **Upgrade when you grow.** If your turnover goes above ₹1.5 crore, apply for a state licence.
 
 ## Common mistakes to avoid
 
 - **Applying through an unofficial website.** Only apply on foscos.fssai.gov.in. Agents can help with forms, but they can’t give you a different or faster registration.
 - **Choosing the wrong business type.** Pick the category that matches making bakery products, not one meant for shops or restaurants.
-- **Forgetting the renewal date.** Set a reminder 30 days before it expires.
+- **Forgetting the yearly fee.** Set a reminder 30 days before it is due.
 - **Not showing the number.** Customers and platforms increasingly ask for it.
 
 ## What about GST and other registrations?
