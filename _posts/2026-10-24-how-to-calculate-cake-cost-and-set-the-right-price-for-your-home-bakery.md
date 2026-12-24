@@ -280,6 +280,8 @@ Receiving ₹20,000 in orders does not mean you have earned ₹20,000 in profit.
 
 Track revenue, costs, and other business expenses separately.
 
+**Selling brownies too?** See our worked example with December 2026 prices: [How to price brownies in India](/blog/how-to-price-brownies-in-india/).
+
 ## 10. Create a Simple Cake Costing Sheet
 
 You do not need complicated software to begin tracking your costs.
