@@ -16,6 +16,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
+// The Firebase key only answers requests that come from this website, so this job names the site too.
+const SITE_REFERER = "https://www.bakersbridge.in/";
+
 const SITE_URL = process.env.SITE_URL || "https://www.bakersbridge.in";
 const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -46,7 +49,7 @@ export const decodeDoc = d => ({ id: String(d.name || "").split("/").pop(), ...d
 export async function fetchPublished({ project, apiKey, fetchImpl = fetch }) {
   const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(project)}/databases/(default)/documents:runQuery?key=${encodeURIComponent(apiKey)}`;
   const body = { structuredQuery: { from: [{ collectionId: "blog_posts" }], where: { fieldFilter: { field: { fieldPath: "status" }, op: "EQUAL", value: { stringValue: "published" } } } } };
-  const r = await fetchImpl(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const r = await fetchImpl(url, { method: "POST", headers: { "Content-Type": "application/json", Referer: SITE_REFERER }, body: JSON.stringify(body) });
   const text = await r.text();
   let j; try { j = JSON.parse(text); } catch (e) { throw new Error(`Firebase answered with something that is not JSON (HTTP ${r.status}).`); }
   if (!r.ok) {

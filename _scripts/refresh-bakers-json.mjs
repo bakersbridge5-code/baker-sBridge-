@@ -16,6 +16,9 @@
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
 
+// The Firebase key only answers requests that come from this website, so this job names the site too.
+const SITE_REFERER = "https://www.bakersbridge.in/";
+
 const PRIVATE_KEYS = ["consent", "subscription", "verification", "history", "note", "notes", "driveLink", "amount", "payments", "published"];
 const ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -50,7 +53,7 @@ export async function run({ base = "https://firestore.googleapis.com", project =
   if (!apiKey) throw new Error("FIREBASE_API_KEY is not set.");
   const url = `${base}/v1/projects/${encodeURIComponent(project)}/databases/(default)/documents/site_content/${kind}_snapshot?key=${encodeURIComponent(apiKey)}`;
   let r;
-  try { r = await fetchImpl(url, { headers: { Accept: "application/json" } }); } catch (e) { throw new Error("Could not reach Firebase: " + (e && e.message || e)); }
+  try { r = await fetchImpl(url, { headers: { Accept: "application/json", Referer: SITE_REFERER } }); } catch (e) { throw new Error("Could not reach Firebase: " + (e && e.message || e)); }
   if (r.status === 404) { log(`Nothing has been published from the admin yet, so ${outFile} was left as it is.`); return { status: "skipped", reason: "not-published" }; }
   const text = await r.text();
   if (!r.ok) throw new Error(`Firebase refused the request (HTTP ${r.status}). If it says permission denied, the latest firestore.rules have not been published yet. ${text.slice(0, 160)}`);
