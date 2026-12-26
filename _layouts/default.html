@@ -170,6 +170,31 @@ var cards=[].slice.call(document.querySelectorAll(".pcard[data-cat]")),f=documen
 if(f&&cards.length){var cats=[];cards.forEach(function(c){var k=c.getAttribute("data-cat");if(k&&cats.indexOf(k)<0)cats.push(k)});
 if(cats.length>1){f.hidden=false;["All"].concat(cats).forEach(function(k,i){var b=document.createElement("button");b.type="button";b.textContent=k;b.setAttribute("data-k",i?k:"");b.setAttribute("aria-pressed",String(!i));if(!i)b.className="on";f.appendChild(b)});
 f.onclick=function(e){var b=e.target.closest("button");if(!b)return;[].forEach.call(f.children,function(x){x.classList.remove("on");x.setAttribute("aria-pressed","false")});b.classList.add("on");b.setAttribute("aria-pressed","true");var k=b.getAttribute("data-k");cards.forEach(function(c){c.hidden=!!k&&c.getAttribute("data-cat")!==k})}}}
-})();</script>
+})();
+/* Click tracking for Google Analytics 4, with the same event names as the homepage. Sends only public facts (which button, which section, which listed business), never anything typed in a form.
+   whatsapp_click: opens a chat. share: the blog "Share this guide" button. find_baker_click: goes to the homepage baker list. button_click: any other button or guide card.
+   Add ?ga_debug=1 to the address to see the events in GA4 DebugView. */
+(function(){
+var OWNER="918637621801",dbg=/[?&]ga_debug=1(&|$)/.test(location.search),lastSig="",lastAt=0;
+function send(n,p){var o={page_location:location.href},k;for(k in p)if(p[k])o[k]=String(p[k]).slice(0,100);
+  var sig=n+JSON.stringify(o),now=Date.now();if(sig===lastSig&&now-lastAt<800)return;lastSig=sig;lastAt=now;
+  if(dbg){o.debug_mode=true;console.log("[GA4]",n,o)}gtag("event",n,o)}
+function where(a){return a.closest(".mm")?"mobile_menu":a.closest(".hd")?"header":a.closest(".ft")?"footer":a.closest(".bkc")?"baker_card":a.closest(".vc")?"supplier_card":a.closest(".share")?"share_bar":a.closest(".cta")?"final_cta":a.closest(".pcard")?"guide_card":a.closest(".pbody")?"article":"page"}
+function track(e){try{
+  var a=e.target.closest&&e.target.closest("a,button");if(!a)return;
+  var h=a.getAttribute("href")||"",loc=where(a),card=a.closest(".bkc,.vc"),nm=card&&card.querySelector("h3")?card.querySelector("h3").textContent.trim():"",ven=loc==="supplier_card",
+    t=((a.querySelector("h2,h3")||a).textContent||"").trim().replace(/\s+/g," ");
+  var p={button_location:loc,link_text:t,baker_name:ven?"":nm,vendor_name:ven?nm:""};
+  if(/wa\.me|whatsapp\.com/.test(h)){
+    if(/wa\.me\/\?/.test(h)){send("share",{method:"whatsapp",content_type:"article",item_id:location.pathname});return}
+    p.destination=h.indexOf(OWNER)>-1?"baker_bridge":ven?"vendor":"baker";send("whatsapp_click",p);return}
+  if(a.id==="cp"){send("share",{method:"copy_link",content_type:"article",item_id:location.pathname});return}
+  if(h==="/#bakers"&&!/apply/i.test(t)){send("find_baker_click",p);return}
+  if(a.matches(".btn,.pcard")){p.link_url=h;send("button_click",p)}
+}catch(x){}}
+document.addEventListener("click",track,true);
+document.addEventListener("auxclick",function(e){if(e.button===1)track(e)},true);
+})();
+</script>
 </body>
 </html>
