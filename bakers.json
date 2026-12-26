@@ -1,34 +1,5 @@
 [
  {
-  "id": "bon-bytes",
-  "name": "Bon Bytes",
-  "city": "Chennai",
-  "area": "velachery",
-  "specs": [
-   "customized cupcakes",
-   "popsickles"
-  ],
-  "about_title": "About our business",
-  "about": "A homegrown baking brand creating fresh, delicious, small-batch baked treats with love, quality, and creativity.",
-  "about_full": "Bon Bytes is a homegrown baking brand dedicated to creating delicious, freshly prepared baked treats in small batches. We believe that every bite should bring happiness, combining quality ingredients, careful preparation, and a passion for baking.\n\nFrom delightful cakes and brownies to cookies and other baked specialties, we focus on freshness, taste, and quality in every creation.\n\nBon Bytes – Little Batches, Big Happiness!",
-  "lead": "2",
-  "mode": "Pickup and delivery",
-  "pickup": true,
-  "delivery": true,
-  "insta": "",
-  "website": "",
-  "phone": "",
-  "whatsapp": "",
-  "logo": "https://res.cloudinary.com/ept2dlkv/image/upload/v1797178733/baker-bridge/qhrl6319t3omosckzbvc.webp",
-  "logo_alt": "",
-  "photo": "",
-  "verified": false,
-  "available": true,
-  "plan": "free",
-  "priority": 0,
-  "products": []
- },
- {
   "id": "sharu-s-desserts-hub",
   "name": "Sharu’s Desserts Hub",
   "city": "Cumbum",
