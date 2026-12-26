@@ -63,14 +63,14 @@
  },
  {
   "id": "the-frosting-cafe",
-  "name": "The Frosting cafe",
+  "name": "The Frosting Cafe",
   "city": "Chennai",
   "area": "Madipakkam",
   "specs": [
    "Brownie",
    "blondie",
    "fresh cream cakes",
-   "deserts"
+   "desserts"
   ],
   "about_title": "",
   "about": "",
@@ -115,7 +115,7 @@
   "about_title": "",
   "about": "Specialising in freshly prepared, premium tiramisu with customisable flavours, portion sizes and options to suit different preferences and occasions",
   "about_full": "Tira Club is a Chennai-based speciality dessert venture focused on handcrafted tiramisu. Our signature offering is classic coffee tiramisu, prepared with coffee-soaked Savoiardi ladyfingers and rich mascarpone cream.\n\nWe offer multiple portion sizes, including 160 ml individual servings, 200 ml portions and 500 ml sharing sizes. Customers can choose between egg and eggless versions, as well as alcohol-free or alcohol-infused preparations.\n\nWhile classic coffee tiramisu is our speciality, additional flavours can also be prepared upon request. We cater to individual orders, bulk bookings, corporate gifting, celebrations and special events, with customised options based on client requirements.",
-  "lead": "2-3  DAYS",
+  "lead": "2-3 days",
   "mode": "Pickup and delivery",
   "pickup": true,
   "delivery": true,
