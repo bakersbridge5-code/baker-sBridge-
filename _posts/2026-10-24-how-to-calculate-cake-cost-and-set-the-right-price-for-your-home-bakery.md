@@ -31,6 +31,12 @@ Unfortunately, this approach can leave out important expenses such as packaging,
 
 In this guide, we’ll explain how to calculate cake costs step by step, understand profit margins, and develop a pricing method you can use for your home bakery.
 
+## Quick answers
+
+- **How do I calculate the cost of a cake?** Add ingredients, packaging, labour, electricity and other overheads, and a small amount for wastage.
+- **What does a 1 kg chocolate cake cost to make at home?** About ₹598 in our December 2026 example, including ₹200 for two hours of your time.
+- **What should I sell it for?** At a 40% margin, that example works out to about ₹997. Use your own costs in our free [cake pricing calculator](/cake-pricing-calculator/).
+
 ## 1. Why Is Cake Costing Important?
 
 Cake costing helps you understand how much it actually costs to produce a product.
@@ -188,6 +194,29 @@ This is your estimated cost—not your selling price.
 
 You still need to decide how much to charge to cover business expenses and generate a sustainable profit.
 
+### Worked example: 1 kg chocolate cake, December 2026 prices
+
+The example above uses simple round numbers. Here is a chocolate cake with cream frosting, costed with prices we found in December 2026.
+
+| Item | Quantity | Price used | Cost |
+| --- | --- | --- | --- |
+| Flour | 150 g | ₹50 per kg (estimate) | ₹8 |
+| Sugar | 200 g | ₹61 per kg | ₹12 |
+| Cocoa powder | 40 g | [₹545 for 500 g](https://vajbakersmart.in/) | ₹44 |
+| Eggs | 3 | ₹8 each (estimate) | ₹24 |
+| Butter | 100 g | ₹325 for 500 g | ₹65 |
+| Dark compound | 200 g | [₹175 for 500 g](https://vajbakersmart.in/) | ₹70 |
+| Whipping cream | 200 g | ₹250 per kg (estimate) | ₹50 |
+| Milk, baking powder, vanilla | As needed | Estimate | ₹15 |
+| **Ingredients** | | | **₹288** |
+| Box, board and sticker | 1 set | Estimate | ₹50 |
+| Labour | 2 hours | ₹100 per hour (example) | ₹200 |
+| Electricity and overheads | | Estimate | ₹40 |
+| Wastage | | Estimate | ₹20 |
+| **Total cost** | | | **₹598** |
+
+At a 40% markup, the price is about ₹837. At a 40% margin, it is about ₹997. An intricate design takes more hours, so its price should be higher. The next section explains both methods.
+
 ## 7. How to Calculate Your Cake Selling Price
 
 There are different ways to set a selling price, but two common methods are markup and profit margin.
@@ -227,6 +256,8 @@ You would need to charge approximately ₹917 to achieve a 40% gross margin on t
 Markup and margin are not the same. A 40% markup does not produce a 40% margin.
 
 These calculations provide a starting point. Before finalizing your price, consider customer demand, competitor offerings, product quality, customization, and the market you serve.
+
+**Do you add GST?** Only if you are registered. See [GST for home bakers in Tamil Nadu](/blog/gst-for-home-bakers-in-tamil-nadu/). To plan your starting budget, see [home bakery cost in Tamil Nadu](/blog/home-bakery-cost-in-tamil-nadu/).
 
 ## 8. Should You Charge the Same Price as Other Bakers?
 

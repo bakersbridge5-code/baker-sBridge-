@@ -30,7 +30,7 @@ This guide walks you through each step, with notes for home bakers in Tamil Nadu
 - **Can I legally sell cakes from home in India?** Yes. Home-based food businesses are covered by the Food Safety and Standards Authority of India (FSSAI), and a small home bakery normally needs a basic FSSAI registration before it starts selling.
 - **Which FSSAI registration do I need?** From 1 April 2026, food businesses with a yearly turnover up to ₹1.5 crore need a basic **FSSAI registration**, not a licence. A state licence starts above ₹1.5 crore.
 - **Do I need GST?** Not usually at the start. A business that sells only goods doesn’t have to register for GST until its yearly turnover crosses ₹40 lakh in Tamil Nadu and most states. Selling through food delivery apps can change this (see step 5).
-- **How much money do I need to start?** If you already have an oven and basic tools, many home bakers start with a small amount for ingredients, packaging and registration. The full list is in step 3.
+- **How much money do I need to start?** About ₹13,000 to ₹35,000 if you buy everything, including the oven. If you already have an oven and basic tools, about ₹4,000 to ₹11,000 for the first month. The breakdown is in step 3.
 
 ## 1. Choose what you will sell
 
@@ -79,6 +79,16 @@ Make a list of what you already own before you buy anything. Then split your spe
 | Running costs | Ingredients, packaging, gas and electricity, cleaning supplies, delivery |
 | Growth | Logo and branding, product photography, ads, extra equipment |
 
+Here is what that comes to with December 2026 prices:
+
+| Starting cost | Careful start | Better setup |
+| --- | --- | --- |
+| Oven, hand mixer, scale, tins and tools | ₹8,730 | ₹24,369 |
+| First month: FSSAI, boxes, labels, ingredients | ₹4,100 | ₹10,900 |
+| **Total** | **₹12,830** | **₹35,269** |
+
+The first-month ingredients and labels are our estimates. Every item and price source is in our guide to [home bakery cost in Tamil Nadu](/blog/home-bakery-cost-in-tamil-nadu/).
+
 Spend on the first two groups first. Avoid buying expensive equipment until you have steady orders.
 
 ## 4. Get your FSSAI registration
@@ -106,7 +116,7 @@ Almost every home bakery falls in the first row.
 **After you get it:**
 
 - Show your FSSAI number on your menu, Instagram bio, boxes or labels, and invoices.
-- Renew it before it expires.
+- Pay the ₹100 fee every year. From 1 April 2026 there is no renewal, but your registration is suspended if the fee is not paid.
 - Keep your kitchen ready for an inspection by the Tamil Nadu Food Safety Department.
 
 Only apply on the official portal. Agents can help with paperwork, but they can’t give you a different or faster registration.
@@ -115,7 +125,7 @@ Only apply on the official portal. Agents can help with paperwork, but they can�
 
 **GST:** If you sell only goods, such as cakes and bakes, you don’t have to register for GST until your all-India yearly turnover crosses ₹40 lakh. That limit applies in Tamil Nadu; a few states have a lower limit. Since 22 September 2025, cakes, pastries and biscuits are taxed at 5% GST, down from 18%. This matters once you register.
 
-**Selling through Swiggy, Zomato or similar apps:** GST rules are different for goods sold through e-commerce platforms, and those apps have their own sign-up requirements. Check both with the platform and a tax adviser before you list there.
+**Selling through Swiggy, Zomato or similar apps:** GST rules are different for goods sold through e-commerce platforms, and those apps have their own sign-up requirements. Check both with the platform and a tax adviser before you list there. We explain the rules in [GST for home bakers in Tamil Nadu](/blog/gst-for-home-bakers-in-tamil-nadu/).
 
 **Udyam registration (optional, free):** Registering as a micro business on the official [Udyam portal](https://udyamregistration.gov.in/) is free. It can help with bank loans and government schemes for small businesses.
 
@@ -168,7 +178,7 @@ Packaging is the first thing your customer sees. It also keeps your bake safe in
 
 - Use food-grade cake boxes with a sturdy cake board.
 - Choose the right box height so cream and toppings don’t touch the lid.
-- Add a simple sticker or label with your bakery name, your FSSAI number and a “best before” note.
+- Add a simple sticker or label with your bakery name, your FSSAI number and a use-by date. See the [FSSAI label rules for home bakers](/blog/fssai-label-rules-for-home-bakers/).
 - Keep packaging consistent so customers recognise your brand.
 
 For ideas on a budget, read [Home Bakery Packaging Ideas to Build a Premium Brand](/blog/home-bakery-packaging-ideas-to-build-a-premium-brand/). You can also find cake box and packaging suppliers on the [Baker’s Bridge packaging directory](/#packaging).

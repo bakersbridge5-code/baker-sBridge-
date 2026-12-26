@@ -26,6 +26,8 @@ If you sell cakes, brownies or any food you make at home, you are running a food
 
 This guide explains which registration you need, the fee, the documents, and each step on the FoSCoS portal, with notes for Tamil Nadu.
 
+**Do you need a home bakery licence in Tamil Nadu?** For almost every home baker, the answer is a basic FSSAI **registration**, not a licence. It costs ₹100 a year, and it covers you up to a yearly turnover of ₹1.5 crore. Many people call it a “home bakery licence”, but on the portal you should choose registration.
+
 ## Quick answers
 
 - **Do home bakers need FSSAI registration?** Yes. Home-based food businesses are food businesses under FSSAI rules.
@@ -73,7 +75,7 @@ The portal may ask for something more, such as proof of address for the premises
 
 ## After you get your FSSAI number
 
-- **Display it.** Put your FSSAI number on your menu, Instagram bio, WhatsApp catalogue, invoices, and boxes or labels.
+- **Display it.** Put your FSSAI number on your menu, Instagram bio, WhatsApp catalogue, invoices, and boxes or labels. See the [FSSAI label rules for home bakers](/blog/fssai-label-rules-for-home-bakers/) for what else a label needs.
 - **Keep the certificate handy.** Save a copy on your phone, and keep one in your kitchen.
 - **Follow food safety basics.** A clean kitchen, safe storage, labelled ingredients and personal hygiene.
 - **Pay the yearly fee on time.** There is no renewal from 1 April 2026. If the yearly fee is not paid, your registration is suspended and you cannot sell until you pay it.
@@ -88,7 +90,7 @@ The portal may ask for something more, such as proof of address for the premises
 
 ## What about GST and other registrations?
 
-- **GST:** if you sell only goods, you don’t have to register for GST until your yearly turnover crosses ₹40 lakh (the limit in Tamil Nadu). Cakes and pastries are taxed at 5% GST since 22 September 2025. Rules are different if you sell through food delivery apps, so check with the platform and a tax adviser first.
+- **GST:** if you sell only goods, you don’t have to register for GST until your yearly turnover crosses ₹40 lakh (the limit in Tamil Nadu). Cakes and pastries are taxed at 5% GST since 22 September 2025. Rules are different if you sell through food delivery apps, so check with the platform and a tax adviser first. More in our guide to [GST for home bakers in Tamil Nadu](/blog/gst-for-home-bakers-in-tamil-nadu/).
 - **Udyam registration:** optional and free on the official [Udyam portal](https://udyamregistration.gov.in/). It can help with bank loans and government schemes.
 - **Local rules:** ask your corporation or municipality whether a trade licence applies to a home food business in your area.
 
@@ -115,6 +117,8 @@ No. The old limit was ₹12 lakh. From 1 April 2026 the registration limit is �
 ## Next steps
 
 - New to running a home bakery? Read [How to Start a Home Bakery Business in India](/blog/how-to-start-a-home-bakery-business-in-india-2026-a-beginner-s-guide/).
+- Plan your budget: [home bakery cost in Tamil Nadu](/blog/home-bakery-cost-in-tamil-nadu/).
+- Baking in Coimbatore? Read [how to start a home bakery in Coimbatore](/blog/how-to-start-a-home-bakery-in-coimbatore/).
 - Work out your prices with our free [cake pricing calculator](/cake-pricing-calculator/).
 - Need boxes with space for your FSSAI number? See [packaging suppliers in Chennai](/packaging-suppliers-chennai/).
 - Want help with pricing, branding and Instagram? See our [growth services](/#plans), from ₹2,500.
