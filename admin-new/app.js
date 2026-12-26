@@ -339,6 +339,6 @@ async function onAuth(user) {
 
 (async function boot() {
   try { S.be = window.__BB_TEST_BACKEND || await (await import("./backend-firebase.js")).createBackend(); }
-  catch (e) { console.error(e); root.innerHTML = `<main class="center"><div class="authbox cs"><h1>Could not start</h1><p>The Firebase code could not be loaded. Check your internet connection and reload the page.</p><button type="button" class="btn gold" onclick="location.reload()">Reload</button></div></main>`; return; }
+  catch (e) { console.error(e); root.innerHTML = `<main class="center"><div class="authbox cs"><h1>Could not start</h1><p>The Firebase code could not be loaded. Check your internet connection and reload the page.</p><button type="button" class="btn gold" id="reloadBtn">Reload</button></div></main>`; $("#reloadBtn").onclick = () => location.reload(); return; }
   S.be.onAuth(onAuth);
 })();
