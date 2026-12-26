@@ -1,0 +1,143 @@
+[
+ {
+  "id": "sharu-s-desserts-hub",
+  "name": "Sharu’s Desserts Hub",
+  "city": "Cumbum",
+  "area": "Theni District",
+  "specs": [
+   "Fudge Brownies",
+   "Kit Kat & Kinder Joy Brownies",
+   "Triple Chocolate & Red Velvet Brownies",
+   "Nutella Brownie Tubs",
+   "Chocolate Cookies & Milo Puddle Cakes",
+   "Premium Dessert Combos"
+  ],
+  "about_title": "",
+  "about": "Freshly baked homemade desserts made with love and quality ingredients: brownies, brownie tubs, cookies, chocolate cakes and customized dessert boxes.",
+  "about_full": "Sharu’s Desserts Hub, run by Sharuka RA, offers delicious, freshly baked homemade desserts made with love and quality ingredients. We specialize in brownies, premium brownie tubs, cookies, chocolate cakes and customized dessert boxes. Our goal is to make every celebration sweeter!\n\nAll varieties of brownies and cookies are available.\n\nDelivery areas: Surulipatti, Cumbum, Theni and surrounding areas. Shipping all over Tamil Nadu.",
+  "lead": "",
+  "mode": "Delivery only",
+  "pickup": false,
+  "delivery": true,
+  "insta": "sharu_dessertshub",
+  "website": "",
+  "phone": "6382351939",
+  "whatsapp": "6382351939",
+  "logo": "https://res.cloudinary.com/ept2dlkv/image/upload/v1798110831/baker-bridge/wpkurbjktk5ctswg9uef.webp",
+  "logo_alt": "",
+  "photo": "",
+  "verified": false,
+  "available": true,
+  "plan": "free",
+  "priority": 0,
+  "products": [
+   {
+    "image": "https://www.bakersbridge.in/images/bakers/sharus-desserts-hub-drizzle-brownies.webp",
+    "title": "Chocolate Brownies",
+    "description": "Brownies topped with chocolate drizzle and chocolate pieces",
+    "price": "",
+    "category": "Desserts"
+   },
+   {
+    "image": "https://www.bakersbridge.in/images/bakers/sharus-desserts-hub-assorted-brownies.webp",
+    "title": "Assorted Brownies (½ kg)",
+    "description": "Made with egg. Assorted toppings including nuts and chocolate",
+    "price": "",
+    "category": "Desserts"
+   },
+   {
+    "image": "https://www.bakersbridge.in/images/bakers/sharus-desserts-hub-birthday-cake.webp",
+    "title": "Chocolate Birthday Cake",
+    "description": "Chocolate cake with a custom name topping",
+    "price": "",
+    "category": "Cakes"
+   },
+   {
+    "image": "https://www.bakersbridge.in/images/bakers/sharus-desserts-hub-couple-theme-cake.webp",
+    "title": "Couple Theme Chocolate Cake",
+    "description": "Chocolate cake with a couple topper, chocolates and hazelnuts",
+    "price": "",
+    "category": "Cakes"
+   }
+  ]
+ },
+ {
+  "id": "the-frosting-cafe",
+  "name": "The Frosting cafe",
+  "city": "Chennai",
+  "area": "Madipakkam",
+  "specs": [
+   "Brownie",
+   "blondie",
+   "fresh cream cakes",
+   "deserts"
+  ],
+  "about_title": "",
+  "about": "",
+  "about_full": "Welcome to The Frosting Cafe! 🎂❤️\n\nThe Frosting Cafe is your little world of homemade happiness, where every treat is baked with love and crafted with care. From delicious fresh cream cakes to rich brownies, cookies, and delightful desserts, we bring sweetness to every celebration.\n\nBaked with Love, Frosted with Happiness! 🧁✨",
+  "lead": "1 day",
+  "mode": "Pickup and delivery",
+  "pickup": true,
+  "delivery": true,
+  "insta": "thefrostingcafe_2020",
+  "website": "",
+  "phone": "99405 81195",
+  "whatsapp": "99405 81195",
+  "logo": "https://res.cloudinary.com/ept2dlkv/image/upload/v1797876707/baker-bridge/k07nshrnykcfocicsrvz.webp",
+  "logo_alt": "",
+  "photo": "",
+  "verified": false,
+  "available": true,
+  "plan": "free",
+  "priority": 0,
+  "products": [
+   {
+    "image": "https://res.cloudinary.com/ept2dlkv/image/upload/v1797877826/baker-bridge/yquciomtpxnjg0vzekac.webp",
+    "title": "brownie",
+    "description": "",
+    "price": "",
+    "category": ""
+   }
+  ]
+ },
+ {
+  "id": "tira-tiramisu-club",
+  "name": "Tira Club",
+  "city": "Chennai",
+  "area": "Maduravoyal",
+  "specs": [
+   "Tiramisu",
+   "Classic Coffee Tiramisu",
+   "Eggless Tiramisu",
+   "Alcohol-free and Alcohol-infused Tiramisu",
+   "Customised Flavours and Dessert Portions"
+  ],
+  "about_title": "",
+  "about": "Specialising in freshly prepared, premium tiramisu with customisable flavours, portion sizes and options to suit different preferences and occasions",
+  "about_full": "Tira Club is a Chennai-based speciality dessert venture focused on handcrafted tiramisu. Our signature offering is classic coffee tiramisu, prepared with coffee-soaked Savoiardi ladyfingers and rich mascarpone cream.\n\nWe offer multiple portion sizes, including 160 ml individual servings, 200 ml portions and 500 ml sharing sizes. Customers can choose between egg and eggless versions, as well as alcohol-free or alcohol-infused preparations.\n\nWhile classic coffee tiramisu is our speciality, additional flavours can also be prepared upon request. We cater to individual orders, bulk bookings, corporate gifting, celebrations and special events, with customised options based on client requirements.",
+  "lead": "2-3  DAYS",
+  "mode": "Pickup and delivery",
+  "pickup": true,
+  "delivery": true,
+  "insta": "",
+  "website": "",
+  "phone": "73050 76624",
+  "whatsapp": "73050 76624",
+  "logo": "https://res.cloudinary.com/ept2dlkv/image/upload/v1797175464/baker-bridge/ac3zlszex1efpjope0uk.webp",
+  "logo_alt": "TIRA CLUB",
+  "photo": "/images/bakers/WhatsApp Image 2026-12-13 at 12.32.20 PM.webp",
+  "verified": false,
+  "available": true,
+  "plan": "free",
+  "priority": 0,
+  "products": [
+   {
+    "image": "/images/bakers/WhatsApp Image 2026-12-13 at 12.32.20 PM.webp",
+    "title": "Tiramisu",
+    "description": "Classic coffee tiramisu",
+    "price": "",
+    "category": ""
+   }
+  ]
+ }
+]

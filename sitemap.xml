@@ -4,7 +4,7 @@ layout: null
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://www.bakersbridge.in/</loc></url>
-{% assign extra = site.pages | where: "sitemap", true %}{% for pg in extra %}  <url><loc>{{ pg.url | absolute_url }}</loc></url>
+{% assign extra = site.pages | where: "sitemap", true %}{% for pg in extra %}  <url><loc>{{ pg.url | absolute_url }}</loc>{% if pg.last_modified_at %}<lastmod>{{ pg.last_modified_at | date: "%Y-%m-%d" }}</lastmod>{% endif %}</url>
 {% endfor %}{% if site.posts.size > 0 %}  <url><loc>https://www.bakersbridge.in/blog/</loc></url>
 {% for post in site.posts %}  <url><loc>{{ post.url | absolute_url }}</loc><lastmod>{{ post.last_modified_at | default: post.date | date_to_xmlschema }}</lastmod></url>
 {% endfor %}{% endif %}</urlset>

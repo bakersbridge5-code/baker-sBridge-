@@ -5,9 +5,13 @@ seo_title: "Home Bakers in Chennai: Homemade Cakes & Desserts by Area"
 description: "Find home bakers in Chennai listed on Baker’s Bridge, area by area. See what each baker makes, then order homemade cakes, brownies and desserts directly."
 keywords: "home bakers in Chennai, homemade cakes Chennai, home bakery Chennai, custom cakes Chennai, tiramisu Chennai, brownies Chennai"
 sitemap: true
+last_modified_at: 2026-12-26
 ---
+{%- comment -%}The baker list comes from _data/bakers.json, which the nightly "Refresh baker backup list" job copies from the published bakers.{%- endcomment -%}
+{%- assign hb = site.data.bakers | where_exp: "b", "b.city contains 'Chennai'" | where_exp: "b", "b.available != false" -%}
+{%- assign areas = hb | group_by: "area" | sort: "name" -%}
 <style>
-.gx{display:grid;gap:40px}
+.gx{display:grid;gap:40px}.gx>*{min-width:0}
 .area h2{font-size:30px;margin:0 0 6px}.area .sub{color:var(--tmi);margin:0 0 18px}
 .bk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .bkc{display:flex;flex-direction:column;background:var(--ivs);border:1px solid var(--ivb);border-radius:8px;overflow:hidden}
@@ -20,6 +24,10 @@ sitemap: true
 .bkc .ac{display:flex;gap:8px;margin-top:auto;padding-top:10px}.bkc .ac .btn{flex:1}
 .prose{max-width:760px}.prose h2{font-size:32px;margin:0 0 12px}.prose p,.prose li{font-size:17px;line-height:1.75;color:#2b261d}.prose ul{padding-left:22px}
 .faq details{border-top:1px solid var(--ivb);padding:16px 0}.faq summary{cursor:pointer;font-weight:700;font-size:17px}.faq p{margin:10px 0 0;color:#2b261d}
+.prose h3{font-size:22px;margin:26px 0 6px}.prose a{color:var(--goldd);text-decoration:underline;text-underline-offset:3px}
+.tw{overflow-x:auto;margin:18px 0}.tw table{width:100%;border-collapse:collapse;font-size:15px;background:var(--ivs)}.tw th,.tw td{border:1px solid var(--ivb);padding:10px 12px;text-align:left;vertical-align:top}.tw th{font-weight:700}.tw.wide table{min-width:640px}
+.msg{background:var(--ivs);border:1px solid var(--ivb);border-left:3px solid var(--gold);border-radius:4px;padding:16px 20px;margin:18px 0}.msg p{margin:0}
+.jump{display:flex;flex-wrap:wrap;gap:8px 20px;margin:20px 0 0;font-size:14px}.jump a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
 .stat{color:var(--gold);font-weight:700}
 @media(max-width:1023px){.bk{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:767px){.bk{grid-template-columns:1fr}}
 </style>
@@ -28,41 +36,83 @@ sitemap: true
   <p class="crumbs"><a href="/">Home</a> / Home bakers in Chennai</p>
   <span class="lab">Chennai</span>
   <h1>Home bakers in Chennai</h1>
-  <p class="lead">Homemade cakes, brownies, tiramisu and desserts from independent home bakers listed on Baker’s Bridge, grouped by area. Message a baker directly to order. <span class="stat" id="hbCount"></span></p>
+  <p class="lead">Homemade cakes, brownies, tiramisu and desserts from independent home bakers listed on Baker’s Bridge, grouped by area. Message a baker directly to order. <span class="stat" id="hbCount">{{ hb.size }} home baker{% if hb.size != 1 %}s{% endif %} listed in {{ areas.size }} area{% if areas.size != 1 %}s{% endif %} so far.</span></p>
+  <nav class="jump" aria-label="On this page"><a href="#compare">Compare bakers</a><a href="#prices">Prices</a><a href="#order">How to order</a><a href="#faq">Questions</a></nav>
 </div></header>
 <section class="sec"><div class="w gx">
   <div id="hbList" class="gx">
-  {%- comment -%}Static copy for search engines and for visitors without JavaScript; the script below replaces it with the live listing.{%- endcomment -%}
-    <div class="area"><h2>Velachery</h2><p class="sub">1 home baker</p><div class="bk"><article class="bkc"><div class="im"><span>B</span></div><div class="b"><h3>Bon Bytes</h3><p class="loc">Velachery, Chennai</p><p class="sp">Customised cupcakes, popsicles</p><div class="ac"><a class="btn ol" href="/#baker-bon-bytes">View profile</a></div></div></article></div></div>
-    <div class="area"><h2>Madipakkam</h2><p class="sub">1 home baker</p><div class="bk"><article class="bkc"><div class="im"><span>T</span></div><div class="b"><h3>The Frosting Cafe</h3><p class="loc">Madipakkam, Chennai</p><p class="sp">Brownies, blondies, fresh cream cakes, desserts</p><div class="ac"><a class="btn ol" href="/#baker-the-frosting-cafe">View profile</a></div></div></article></div></div>
-    <div class="area"><h2>Maduravoyal</h2><p class="sub">1 home baker</p><div class="bk"><article class="bkc"><div class="im"><span>T</span></div><div class="b"><h3>Tira Club</h3><p class="loc">Maduravoyal, Chennai</p><p class="sp">Tiramisu, classic coffee tiramisu, eggless tiramisu</p><div class="ac"><a class="btn ol" href="/#baker-tira-tiramisu-club">View profile</a></div></div></article></div></div>
+  {%- comment -%}Ready-made copy for search engines and visitors without JavaScript; the script below refreshes it with the live list. Keep the two card layouts the same.{%- endcomment -%}
+  {%- for g in areas %}
+    <div class="area"><h2>{{ g.name | default: "Chennai" | escape }}</h2><p class="sub">{{ g.items.size }} home baker{% if g.items.size != 1 %}s{% endif %}</p><div class="bk">
+    {%- for b in g.items -%}
+      {%- assign img = "" -%}{%- assign alt = b.name -%}{%- assign lg = "" -%}
+      {%- for p in b.products -%}{%- if p.image and p.image != "" -%}{%- assign img = p.image -%}{%- assign alt = p.title | append: " by " | append: b.name -%}{%- break -%}{%- endif -%}{%- endfor -%}
+      {%- if img == "" and b.photo and b.photo != "" -%}{%- assign img = b.photo -%}{%- endif -%}
+      {%- if img == "" and b.logo and b.logo != "" -%}{%- assign img = b.logo -%}{%- assign lg = ' class="lg"' -%}{%- assign alt = b.name | append: " logo" -%}{%- endif -%}
+      {%- assign wa = b.whatsapp | remove: " " | remove: "+" | remove: "-" -%}{%- if wa.size == 10 -%}{%- assign wa = wa | prepend: "91" -%}{%- endif -%}
+      {%- assign ab = b.about -%}{%- if ab == nil or ab == "" -%}{%- assign ab = b.about_full -%}{%- endif -%}
+      <article class="bkc"><div class="im">{% if img != "" %}<img{{ lg }} src="{{ img | replace: " ", "%20" | escape }}" alt="{{ alt | escape }}" loading="lazy">{% else %}<span>{{ b.name | slice: 0 | escape }}</span>{% endif %}</div><div class="b"><h3>{{ b.name | escape }}</h3><p class="loc">{% if b.area != "" %}{{ b.area | escape }}, {% endif %}Chennai</p>
+      {%- if b.specs.size > 0 %}<p class="sp">{% for x in b.specs limit: 4 %}{% assign f = x | slice: 0 | upcase %}{{ x | slice: 1, 200 | prepend: f | escape }}{% unless forloop.last %}, {% endunless %}{% endfor %}</p>{% endif %}
+      {%- if ab and ab != "" %}<p class="ab">{{ ab | truncate: 320 | escape }}</p>{% endif %}<div class="ac">{% if wa.size > 10 %}<a class="btn dk" target="_blank" rel="noopener" href="https://wa.me/{{ wa }}?text={{ "Hi " | append: b.name | append: ", I found you on Baker’s Bridge. I’d like to place an order." | url_encode | replace: "+", "%20" }}">WhatsApp</a>{% endif %}<a class="btn ol" href="/#baker-{{ b.id }}">View profile</a></div></div></article>
+    {%- endfor -%}
+    </div></div>
+  {%- endfor %}
   </div>
   <p class="fine" style="color:var(--tmi);font-size:14px;margin:0">Bakers are independent businesses listed by Baker’s Bridge. We don’t make, sell or deliver their products, so confirm prices, ingredients and delivery with the baker before ordering.</p>
 
-  <div class="prose">
+  <div class="prose" id="compare">
+    <h2>Compare home bakers in Chennai</h2>
+    <p>This is what each baker’s own listing says. If something you need isn’t here, ask the baker before you order.</p>
+    <div class="tw wide"><table><thead><tr><th>Home baker</th><th>Area</th><th>Makes</th><th>Notice needed</th><th>Pickup or delivery</th></tr></thead><tbody>
+    {%- for g in areas %}{% for b in g.items %}
+      <tr><td><a href="/#baker-{{ b.id }}">{{ b.name | escape }}</a></td><td>{{ b.area | default: "Chennai" | escape }}</td><td>{% for x in b.specs %}{% assign f = x | slice: 0 | upcase %}{{ x | slice: 1, 200 | prepend: f | escape }}{% unless forloop.last %}, {% endunless %}{% endfor %}</td><td>{% if b.lead and b.lead != "" %}{{ b.lead | downcase | replace: "  ", " " | escape }}{% else %}Ask the baker{% endif %}</td><td>{{ b.mode | default: "Ask the baker" | escape }}</td></tr>
+    {%- endfor %}{% endfor %}
+    </tbody></table></div>
+    <p><b>Not in your area?</b> Send the baker your pin code and ask if they deliver to you, and what it costs.</p>
+  </div>
+
+  <div class="prose" id="prices">
+    <h2>What do home bakers in Chennai charge?</h2>
+    <p>Bakers on this page quote for each order. To help you judge a quote, these are “from” prices that Chennai home kitchens listed on <a href="https://www.cakesify.com/chennai" rel="nofollow noopener" target="_blank">Cakesify</a>, another ordering site, on 26 December 2026.</p>
+    <div class="tw"><table><thead><tr><th>Item</th><th>Size</th><th>Listed prices</th></tr></thead><tbody>
+      <tr><td>Cake, including eggless</td><td>1 kg</td><td>₹750 to ₹1,850</td></tr>
+      <tr><td>Brownies</td><td>250 g</td><td>₹200 to ₹799</td></tr>
+      <tr><td>Cupcakes</td><td>4 pieces</td><td>₹200 to ₹400</td></tr>
+    </tbody></table></div>
+    <p>These are a guide, not a quote from our bakers. Design work, fillings, eggless recipes and delivery can all change the price, so ask for the full amount before you pay.</p>
+  </div>
+
+  <div class="prose" id="order">
     <h2>How to order from a home baker in Chennai</h2>
     <ul>
-      <li><b>Order early.</b> Most home bakers need 1 to 3 days’ notice, and more for theme cakes and festival weeks.</li>
-      <li><b>Share the details in one message:</b> the product, size or weight, flavour, any message on the cake, the date and time you need it, and pickup or delivery.</li>
-      <li><b>Ask about ingredients.</b> Check for eggless options, nuts and other allergens, and alcohol in desserts like tiramisu. Our guide to <a href="/blog/eggless-tiramisu-chennai/" style="text-decoration:underline">ordering eggless tiramisu in Chennai</a> lists what to check.</li>
-      <li><b>Ordering for 14 February?</b> See <a href="/blog/valentines-day-desserts-chennai/" style="text-decoration:underline">Valentine’s Day desserts in Chennai</a> for ideas and order-by dates.</li>
+      <li><b>Order early.</b> Each baker’s notice time is in the table above. Allow more for theme cakes, bulk orders and festival weeks.</li>
+      <li><b>Ask about ingredients.</b> Check for eggless options, nuts and other allergens, and alcohol in desserts like tiramisu. Our guide to <a href="/blog/eggless-tiramisu-chennai/">ordering eggless tiramisu in Chennai</a> lists what to check.</li>
       <li><b>Confirm the price and advance.</b> Many home bakers ask for an advance payment to confirm an order.</li>
       <li><b>Plan for the heat.</b> Fresh cream cakes travel best in a cool car and should go in the fridge soon after they arrive.</li>
+      <li><b>Ordering for 14 February?</b> See <a href="/blog/valentines-day-desserts-chennai/">Valentine’s Day desserts in Chennai</a> for ideas and order-by dates.</li>
     </ul>
+    <h3>A message you can copy</h3>
+    <div class="msg"><p>Hi, I’d like to place an order.<br>Item and size:<br>Flavour:<br>Egg or eggless:<br>Allergies:<br>Message on the cake:<br>Date and time needed:<br>Pickup, or delivery to (area and pin code):<br>Please share the total price, the advance and your FSSAI number.</p></div>
   </div>
 
-  <div class="prose faq">
+{% capture faq %}How much does a homemade cake cost in Chennai?|Chennai home kitchens on one ordering site listed 1 kg cakes from ₹750 to ₹1,850 on 26 December 2026. The design, filling and eggless recipes change the price, so ask your baker for a quote.
+How early should I order from a home baker?|Check the notice time on the baker’s listing, which is often 1 to 3 days. Message a week or more ahead for theme cakes, bulk orders and festival dates.
+Can I get an eggless cake or dessert from a home baker?|Many home bakers make eggless versions. Tira Club in Maduravoyal lists eggless tiramisu. For other bakers, ask before you order.
+Do home bakers deliver across Chennai?|It depends on the baker. Each profile shows whether they offer pickup, delivery or both. Send your pin code and ask for the delivery charge.
+Are home bakers in Chennai registered with FSSAI?|Home-based food businesses in India need an FSSAI registration. Ask the baker for their FSSAI number. It’s usually printed on their menu, box or label.
+I’m a home baker in Chennai. How do I get listed?|Apply on the Baker’s Bridge homepage. Listings are free to apply for, and you can add your products, photos and WhatsApp number.{% endcapture %}{% assign faqs = faq | strip | newline_to_br | strip_newlines | split: "<br />" %}
+  <div class="prose faq" id="faq">
     <h2>Frequently asked questions</h2>
-    <details><summary>Are home bakers in Chennai registered with FSSAI?</summary><p>Home-based food businesses in India need an FSSAI registration. Ask the baker for their FSSAI number. It’s usually printed on their menu, box or label.</p></details>
-    <details><summary>Can I get an eggless cake from a home baker?</summary><p>Many home bakers make eggless versions. Check each baker’s profile or ask them before you order.</p></details>
-    <details><summary>Do home bakers deliver across Chennai?</summary><p>It depends on the baker. Each profile shows whether they offer pickup, delivery or both. Delivery charges are usually extra.</p></details>
-    <details><summary>I’m a home baker in Chennai. How do I get listed?</summary><p>Apply on the Baker’s Bridge homepage. Listings are free to apply for, and you can add your products, photos and WhatsApp number.</p></details>
+    {%- for q in faqs %}{% assign qa = q | split: "|" %}
+    <details><summary>{{ qa[0] }}</summary><p>{{ qa[1] }}</p></details>
+    {%- endfor %}
+    <p style="font-size:14px;color:var(--tmi)">This page covers bakers listed on Baker’s Bridge. It isn’t a ranking of every baker in Chennai. Prices checked 26 December 2026.</p>
   </div>
 
-  <div class="cta"><span class="lab" style="margin:0">For home bakers</span><h3>Bake from home in Chennai?</h3><p>Get listed so customers in your area can find you, or see our growth services for help with pricing, branding and Instagram.</p><p>Just starting out? Read our guide on <a href="/blog/how-to-start-a-home-bakery-business-in-india-2026-a-beginner-s-guide/" style="text-decoration:underline">how to start a home bakery business in India</a>.</p><div class="acts"><a class="btn" href="/#bakers">Apply to be listed</a><a class="btn ghost" href="/#plans">See growth services</a></div></div>
+  <div class="cta"><span class="lab" style="margin:0">For home bakers</span><h3>Bake from home in Chennai?</h3><p>Get listed so customers in your area can find you, or see our growth services for help with pricing, branding and Instagram. New to the rules? Start with <a href="/blog/fssai-registration-for-home-bakers-in-tamil-nadu/" style="text-decoration:underline">FSSAI registration for home bakers in Tamil Nadu</a>.</p><p>Just starting out? Read our guide on <a href="/blog/how-to-start-a-home-bakery-business-in-india-2026-a-beginner-s-guide/" style="text-decoration:underline">how to start a home bakery business in India</a>.</p><div class="acts"><a class="btn" href="/#bakers">Apply to be listed</a><a class="btn ghost" href="/#plans">See growth services</a></div></div>
 </div></section>
 </main>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"Home bakers in Chennai","url":"https://www.bakersbridge.in/home-bakers-chennai/","inLanguage":"en-IN","about":"Home bakers in Chennai","isPartOf":{"@type":"WebSite","name":"Baker’s Bridge","url":"https://www.bakersbridge.in/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bakersbridge.in/"},{"@type":"ListItem","position":2,"name":"Home bakers in Chennai","item":"https://www.bakersbridge.in/home-bakers-chennai/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are home bakers in Chennai registered with FSSAI?","acceptedAnswer":{"@type":"Answer","text":"Home-based food businesses in India need an FSSAI registration. Ask the baker for their FSSAI number. It’s usually printed on their menu, box or label."}},{"@type":"Question","name":"Can I get an eggless cake from a home baker?","acceptedAnswer":{"@type":"Answer","text":"Many home bakers make eggless versions. Check each baker’s profile or ask them before you order."}},{"@type":"Question","name":"Do home bakers deliver across Chennai?","acceptedAnswer":{"@type":"Answer","text":"It depends on the baker. Each profile shows whether they offer pickup, delivery or both. Delivery charges are usually extra."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"Home bakers in Chennai","url":"https://www.bakersbridge.in/home-bakers-chennai/","inLanguage":"en-IN","dateModified":"{{ page.last_modified_at | date: "%Y-%m-%d" }}","about":"Home bakers in Chennai","isPartOf":{"@type":"WebSite","name":"Baker’s Bridge","url":"https://www.bakersbridge.in/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bakersbridge.in/"},{"@type":"ListItem","position":2,"name":"Home bakers in Chennai","item":"https://www.bakersbridge.in/home-bakers-chennai/"}]},{"@type":"ItemList","name":"Home bakers in Chennai","numberOfItems":{{ hb.size }},"itemListElement":[{% assign n = 0 %}{% for g in areas %}{% for b in g.items %}{% assign n = n | plus: 1 %}{% if n > 1 %},{% endif %}{"@type":"ListItem","position":{{ n }},"item":{"@type":"Bakery","name":{{ b.name | jsonify }},"address":{"@type":"PostalAddress","addressLocality":{{ b.area | append: ", Chennai" | jsonify }},"addressRegion":"Tamil Nadu","addressCountry":"IN"}}}{% endfor %}{% endfor %}]},{"@type":"FAQPage","mainEntity":[{% for q in faqs %}{% assign qa = q | split: "|" %}{"@type":"Question","name":{{ qa[0] | jsonify }},"acceptedAnswer":{"@type":"Answer","text":{{ qa[1] | jsonify }}}}{% unless forloop.last %},{% endunless %}{% endfor %}]}]}</script>
 <script>(function(){
 var URL="https://firestore.googleapis.com/v1/projects/bakers-bridge/databases/(default)/documents/site_content/bakers_snapshot?key=AIzaSyCtkGXq8suc8SqFT7269QjZZKOpjhz2FZE";
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -77,6 +127,6 @@ fetch(URL).then(function(r){return r.json()}).then(function(d){
   document.getElementById("hbList").innerHTML=areas.map(function(a){var g=groups[a];return '<div class="area"><h2>'+esc(a)+'</h2><p class="sub">'+g.length+' home baker'+(g.length===1?'':'s')+'</p><div class="bk">'+g.map(function(b){
     var p=(b.products||[]).filter(function(x){return x.image})[0],img=p?'<img src="'+esc(p.image)+'" alt="'+esc(p.title||b.name)+' by '+esc(b.name)+'" loading="lazy">':b.photo?'<img src="'+esc(b.photo)+'" alt="'+esc(b.name)+'" loading="lazy">':b.logo?'<img class="lg" src="'+esc(b.logo)+'" alt="'+esc(b.name)+' logo" loading="lazy">':'<span>'+esc((b.name||"?").charAt(0))+'</span>';
     var specs=(b.specs||[]).slice(0,4).map(tc).join(", "),w=num(b.whatsapp);
-    return '<article class="bkc"><div class="im">'+img+'</div><div class="b"><h3>'+esc(b.name)+'</h3><p class="loc">'+esc(tc(b.area)?tc(b.area)+", ":"")+'Chennai</p>'+(specs?'<p class="sp">'+esc(specs)+'</p>':'')+(b.about?'<p class="ab">'+esc(b.about)+'</p>':'')+'<div class="ac">'+(w?'<a class="btn dk" target="_blank" rel="noopener" href="https://wa.me/'+w+'?text='+encodeURIComponent("Hi "+b.name+", I found you on Baker’s Bridge. I’d like to place an order.")+'">WhatsApp</a>':'')+'<a class="btn ol" href="/#baker-'+encodeURIComponent(b.id)+'">View profile</a></div></div></article>'}).join("")+'</div></div>'}).join("");
+    return '<article class="bkc"><div class="im">'+img+'</div><div class="b"><h3>'+esc(b.name)+'</h3><p class="loc">'+esc(tc(b.area)?tc(b.area)+", ":"")+'Chennai</p>'+(specs?'<p class="sp">'+esc(specs)+'</p>':'')+(b.about||b.about_full?'<p class="ab">'+esc(String(b.about||b.about_full).slice(0,320))+'</p>':'')+'<div class="ac">'+(w?'<a class="btn dk" target="_blank" rel="noopener" href="https://wa.me/'+w+'?text='+encodeURIComponent("Hi "+b.name+", I found you on Baker’s Bridge. I’d like to place an order.")+'">WhatsApp</a>':'')+'<a class="btn ol" href="/#baker-'+encodeURIComponent(b.id)+'">View profile</a></div></div></article>'}).join("")+'</div></div>'}).join("");
 }).catch(function(){});
 })();</script>
