@@ -37,7 +37,7 @@ last_modified_at: 2026-12-26
   <span class="lab">Chennai</span>
   <h1>Home bakers in Chennai</h1>
   <p class="lead">Homemade cakes, brownies, tiramisu and desserts from independent home bakers listed on Baker’s Bridge, grouped by area. Message a baker directly to order. <span class="stat" id="hbCount">{{ hb.size }} home baker{% if hb.size != 1 %}s{% endif %} listed in {{ areas.size }} area{% if areas.size != 1 %}s{% endif %} so far.</span></p>
-  <nav class="jump" aria-label="On this page"><a href="#compare">Compare bakers</a><a href="#prices">Prices</a><a href="#order">How to order</a><a href="#faq">Questions</a></nav>
+  <nav class="jump" aria-label="On this page"><a href="#compare">Compare bakers</a><a href="#order">How to order</a><a href="#faq">Questions</a></nav>
 </div></header>
 <section class="sec"><div class="w gx">
   <div id="hbList" class="gx">
@@ -71,17 +71,6 @@ last_modified_at: 2026-12-26
     <p><b>Not in your area?</b> Send the baker your pin code and ask if they deliver to you, and what it costs.</p>
   </div>
 
-  <div class="prose" id="prices">
-    <h2>What do home bakers in Chennai charge?</h2>
-    <p>Bakers on this page quote for each order. To help you judge a quote, these are “from” prices that Chennai home kitchens listed on <a href="https://www.cakesify.com/chennai" rel="nofollow noopener" target="_blank">Cakesify</a>, another ordering site, on 26 December 2026.</p>
-    <div class="tw"><table><thead><tr><th>Item</th><th>Size</th><th>Listed prices</th></tr></thead><tbody>
-      <tr><td>Cake, including eggless</td><td>1 kg</td><td>₹750 to ₹1,850</td></tr>
-      <tr><td>Brownies</td><td>250 g</td><td>₹200 to ₹799</td></tr>
-      <tr><td>Cupcakes</td><td>4 pieces</td><td>₹200 to ₹400</td></tr>
-    </tbody></table></div>
-    <p>These are a guide, not a quote from our bakers. Design work, fillings, eggless recipes and delivery can all change the price, so ask for the full amount before you pay.</p>
-  </div>
-
   <div class="prose" id="order">
     <h2>How to order from a home baker in Chennai</h2>
     <ul>
@@ -95,8 +84,7 @@ last_modified_at: 2026-12-26
     <div class="msg"><p>Hi, I’d like to place an order.<br>Item and size:<br>Flavour:<br>Egg or eggless:<br>Allergies:<br>Message on the cake:<br>Date and time needed:<br>Pickup, or delivery to (area and pin code):<br>Please share the total price, the advance and your FSSAI number.</p></div>
   </div>
 
-{% capture faq %}How much does a homemade cake cost in Chennai?|Chennai home kitchens on one ordering site listed 1 kg cakes from ₹750 to ₹1,850 on 26 December 2026. The design, filling and eggless recipes change the price, so ask your baker for a quote.
-How early should I order from a home baker?|Check the notice time on the baker’s listing, which is often 1 to 3 days. Message a week or more ahead for theme cakes, bulk orders and festival dates.
+{% capture faq %}How early should I order from a home baker?|Check the notice time on the baker’s listing, which is often 1 to 3 days. Message a week or more ahead for theme cakes, bulk orders and festival dates.
 Can I get an eggless cake or dessert from a home baker?|Many home bakers make eggless versions. Tira Club in Maduravoyal lists eggless tiramisu. For other bakers, ask before you order.
 Do home bakers deliver across Chennai?|It depends on the baker. Each profile shows whether they offer pickup, delivery or both. Send your pin code and ask for the delivery charge.
 Are home bakers in Chennai registered with FSSAI?|Home-based food businesses in India need an FSSAI registration. Ask the baker for their FSSAI number. It’s usually printed on their menu, box or label.
@@ -106,7 +94,7 @@ I’m a home baker in Chennai. How do I get listed?|Apply on the Baker’s Bridg
     {%- for q in faqs %}{% assign qa = q | split: "|" %}
     <details><summary>{{ qa[0] }}</summary><p>{{ qa[1] }}</p></details>
     {%- endfor %}
-    <p style="font-size:14px;color:var(--tmi)">This page covers bakers listed on Baker’s Bridge. It isn’t a ranking of every baker in Chennai. Prices checked 26 December 2026.</p>
+    <p style="font-size:14px;color:var(--tmi)">This page covers bakers listed on Baker’s Bridge. It isn’t a ranking of every baker in Chennai.</p>
   </div>
 
   <div class="cta"><span class="lab" style="margin:0">For home bakers</span><h3>Bake from home in Chennai?</h3><p>Get listed so customers in your area can find you, or see our growth services for help with pricing, branding and Instagram. New to the rules? Start with <a href="/blog/fssai-registration-for-home-bakers-in-tamil-nadu/" style="text-decoration:underline">FSSAI registration for home bakers in Tamil Nadu</a>.</p><p>Just starting out? Read our guide on <a href="/blog/how-to-start-a-home-bakery-business-in-india-2026-a-beginner-s-guide/" style="text-decoration:underline">how to start a home bakery business in India</a>.</p><div class="acts"><a class="btn" href="/#bakers">Apply to be listed</a><a class="btn ghost" href="/#plans">See growth services</a></div></div>
