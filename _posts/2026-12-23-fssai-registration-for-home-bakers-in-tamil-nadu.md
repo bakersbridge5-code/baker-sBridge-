@@ -20,6 +20,8 @@ published: true
 
 *Updated December 2026. FSSAI rules and fees change, so always confirm on the official [FoSCoS portal](https://foscos.fssai.gov.in/) before you apply.*
 
+*இந்த வழிகாட்டியைத் தமிழில் படிக்க: [ஹோம் பேக்கர்களுக்கு FSSAI பதிவு பெறுவது எப்படி?](/blog/fssai-registration-for-home-bakers-in-tamil/)*
+
 If you sell cakes, brownies or any food you make at home, you are running a food business, and food businesses in India come under the Food Safety and Standards Authority of India (FSSAI). The good news for home bakers: for a small business, what you need is a simple **FSSAI registration**. You apply online, it’s inexpensive, and you can do most of it from your phone.
 
 This guide explains which registration you need, the fee, the documents, and each step on the FoSCoS portal, with notes for Tamil Nadu.
