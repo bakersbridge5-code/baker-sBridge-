@@ -2,7 +2,7 @@ name: Refresh baker backup list
 
 # Keeps bakers.json (the backup list the homepage uses only if Firebase cannot be reached) the same as the bakers you
 # published in the admin. Runs once a night by itself. To run it now: GitHub > Actions > "Refresh baker backup list" > Run workflow.
-# It only reads the public published copy, needs no password or secret, and only touches bakers.json and its copy in _data.
+# It only reads the public published copy, needs no password or secret, and only touches bakers.json, its copy in _data, and vendors.json (the same backup for suppliers).
 
 on:
   schedule:
@@ -32,20 +32,21 @@ jobs:
         with:
           node-version: 20
 
-      - name: Copy the published bakers into bakers.json
+      - name: Copy the published bakers and suppliers into the backup files
         env:
           ALLOW_EMPTY: ${{ inputs.allow_empty }}
         run: |
           node _scripts/refresh-bakers-json.mjs
           cp bakers.json _data/bakers.json   # the Chennai page is built from this copy
+          KIND=vendors node _scripts/refresh-bakers-json.mjs
 
       - name: Save the change
         id: save
         run: |
-          if [ -n "$(git status --porcelain -- bakers.json _data/bakers.json)" ]; then
+          if [ -n "$(git status --porcelain -- bakers.json _data/bakers.json vendors.json)" ]; then
             git config user.name "Baker's Bridge backup list"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add bakers.json _data/bakers.json
+            git add bakers.json _data/bakers.json vendors.json
             git commit -m "Refresh bakers.json from the published bakers"
             git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
             git push origin "HEAD:${GITHUB_REF_NAME}"

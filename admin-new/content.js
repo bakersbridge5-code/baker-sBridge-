@@ -133,7 +133,8 @@ export function contentPage(el) {
     const errs = validateContent({ ...doc }, { posts: S.posts, today: istToday() });
     setErrors(el, Object.fromEntries(Object.entries(errs).map(([k, m]) => ["c_" + k, m])));
     if (Object.keys(errs).length) { toast("Please fix the highlighted fields.", "err"); return; }
-    const rec = JSON.parse(JSON.stringify({ ...doc, updatedAt: Date.now(), updatedBy: who().email }));
+    const rec = JSON.parse(JSON.stringify({ ...doc, updatedAt: Date.now() }));
+    delete rec.updatedBy;   // this record is public, so no email address is kept in it
     await busy(e.currentTarget, async () => {
       try { await S.be.setContent(rec); S.content = rec; draft = null; toast("Saved. The homepage will show this within a minute."); contentPage(el); }
       catch (err) { fail(err, "Could not save."); }

@@ -20,7 +20,9 @@ export const imgSrc = u => String(u || "").replace(/ /g, "%20");
 export const who = () => ({ uid: S.user ? S.user.uid : "", email: S.user ? S.user.email : "" });
 
 /* ---------- publishing (the public copy of published bakers) ---------- */
+/* The list is read again from the database first, so a tab that has been open for a while can never publish an old list. */
 export async function publish() {
+  S.bakers = (await S.be.listBakers()).map(normalize);
   const doc = snapshotDocument(buildSnapshot(S.bakers));
   await S.be.setSnapshot(doc);
   S.snap = { generatedAt: doc.generatedAt, count: doc.count, size: doc.json.length };

@@ -12,7 +12,7 @@ import { blogPage } from "./blog.js";
 import { promotionsPage } from "./promotions.js";
 import { analyticsPage } from "./analytics.js";
 import { contentPage, resetContentDraft } from "./content.js";
-import { backupSection, retireSection, refreshRetire } from "./retire.js";
+import { backupSection } from "./retire.js";
 import { canOpen, KNOWN_ROLES, ROLE_NOTE, enquiryCounts, postState, ENQ_STATUS, ENQ_TYPE } from "./lib-content.js";
 
 const root = $("#root");
@@ -161,7 +161,7 @@ function dashboard(el) {
         <dl class="drows"><div><dt>Bakers on the website</dt><dd>${S.snap ? S.snap.count : "—"}</dd></div><div><dt>Bakers set to show</dt><dd>${live}</dd></div><div><dt>Suppliers shown</dt><dd>${vOn}</dd></div><div><dt>Last published</dt><dd class="g">${S.snap ? esc(fmtDateTime(S.snap.generatedAt)) : "Never"}</dd></div></dl>
         <p>${esc(st[2])}</p><div class="actions"><button type="button" class="btn gold wide" id="dPub">Publish to website</button></div></section>
       <section class="cs dcard"><h2>Bakers by city</h2>${byCity.length ? `<ul class="bars">${byCity.map(([c, v]) => `<li><span class="bl">${esc(c)}</span><span class="btrack" aria-hidden="true"><span class="bfill" style="width:${Math.round(v / cmax * 100)}%"></span></span><b class="bv">${v}</b></li>`).join("")}</ul>` : `<p class="hint">Shows once a baker is on the website.</p>`}</section>
-      <section class="cs dcard"><h2>Quick actions</h2><div class="actions col"><a class="btn ghost" href="#/bakers?add">+ Add a baker</a><a class="btn ghost" href="#/vendors?add">+ Add a supplier</a><a class="btn ghost" href="#/enquiries">Log an enquiry</a><a class="btn ghost" href="#/import">Import from the old admin</a></div></section>
+      <section class="cs dcard"><h2>Quick actions</h2><div class="actions col"><a class="btn ghost" href="#/bakers?add">+ Add a baker</a><a class="btn ghost" href="#/vendors?add">+ Add a supplier</a><a class="btn ghost" href="#/enquiries">Log an enquiry</a></div></section>
       <section class="cs dcard"><h2>Recent activity</h2>${recent.length ? `<ul class="act">${recent.map(b => `<li><b>${esc(b.name)}</b> <span>edited ${esc(fmtDateTime(b.updatedAt))}</span></li>`).join("")}</ul>` : "<p>Nothing yet. Activity shows here once you add or edit a baker.</p>"}</section>
     </aside></div>`;
   $("#dPub", el).onclick = async e => { await publishNow(e.currentTarget); dashboard(el); };
@@ -208,11 +208,10 @@ async function settings(el) {
     ${owner ? `<section class="cs panel"><h2>Admin team</h2><div id="teamBox">Loading…</div></section>
     <section class="cs panel" id="bkBox"></section>
     <section class="cs panel"><h2>Security check</h2><p>Tests your live Firebase rules from the outside, the way a stranger on the internet would. Run it after you publish the rules.</p>
-      <div class="actions"><button type="button" class="btn gold" id="sCheck">Run security check</button></div><ul class="checks" id="chkList" aria-live="polite"></ul></section>
-    <section class="cs panel" id="rtBox"></section>` : ""}`;
+      <div class="actions"><button type="button" class="btn gold" id="sCheck">Run security check</button></div><ul class="checks" id="chkList" aria-live="polite"></ul></section>` : ""}`;
   $("#sOut", el).onclick = () => S.be.signOut();
   $("#sReset", el).onclick = async e => { await busy(e.currentTarget, async () => { try { await S.be.resetPassword(S.user.email); $("#sMsg", el).textContent = "Reset link sent. Check your inbox and spam folder."; } catch (x) { fail(x); } }, "Sending…"); };
-  if (owner) { $("#sCheck", el).onclick = e => busy(e.currentTarget, () => runChecks($("#chkList", el)), "Checking…"); drawTeam($("#teamBox", el)); backupSection($("#bkBox", el)); retireSection($("#rtBox", el)); }
+  if (owner) { $("#sCheck", el).onclick = e => busy(e.currentTarget, () => runChecks($("#chkList", el)), "Checking…"); drawTeam($("#teamBox", el)); backupSection($("#bkBox", el)); }
 }
 
 async function drawTeam(box) {
@@ -280,9 +279,6 @@ async function runChecks(list) {
   const w2 = await mustRefuse("Strangers cannot change the website content", "PATCH", "site_content/_probe", { fields: { t: { stringValue: "probe" } } });
   if (w2 >= 200 && w2 < 300) await call("DELETE", "site_content/_probe");
   add(uploadReady() ? "pass" : "warn", "Image upload is set up", uploadReady() ? "" : "Add the Cloudinary details in config.js. You can still paste image links.", true);
-  // one overall answer for the "retire the old admin" checklist: any failure, or any security check that could not run, means "not yet"
-  S.securityOk = !items.some(([st, , , soft]) => st === "fail" || (st === "warn" && !soft));
-  refreshRetire();
 }
 
 /* ---------- router ---------- */
@@ -330,7 +326,7 @@ async function loadAll() {
   S.loaded = true;
 }
 async function onAuth(user) {
-  S.user = user; S.admin = null; S.loaded = false; S.backupAt = 0; S.securityOk = null; resetContentDraft();
+  S.user = user; S.admin = null; S.loaded = false; resetContentDraft();
   if (!user) { showLogin(); return; }
   root.innerHTML = `<main class="center"><p class="boot" role="status">Loading…</p></main>`;
   try { S.admin = await S.be.getAdmin(user.uid); } catch (e) { console.error(e); showGate("error", friendly(e)); return; }

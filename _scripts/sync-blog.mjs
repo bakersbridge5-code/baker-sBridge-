@@ -66,12 +66,27 @@ export function problemsWith(p) {
   if (typeof p.body !== "string" || !p.body.trim()) bad.push("the article is empty");
   if (typeof p.description !== "string") bad.push("the short description is missing");
   for (const k of ["title", "description", "category", "author", "seoTitle", "metaDescription", "image", "imageAlt"]) if (typeof p[k] === "string" && CONTROL_RE.test(p[k])) bad.push(`${k} has a hidden control character`);
+  for (const k of ["title", "description", "category", "author", "seoTitle", "metaDescription", "imageAlt"]) if (typeof p[k] === "string" && /[<>]/.test(p[k])) bad.push(`${k} contains < or >`);
+  if (Array.isArray(p.tags) && p.tags.some(t => typeof t === "string" && /[<>]/.test(t))) bad.push("a tag contains < or >");
   if (typeof p.image === "string" && p.image && !/^(\/images\/|https:\/\/)[^\u0000-\u001f"<>\\]+$/.test(p.image)) bad.push("the cover picture link is not valid");
   return bad;
 }
 
 // A JSON string is also a valid YAML text in double quotes. The three line-separator characters are written as escapes so YAML cannot fold them.
 const q = s => JSON.stringify(String(s ?? "")).replace(/[\u0085\u2028\u2029]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+
+/* Makes an article safe to build: its text can never run as code on the website or stop the website from building.
+   Normal Markdown is left exactly as written. Web code is shown as plain text instead of being used. */
+const SAFE_TO = /^(https?:\/\/|mailto:|tel:|\/(?!\/)|#|[a-z0-9][a-z0-9_.\/-]*([?#]|$))/i;
+export function safeBody(text) {
+  return String(text)
+    .replace(/\[([^\]\n]+)\]\((?:<>|#)?\)/g, (m, t) => /^https?:\/\/[^\s<>()]+$/.test(t.trim()) ? `[${t}](${t.trim()})` : t)      // a link that goes nowhere: use its own address, or keep only the words
+    .replace(/<(?!(?:https?:\/\/|mailto:)[^\s<>"']+>|br\s*\/?>)(?=[a-z\/!?])/gi, "&lt;")                                          // HTML tags
+    .replace(/\]\((\s*<?)([^\s)>]*)(?=(>?\s*\)|>?\s+["'])|)/g, (m, open, to, end) => SAFE_TO.test(to) && (end || /^(https?|mailto|tel):|^[\/#]/i.test(to)) ? m : "]\\(" + open.replace("<", "&lt;") + to)              // links to anything but web, mail, phone or this site
+    .replace(/\]:(\s*<?)([^\s>]*)/g, (m, open, to) => /[:&]/.test(to.split(/[\/?#]/)[0]) && !SAFE_TO.test(to) ? "]\\:" + open + to : m)  // the same, for links written as [name]: address
+    .replace(/\{(?=:)/g, "\\{")                                                                                               // Markdown attribute blocks
+    .replace(/\{(?=[{%])/g, '{{ "{" }}');                                                                                     // template code
+}
 
 export function renderPost(p) {
   const lines = ["---", `cms_id: ${q(p.id)}`, `title: ${q(p.title)}`, `date: ${p.date}`, `description: ${q(p.description)}`];
@@ -83,7 +98,7 @@ export function renderPost(p) {
   if (p.author) lines.push(`author: ${q(p.author)}`);
   if (p.image) lines.push(`image: ${q(p.image)}`);
   lines.push(`image_alt: ${q(p.imageAlt || "")}`, "published: true", "---", "");
-  const body = String(p.body).replace(/\r\n?/g, "\n").replace(/^\n+/, "").replace(/\n*$/, "\n");
+  const body = safeBody(String(p.body).replace(/\r\n?/g, "\n")).replace(/^\n+/, "").replace(/\n*$/, "\n");
   return lines.join("\n") + "\n" + body;
 }
 
@@ -106,12 +121,13 @@ export function plan(posts, existing, { today = istToday(), maxDeletes = 3 } = {
   const postFiles = Object.keys(existing).filter(f => /^_posts\/[^/]+\.md$/.test(f));
   const ownerOf = f => cmsIdOf(existing[f]);
   const usedSlugs = new Map();           // slug -> post id (live posts in this run)
+  const kept = new Set();                // posts that were skipped because of a problem: their last good copy stays on the website
   let scheduled = 0, skipped = 0;
   const sorted = [...posts].sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.slug).localeCompare(String(b.slug)));
   for (const p of sorted) {
     const label = `"${p.title || p.id}"`;
     const bad = problemsWith(p);
-    if (bad.length) { errors.push(`${label} was skipped: ${bad.join(", ")}.`); skipped++; continue; }
+    if (bad.length) { errors.push(`${label} was skipped: ${bad.join(", ")}. If it was already on the website, the last good copy stays.`); skipped++; kept.add(p.id); continue; }
     if (p.date > today) { scheduled++; notes.push(`${label} is scheduled for ${p.date} and will appear on or after that day.`); continue; }
     if (usedSlugs.has(p.slug)) { errors.push(`${label} was skipped: another published post already uses the web address ${p.slug}.`); skipped++; continue; }
     // which file?
@@ -145,7 +161,7 @@ export function plan(posts, existing, { today = istToday(), maxDeletes = 3 } = {
   const writes = {}, deletes = [];
   for (const [f, text] of desired) if (existing[f] !== text) writes[f] = text;
   for (const f of Object.keys(existing)) {
-    if (desired.has(f)) continue;
+    if (desired.has(f) || kept.has(cmsIdOf(existing[f])) || kept.has(redirectIdOf(existing[f]))) continue;
     const managedPost = /^_posts\/[^/]+\.md$/.test(f) && cmsIdOf(existing[f]) !== "";
     const managedStub = /^blog\/[^/]+\/index\.html$/.test(f) && redirectIdOf(existing[f]) !== "";
     if (managedPost || managedStub) deletes.push(f);

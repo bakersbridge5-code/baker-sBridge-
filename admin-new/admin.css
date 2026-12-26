@@ -325,7 +325,7 @@ input:not([type=checkbox]):not([type=hidden]):not([type=file]),select,textarea{b
   .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .stat b{font-size:26px;line-height:32px}
 }
-.dcard .actions.col{display:grid;gap:8px}.dcard .actions.col .btn{width:100%;height:auto}
+.dcard .actions.col{display:grid;gap:8px}.dcard .actions.col .btn{width:100%;height:auto;min-height:44px;text-align:center;white-space:normal}
 #impBody{overflow-x:auto}
 .ttag{white-space:nowrap}
 @media(max-width:600px){.mtbl th:nth-child(2),.mtbl td:nth-child(2),.mtbl th:nth-child(3),.mtbl td:nth-child(3){display:none}.dpanel>header,.dcard{padding:16px}.dpanel .tbl th,.dpanel .tbl td{padding:12px}}

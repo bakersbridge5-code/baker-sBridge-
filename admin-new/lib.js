@@ -19,6 +19,11 @@ export const tidyCity = s => String(s || "").trim().replace(/\s+/g, " ").toLower
 
 export const modeOf = (pickup, delivery) => pickup && delivery ? "Pickup and delivery" : pickup ? "Pickup only" : delivery ? "Delivery only" : "";
 
+/* the first other record that uses the same phone or WhatsApp number (compared on the last 10 digits), or undefined */
+export function samePhone(list, id, f) {
+  const nums = r => [r.phone, r.whatsapp].map(x => digits(x).slice(-10)).filter(x => x.length === 10), mine = nums(f);
+  return list.find(r => r.id !== id && nums(r).some(x => mine.includes(x)));
+}
 export const digits = s => String(s ?? "").replace(/\D/g, "");
 
 export function fmtDate(ms) {

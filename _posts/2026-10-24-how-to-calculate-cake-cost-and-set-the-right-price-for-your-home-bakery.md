@@ -321,6 +321,6 @@ At **Baker’s Bridge**, we help aspiring and existing home bakers strengthen th
 
 Explore our resources and support services to take the next step toward a more organized home bakery business.
 
-**Visit:** [https://www.bakersbridge.in/](<>)
+**Visit:** [https://www.bakersbridge.in/](https://www.bakersbridge.in/)
 
 **Your Home Bakery’s Growth Partner.**

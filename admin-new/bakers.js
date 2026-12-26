@@ -2,7 +2,7 @@
 import { CLOUDINARY } from "./config.js";
 import { S, $, $$, store, toast, fail, busy, confirmBox, fld, setErrors } from "./ui.js";
 import {
-  esc, slugify, tidyCity, fmtDate, isImageRef, validateBaker, validateProduct, friendly, PLAN_NAME, VERIF_NAME, subState, slotCheck
+  esc, slugify, samePhone, tidyCity, fmtDate, isImageRef, validateBaker, validateProduct, friendly, PLAN_NAME, VERIF_NAME, subState, slotCheck
 } from "./lib.js";
 import { normalize, byId, imgSrc, publishNow, publish, saveBaker, chip, verChip, availChip, planChip, subChip, liveChip, logoEl, cityNames } from "./data.js";
 import { openVerification } from "./verify.js";
@@ -13,7 +13,7 @@ export { normalize };
 export const uploadReady = () => !!(CLOUDINARY.cloudName && CLOUDINARY.uploadPreset);
 
 async function shrink(file, max = 1200) {
-  const bmp = await createImageBitmap(file);
+  let bmp; try { bmp = await createImageBitmap(file); } catch (e) { throw new Error("UNREADABLE"); }
   const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
   const c = document.createElement("canvas"); c.width = w; c.height = h;
@@ -39,6 +39,7 @@ export const uploadMsg = e => {
   const m = String(e && e.message || e);
   if (m === "UPLOAD_NOT_READY") return "Image upload is not set up yet. Add the Cloudinary cloud name and upload preset in config.js, or paste an image link instead.";
   if (m === "NOT_IMAGE") return "Please choose a PNG, JPG or WebP picture.";
+  if (m === "UNREADABLE") return "That picture could not be read. The file may be damaged. Open it on your phone or computer to check, then try again or choose another one.";
   if (m === "TOO_BIG") return "That picture is larger than 20 MB. Please choose a smaller one.";
   if (m.startsWith("UPLOAD_FAILED")) return "The upload did not work (" + m.slice(14) + "). Check the Cloudinary cloud name and upload preset.";
   return friendly(e);
@@ -260,6 +261,8 @@ export function openEditor(id, done) {
     if (Object.keys(errs).length) return;
     const slot = slotCheck(S.bakers, S.cities, { ...next, id: rec.id }, isNew ? null : byId(rec.id));
     if (!slot.ok) { setErrors(d, { f_published: slot.message }); toast(slot.message, "err", 9000); return; }
+    const twin = samePhone(S.bakers, isNew ? "" : rec.id, next);
+    if (twin && !(await confirmBox({ title: "Same number as another baker", ok: "Save anyway", body: `<p><b>${esc(twin.name)}</b> already uses this phone or WhatsApp number. Save only if this is really a different baker.</p>` }))) return;
     let bid = rec.id;
     if (isNew) { const base = slugify(next.name) || "baker"; bid = base; let n = 2; while (byId(bid)) bid = base + "-" + n++; next.createdAt = Date.now(); }
     await busy($("#bkSave", d), async () => {

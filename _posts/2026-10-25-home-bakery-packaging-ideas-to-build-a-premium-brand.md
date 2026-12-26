@@ -237,6 +237,6 @@ Remember, **premium packaging isn't just about looking expensive. It's about pro
 
 Want to build a stronger home bakery brand?
 
-Visit [**Baker's Bridge**](<>) to explore resources and support for home bakery growth.
+Visit **Baker's Bridge** to explore resources and support for home bakery growth.
 
 Follow **@bakers.bridge** for more practical tips on branding, pricing, marketing, and growing your home bakery business.

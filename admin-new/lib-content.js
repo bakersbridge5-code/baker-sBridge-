@@ -163,6 +163,13 @@ export function postState(p, today = istToday()) {
 }
 
 /* intent: "save" (status stays as it is), "publish", "unpublish". `others` = all the other posts. */
+/* Code that must not go into an article. The website copy is also cleaned when it is published; this tells the writer early. */
+export function unsafeBody(body) {
+  const b = String(body || "");
+  if (/<\s*\/?\s*(script|iframe|object|embed|style|form|svg|link|meta|base)\b/i.test(b) || /<[^>]*\son[a-z]+\s*=/i.test(b) || /(javascript|vbscript|data)\s*:[^\s)]/i.test(b.match(/\]\([^)]*\)|\]:\s*\S+|<[^>]*>/g)?.join(" ") || "")) return "The article contains web code (a script, frame, form or similar), which is not allowed. Please remove it.";
+  if (/\{\{|\{%/.test(b)) return "The article contains {{ or {%, which the website reads as code. Please remove it or put a space between the two signs.";
+  return "";
+}
 export function validatePost(f, others = [], intent = "save") {
   const e = {};
   const title = String(f.title || "").trim(), slug = String(f.slug || "").trim();
@@ -172,6 +179,8 @@ export function validatePost(f, others = [], intent = "save") {
   else if (others.some(o => o.slug === slug)) e.slug = "Another post already uses this web address. Choose a different one.";
   else if (others.some(o => (o.slugHistory || []).includes(slug))) e.slug = "An older post used this address and it redirects to that post. Choose a different one.";
   if (!validDay(f.date)) e.date = "Choose the publication date.";
+  for (const k of ["title", "description", "category", "author", "imageAlt", "seoTitle", "metaDescription"]) if (/[<>]/.test(String(f[k] || ""))) e[k] = "Please remove the < and > signs.";
+  const unsafe = unsafeBody(f.body); if (unsafe) e.body = unsafe;
   if (String(f.description || "").length > 300) e.description = "Keep the short description under 300 characters.";
   if (String(f.body || "").length > 100000) e.body = "The article is too long (over 100,000 characters). Split it into two posts.";
   if (String(f.category || "").length > 40) e.category = "Keep the category under 40 characters.";
@@ -424,29 +433,3 @@ export function buildBackup(d, who = {}, now = Date.now()) {
   return out;
 }
 export const backupName = (now = Date.now()) => `bakers-bridge-backup-${istToday(now)}.json`;
-
-/* input: bakers, legacyBakers, posts, legacyPosts, snap, session {backupAt, securityOk}, web {blogUp:{slug:bool}|null, fallbackIds:[...]|null}.
-   Returns lines for the "Retire the old admin" checklist. state: pass | fail | todo. */
-export function readiness({ bakers = [], legacyBakers = [], posts = [], legacyPosts = [], snap = null, session = {}, web = {}, now = Date.now() }) {
-  const L = [], line = (id, state, title, detail = "") => L.push({ id, state, title, detail });
-  const have = new Set(bakers.map(b => b.id)), missing = legacyBakers.filter(b => !have.has(b.id));
-  if (!legacyBakers.length) line("bakers", "todo", "Bakers from the old admin", "The list of old bakers could not be loaded here.");
-  else line("bakers", missing.length ? "fail" : "pass", missing.length ? `${missing.length} baker${missing.length === 1 ? "" : "s"} from the old admin ${missing.length === 1 ? "is" : "are"} not in the new admin` : `All ${legacyBakers.length} bakers from the old admin are in the new admin`, missing.length ? "Missing: " + missing.map(b => b.name).join(", ") + ". Use Import from the old admin." : "");
-  const bad = [];
-  for (const lp of legacyPosts) { const sp = posts.find(p => p.id === lp.id); if (!sp) bad.push(`${lp.title} (not moved)`); else if (diffPost(lp, sp).length) bad.push(`${lp.title} (differs)`); }
-  if (!legacyPosts.length) line("posts", "todo", "Blog posts from the old admin", "The list of old posts could not be loaded here.");
-  else line("posts", bad.length ? "fail" : "pass", bad.length ? `${bad.length} old blog post${bad.length === 1 ? "" : "s"} not matching` : `All ${legacyPosts.length} old blog posts are here and match the originals`, bad.join("; "));
-  const live = bakers.filter(isLive).length;
-  line("snap", !snap ? "fail" : snap.count === live ? "pass" : "fail", !snap ? "The website's baker list has not been published" : snap.count === live ? `The website's baker list is up to date (${live} shown)` : "The website's baker list is out of date", !snap ? "Press Publish to website on the Dashboard." : snap.count === live ? "" : `The website shows ${snap.count} but ${live} should be live. Press Publish to website.`);
-  line("security", session.securityOk === true ? "pass" : session.securityOk === false ? "fail" : "todo", session.securityOk === true ? "The security check passed in this visit" : session.securityOk === false ? "The security check found a problem" : "Run the security check in this visit", session.securityOk === null || session.securityOk === undefined ? "Press “Run security check” below." : "");
-  line("backup", session.backupAt ? "pass" : "todo", session.backupAt ? "A backup was downloaded in this visit" : "Download a backup in this visit", session.backupAt ? "" : "Press “Download a full backup” above and keep the file safe.");
-  if (web.blogUp) { const down = legacyPosts.filter(p => web.blogUp[p.slug] === false); line("blogweb", down.length ? "fail" : "pass", down.length ? `${down.length} old blog address${down.length === 1 ? "" : "es"} did not open` : "All the old blog addresses open on the website", down.map(p => "/blog/" + p.slug + "/").join(", ")); }
-  else line("blogweb", "todo", "Old blog addresses open on the website", "Press “Check the website” to test them.");
-  if (web.fallbackIds) {
-    const want = bakers.filter(isLive).map(b => b.id).sort().join("|"), got = [...web.fallbackIds].sort().join("|"), same = want === got;
-    line("fallback", same ? "pass" : "fail", same ? "The backup baker list on the website (bakers.json) matches" : "The backup baker list on the website (bakers.json) is different",
-      same ? "" : `It lists ${web.fallbackIds.length} baker${web.fallbackIds.length === 1 ? "" : "s"}; ${live} should be live. It is only used if Firebase cannot be reached. The nightly job refreshes it, or run “Refresh baker backup list” in GitHub, Actions.`);
-  }
-  else line("fallback", "todo", "The backup baker list on the website (bakers.json) matches", "Press “Check the website” to test it.");
-  return L;
-}

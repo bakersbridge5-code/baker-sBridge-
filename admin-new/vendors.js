@@ -6,7 +6,7 @@ import { VENDOR_CATEGORY, VENDOR_STATUS, VENDOR_BUSINESS_TYPES, emptyVendor, val
 import { chip } from "./data.js";
 import { imageField, wireImageFields } from "./bakers.js";
 import { imgSrc } from "./data.js";
-import { isImageRef } from "./lib.js";
+import { isImageRef, samePhone } from "./lib.js";
 
 const F = { q: "", cat: "", st: "", city: "" };
 const byId = id => S.vendors.find(v => v.id === id);
@@ -19,6 +19,7 @@ const logo = v => `<span class="lg sq${v.logo ? "" : " mono"}">${v.logo ? `<img 
 
 /* Writes the public supplier list the website reads. Returns how many suppliers are shown. */
 export async function publishVendors() {
+  S.vendors = await S.be.listVendors();   // read again first, so a tab that has been open for a while can never publish an old list
   const doc = buildVendorSnapshot(S.vendors);
   await S.be.setVendorSnapshot(doc);
   return doc.count;
@@ -144,6 +145,8 @@ export function openVendor(id, done) {
       showAddress: $("#v_showAddress", d).checked, verified: $("#v_verified", d).checked };
     const errs = validateVendor(f); setErrors(d, Object.fromEntries(Object.entries(errs).map(([k, m]) => ["v_" + k, m])));
     if (Object.keys(errs).length) return;
+    const twin = samePhone(S.vendors, existing ? existing.id : "", f);
+    if (twin && !(await confirmBox({ title: "Same number as another supplier", ok: "Save anyway", body: `<p><b>${esc(twin.name)}</b> already uses this phone or WhatsApp number. Save only if this is really a different supplier.</p>` }))) return;
     const now = Date.now(), rec = { ...v, ...f, city: tidyCity(f.city), id: existing ? existing.id : newId("s"), createdAt: v.createdAt || now };
     await busy($("#v_save", d), async () => {
       try { await save(rec); toast(existing ? "Supplier saved." : "Supplier added."); d.close(); } catch (err) { fail(err, "Could not save."); }

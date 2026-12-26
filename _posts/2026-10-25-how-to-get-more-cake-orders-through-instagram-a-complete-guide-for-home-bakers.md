@@ -55,6 +55,6 @@ Getting more cake orders requires more than beautiful photos. A clear profile, u
 
 **Want to grow your home bakery business?**
 
-Visit [Baker’s Bridge](<>) for practical home bakery growth support.
+Visit Baker’s Bridge for practical home bakery growth support.
 
 Follow **@bakers.bridge** for more tips!

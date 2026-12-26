@@ -1,7 +1,7 @@
-/* Baker's Bridge admin - Enquiries: a log you fill in by hand from WhatsApp, Instagram and phone enquiries.
+/* Baker's Bridge admin - Enquiries: the website forms save here by themselves; WhatsApp, Instagram and phone enquiries are added by hand.
    Nothing here is sent to a customer or a baker, and no result is promised to anyone. */
 import { S, $, $$, toast, fail, busy, confirmBox, fld, setErrors, selectHtml } from "./ui.js";
-import { esc, fmtDay, fmtDateTime, istToday } from "./lib.js";
+import { esc, fmtDay, fmtDateTime, istToday, samePhone } from "./lib.js";
 import { ENQ_STATUS, ENQ_TYPE, ENQ_SOURCE, emptyEnquiry, validateEnquiry, newId, enquiryStatus, enquiryCounts, waLink } from "./lib-content.js";
 import { chip, who } from "./data.js";
 
@@ -30,8 +30,8 @@ const contact = q => {
 
 export function enquiriesPage(el) {
   const c = enquiryCounts(S.enquiries);
-  el.innerHTML = `<div class="page-head"><div><h1>Enquiries</h1><p class="sub">A log of enquiries you receive on WhatsApp, Instagram or by phone. You add them here by hand. Nothing is sent to anyone from this page.</p></div>
-      <div class="actions"><button type="button" class="btn gold" id="eqAdd"${S.enquiriesError ? " disabled" : ""}>+ Log an enquiry</button></div></div>
+  el.innerHTML = `<div class="page-head"><div><h1>Enquiries</h1><p class="sub">Enquiries sent from the website forms appear here by themselves. Add the ones you receive on WhatsApp, Instagram or by phone by hand. Nothing is sent to anyone from this page.</p></div>
+      <div class="actions"><button type="button" class="btn ghost" id="eqRef">Refresh</button><button type="button" class="btn gold" id="eqAdd"${S.enquiriesError ? " disabled" : ""}>+ Log an enquiry</button></div></div>
     ${S.enquiriesError ? `<div class="note warn"><b>The enquiries could not be loaded.</b> Your Firebase security rules probably do not include the latest version yet. Paste the new <code>firestore.rules</code> into Firestore, Rules, and press Publish. Then reload this page.</div>` : ""}
     <div class="stats">${[["", "All enquiries", c.total], ["new", "New", c.new], ["contacted", "Contacted", c.contacted], ["in_progress", "In Progress", c.in_progress], ["closed", "Closed", c.closed]].map(([k, t, n]) =>
       `<button type="button" class="stat cs statbtn" data-st="${k}" aria-pressed="${F.st === k}"><span>${esc(t)}</span><b>${n}</b></button>`).join("")}</div>
@@ -42,7 +42,7 @@ export function enquiriesPage(el) {
   const draw = () => {
     const list = sorted(S.enquiries.filter(matches)), box = $("#eqRes", el);
     $$(".statbtn", el).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.st === F.st)));
-    if (!S.enquiries.length) { box.innerHTML = `<div class="empty cs"><h3>No enquiries logged yet</h3><p>When a customer messages you on WhatsApp or Instagram, press “Log an enquiry” and note it down. You can then follow it from New to Closed.</p></div>`; return; }
+    if (!S.enquiries.length) { box.innerHTML = `<div class="empty cs"><h3>No enquiries logged yet</h3><p>Website enquiries will show here. When a customer messages you on WhatsApp or Instagram, press “Log an enquiry” and note it down. You can then follow it from New to Closed.</p></div>`; return; }
     if (!list.length) { box.innerHTML = `<div class="empty cs"><h3>No enquiries match</h3><p>Try a different search or clear a filter.</p></div>`; return; }
     box.innerHTML = `<p class="count" aria-live="polite">${list.length} of ${S.enquiries.length} enquir${S.enquiries.length === 1 ? "y" : "ies"}</p>
       <div class="tablewrap cs"><table class="tbl eqtbl"><thead><tr><th>Date</th><th>Customer</th><th>Contact</th><th>Type</th><th>Interested in</th><th>Message</th><th>Status</th><th></th></tr></thead><tbody>${list.map(q =>
@@ -53,6 +53,9 @@ export function enquiriesPage(el) {
   };
   draw();
   const again = () => enquiriesPage(el);
+  $("#eqRef", el).onclick = e => busy(e.currentTarget, async () => {
+    try { S.enquiries = await S.be.listEnquiries(); S.enquiriesError = false; toast("Enquiries are up to date."); again(); } catch (err) { fail(err, "Could not load the enquiries."); }
+  }, "Loading…");
   $("#eqAdd", el).onclick = () => openEnquiry(null, again);
   $("#eqQ", el).oninput = e => { F.q = e.target.value; draw(); };
   [["eqSt", "st"], ["eqType", "type"], ["eqSrc", "source"]].forEach(([id, k]) => { $("#" + id, el).onchange = e => { F[k] = e.target.value; draw(); }; });
@@ -106,6 +109,8 @@ export function openEnquiry(id, done) {
       message: val("message").trim(), status: val("status"), note: val("note").trim() };
     const errs = validateEnquiry(f); setErrors(d, Object.fromEntries(Object.entries(errs).map(([k, m]) => ["q_" + k, m])));
     if (Object.keys(errs).length) return;
+    const twin = existing ? null : samePhone(S.enquiries.filter(x => x.status !== "closed"), "", f);
+    if (twin && !(await confirmBox({ title: "There is already an open enquiry from this number", ok: "Log it anyway", body: `<p><b>${esc(twin.customerName)}</b> has an open enquiry from ${esc(fmtDay(twin.date))} with the same number. Log another one only if it is about something new.</p>` }))) return;
     let rec = { ...q, ...f, bakerId: lk[0] === "b" ? lk.slice(2) : "", vendorId: lk[0] === "v" ? lk.slice(2) : "" };
     if (!existing) { const now = Date.now(); rec = { ...rec, id: newId("e"), createdAt: now, history: [{ at: now, from: "", to: f.status, note: "Logged", by: who().uid, byEmail: who().email }] }; }
     else rec = enquiryStatus({ ...rec, status: q.status }, f.status, "", who());
