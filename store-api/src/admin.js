@@ -1,6 +1,7 @@
 /* The admin side. Uses the same sign-in and the same admin_users list as the rest of the Baker's Bridge admin. */
-import { Oops, clean, oneLine, mode } from "./util.js";
+import { Oops, clean, invoiceNo, oneLine, mode, sign } from "./util.js";
 import { ready, refresh, confirmByEmail } from "./orders.js";
+import { LINK_DAYS } from "./mail.js";
 import { dropFile, formatOf } from "./files.js";
 
 /* Firestore itself checks the sign-in: it only returns admin_users/{uid} to that same signed-in person, and refuses forged or expired sign-ins. */
@@ -79,7 +80,7 @@ export async function listOrders(env, before) {
   const page = results.slice(0, 500), last = page[page.length - 1];
   return { orders: page.map(adminOrder), next: results.length > 500 ? `${last.created_at}_${last.id}` : "" };
 }
-const adminOrder = o => ({ id: o.id, product: o.product_title, productId: o.product_id, amount: o.amount, refunded: o.refunded, name: o.name, email: o.email, status: o.status, paymentId: o.payment_id, method: o.method, error: o.error, downloads: o.downloads, emailStatus: o.email_status, createdAt: o.created_at, paidAt: o.paid_at });
+const adminOrder = o => ({ id: o.id, product: o.product_title, productId: o.product_id, amount: o.amount, refunded: o.refunded, name: o.name, email: o.email, status: o.status, paymentId: o.payment_id, method: o.method, error: o.error, downloads: o.downloads, emailStatus: o.email_status, createdAt: o.created_at, paidAt: o.paid_at, phone: o.phone, invoiceNo: invoiceNo(o) });
 
 export async function overview(env) {
   const m = mode(env), month = new Date(Date.now() + 19800000); month.setUTCDate(1); month.setUTCHours(0, 0, 0, 0);
@@ -91,6 +92,12 @@ export async function overview(env) {
 
 const order = async (env, id) => await env.DB.prepare("SELECT * FROM orders WHERE id = ? AND mode = ?").bind(id, mode(env)).first() || (() => { throw new Oops(404, "no_order", "This purchase was not found."); })();
 export async function checkOrder(env, id, ctx) { const o = await refresh(env, await order(env, id)); ctx.waitUntil(confirmByEmail(env, o)); return adminOrder(o); }
+/* The buyer's own link, for sending on WhatsApp. It works like the one in the email. */
+export async function buyerLink(env, id) {
+  const o = await order(env, id);
+  if (o.status !== "paid") throw new Oops(400, "not_paid", "Only paid purchases have a download link.");
+  return { link: `${env.SITE_URL}/store/purchases/#order=${await sign(env, "order", { o: o.id }, LINK_DAYS * 86400)}` };
+}
 export async function resendEmail(env, id) {
   const o = await order(env, id);
   if (o.status !== "paid") throw new Oops(400, "not_paid", "Only paid purchases have a download email.");

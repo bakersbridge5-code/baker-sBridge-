@@ -1,5 +1,5 @@
 /* Payments. Razorpay is always asked directly what happened to a payment: nothing the browser says is trusted on its own. */
-import { Oops, hmacHexOk, sign, open, limit, mode, newId, oneLine, tidyEmail, emailOk, rupees } from "./util.js";
+import { Oops, hmacHexOk, sign, open, limit, mode, newId, oneLine, tidyEmail, emailOk, tidyPhone, invoiceNo, rupees } from "./util.js";
 import { sendMail, purchaseMail, loginMail } from "./mail.js";
 
 /* ---------- Razorpay ---------- */
@@ -26,9 +26,10 @@ const getOrder = (env, id) => env.DB.prepare("SELECT * FROM orders WHERE id = ?"
 /* ---------- buying ---------- */
 export async function createOrder(env, body, ip) {
   needReady(env);
-  const name = oneLine(body.name, 80), email = tidyEmail(body.email);
+  const name = oneLine(body.name, 80), email = tidyEmail(body.email), phone = tidyPhone(body.phone);
   if (name.length < 2) throw new Oops(400, "name", "Please enter your name.");
   if (!emailOk(email)) throw new Oops(400, "email", "Please check your email address.");
+  if (phone === null) throw new Oops(400, "phone", "Please check your WhatsApp number, or leave it empty.");
   await limit(env, "order:" + ip, 60, 600);
   const p = await env.DB.prepare("SELECT * FROM products WHERE id = ? AND published = 1 AND deleted = 0").bind(String(body.productId || "")).first();
   if (!p || !p.file_id) throw new Oops(404, "no_product", "This product is not available any more.");
@@ -36,11 +37,14 @@ export async function createOrder(env, body, ip) {
   const rz = await razorpay(env, "POST", "/orders", { amount: p.price, currency: "INR", receipt: "bb_" + newId(12), notes: { product_id: p.id, source: "digital-store" } });
   if (!/^order_\w+$/.test(rz.id || "") || rz.amount !== p.price) throw new Oops(502, "gateway_error", "The payment service gave an unexpected answer. Please try again.");
   // Saved only if the product still exists, so nobody can pay for something that was deleted a moment ago.
-  const saved = await env.DB.prepare("INSERT INTO orders (id, mode, product_id, product_title, amount, name, email, status, created_at) SELECT ?, ?, id, title, ?, ?, ?, 'created', ? FROM products WHERE id = ? AND published = 1 AND deleted = 0")
-    .bind(rz.id, mode(env), p.price, name, email, Date.now(), p.id).run();
+  const saved = await env.DB.prepare("INSERT INTO orders (id, mode, product_id, product_title, amount, name, email, phone, status, created_at) SELECT ?, ?, id, title, ?, ?, ?, ?, 'created', ? FROM products WHERE id = ? AND published = 1 AND deleted = 0")
+    .bind(rz.id, mode(env), p.price, name, email, phone, Date.now(), p.id).run();
   if (!saved.meta.changes) throw new Oops(404, "no_product", "This product is not available any more.");
   return { orderId: rz.id, amount: p.price, currency: "INR", keyId: env.RAZORPAY_KEY_ID, title: p.title, token: await sign(env, "order", { o: rz.id }, 30 * 86400) };
 }
+
+/* "26-27" for 1 April 2026 to 31 March 2027, Indian time. */
+const financialYear = ms => { const d = new Date(ms + 19800000), y = d.getUTCFullYear() - (d.getUTCMonth() < 3 ? 1 : 0); return `${String(y).slice(2)}-${String(y + 1).slice(2)}`; };
 
 /* Applies what Razorpay says about one payment to our order. Safe to run any number of times, in any order. */
 async function apply(env, order, payment) {
@@ -62,6 +66,10 @@ async function apply(env, order, payment) {
         payment_id = CASE WHEN payment_id = '' THEN ?3 ELSE payment_id END, method = ?4, error = '', refunded = MAX(refunded, ?5), paid_at = CASE WHEN paid_at = 0 THEN ?6 ELSE paid_at END
       WHERE id = ?1 AND (payment_id = '' OR payment_id = ?3)`)
       .bind(order.id, full ? 1 : 0, payment.id, String(payment.method || ""), full ? order.amount : refunded, now).run();
+    // The next invoice number, taken once and in one statement, so two payments at the same moment never share one.
+    const fy = financialYear(now);
+    await env.DB.prepare("UPDATE orders SET invoice_fy = ?2, invoice_seq = (SELECT COALESCE(MAX(invoice_seq), 0) + 1 FROM orders WHERE mode = ?3 AND invoice_fy = ?2) WHERE id = ?1 AND paid_at > 0 AND invoice_seq = 0")
+      .bind(order.id, fy, order.mode).run();
   } else if (payment.status === "failed") {
     await env.DB.prepare("UPDATE orders SET status = 'failed', method = ?2, error = ?3 WHERE id = ?1 AND status IN ('created', 'cancelled', 'failed')")
       .bind(order.id, String(payment.method || ""), oneLine(payment.error_description || "The payment failed.", 200)).run();
@@ -90,7 +98,7 @@ export async function confirmByEmail(env, order, force = false) {
   return ok;
 }
 
-export const publicOrder = o => ({ orderId: o.id, productId: o.product_id, title: o.product_title, amount: o.amount, refunded: o.refunded, status: o.status, paymentId: o.payment_id, error: o.status === "failed" ? o.error : "", createdAt: o.created_at, paidAt: o.paid_at });
+export const publicOrder = o => ({ orderId: o.id, productId: o.product_id, title: o.product_title, amount: o.amount, refunded: o.refunded, status: o.status, paymentId: o.payment_id, error: o.status === "failed" ? o.error : "", createdAt: o.created_at, paidAt: o.paid_at, invoiceNo: invoiceNo(o), method: o.method, name: o.name, email: o.email, phone: o.phone });
 
 async function byToken(env, id, token) {
   const t = await open(env, "order", token);

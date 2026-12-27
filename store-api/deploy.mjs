@@ -17,6 +17,12 @@ const db = () => list(["d1", "list", "--json"]).find(x => x.name === NAME);
 const kv = () => list(["kv", "namespace", "list"]).find(x => x.title === NAME + "-files");
 if (!db()) run(["d1", "create", NAME, "--location", "apac"]);
 if (!kv()) run(["kv", "namespace", "create", NAME + "-files"]);
+// With a Resend key, emails come from store@bakersbridge.in. Without one they come from the Gmail address.
+if ((E.RESEND_API_KEY || "").trim()) {
+  Object.assign(config.vars, { SMTP_HOST: "smtp.resend.com", MAIL_FROM: "store@bakersbridge.in", MAIL_REPLY_TO: E.SMTP_USER });
+  Object.assign(E, { SMTP_USER: "resend", SMTP_PASSWORD: E.RESEND_API_KEY });
+}
+console.log("Emails are sent from: " + (config.vars.MAIL_FROM || E.SMTP_USER));
 config.d1_databases[0].database_id = db().uuid; config.kv_namespaces[0].id = kv().id;
 writeFileSync(CONFIG, JSON.stringify(config, null, 2));
 

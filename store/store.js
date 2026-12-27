@@ -44,6 +44,40 @@
     });
   }
 
+  /* ---------- invoice and WhatsApp ---------- */
+  var extras = function (o) { return o.invoiceNo ? '<button type="button" class="btn dk" data-x="inv">Download invoice</button><button type="button" class="btn wa" data-x="wa">' + (o.status === "paid" ? "Send file + invoice to WhatsApp" : "Send invoice to WhatsApp") + "</button>" : ""; };
+  /* On a phone the file and the invoice go into WhatsApp as real attachments. Elsewhere WhatsApp opens with the bill and the link written out. */
+  function wire(box, o, key, say) {
+    var inv = $("[data-x=inv]", box), wa = $("[data-x=wa]", box), files = null; if (!inv) return;
+    var phone = window.matchMedia("(pointer: coarse)").matches && navigator.canShare;
+    var link = location.origin + "/store/purchases/" + (key.token && o.status === "paid" ? "#order=" + key.token : "");
+    var chat = function () { location.href = BBInvoice.whatsapp(o, link); };
+    var share = function () {
+      return navigator.share({ files: files, title: "Invoice " + o.invoiceNo }).catch(function (e) {
+        if (e.name === "AbortError") return;
+        if (e.name === "NotAllowedError" && !files.asked) { files.asked = true; return "again"; }   // the phone wants a fresh tap after a slow download
+        chat();
+      });
+    };
+    inv.onclick = function () { busy(inv, "Preparing…", function () { return BBInvoice.save(o).then(function () { say(""); }, function () { say("The invoice could not be made. Please reload the page and try again."); }); }); };
+    wa.onclick = function () {
+      say("");
+      if (!phone) { window.open(BBInvoice.whatsapp(o, link), "_blank", "noopener"); return; }
+      var next = "";
+      busy(wa, "Preparing…", function () {
+        var got = files ? Promise.resolve() : Promise.all([BBInvoice.pdf(o), o.status === "paid" ? fileOf(o, key) : null]).then(function (f) { files = f.filter(Boolean).reverse(); if (!navigator.canShare({ files: files })) files = null; });
+        return got.then(function () { return files ? share() : chat(); }).then(function (r) { if (r === "again") next = "Ready. Tap to open WhatsApp"; }, function (e) { say(e.message || "This did not work. Please try again."); });
+      }).then(function () { if (next) wa.textContent = next; });
+    };
+  }
+  function fileOf(o, key) {
+    return call("/orders/" + o.orderId + "/download", key).then(function (r) { return fetch(r.url); }).then(function (r) {
+      if (!r.ok) throw { message: "The file could not be prepared. Please use the Download button." };
+      var name = /filename\*=UTF-8''([^;]+)/.exec(r.headers.get("Content-Disposition") || "") || [0, ""];
+      return r.blob().then(function (b) { return new File([b], decodeURIComponent(name[1]) || "download", { type: b.type }); });
+    });
+  }
+
   /* ---------- the list ---------- */
   function list() {
     out.innerHTML = '<p class="st-wait" role="status">Loading the store…</p>';
@@ -103,30 +137,31 @@
     d.innerHTML = '<button type="button" class="st-x" aria-label="Close">×</button><h2 id="buyH">Your details</h2><p class="sum"><span>' + esc(P.title) + "</span><b>" + rupees(P.price) + '</b></p><form class="st-f" novalidate>'
       + '<div><label for="bn">Your name</label><input id="bn" autocomplete="name" maxlength="80" aria-describedby="bnE" value="' + esc(last.name) + '"><p class="fe" id="bnE" role="alert"></p></div>'
       + '<div><label for="be">Email address</label><input id="be" type="email" inputmode="email" autocomplete="email" maxlength="120" aria-describedby="beH beE" value="' + esc(last.email) + '"><p class="h" id="beH">We send your download link here. Please check the spelling.</p><p class="fe" id="beE" role="alert"></p></div>'
+      + '<div><label for="bp">WhatsApp number <span class="opt">(optional)</span></label><input id="bp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" aria-describedby="bpH bpE" value="' + esc(last.phone) + '"><p class="h" id="bpH">For your invoice and download link on WhatsApp.</p><p class="fe" id="bpE" role="alert"></p></div>'
       + '<p class="fe" id="bE" role="alert" style="margin:0 0 14px"></p><button class="btn big" type="submit">Pay ' + rupees(P.price) + '</button><p class="h">By paying you agree to our <a class="st-lk" href="/#terms" target="_blank">terms</a> and <a class="st-lk" href="/store/#refunds" target="_blank">refund rules</a>.</p></form>';
     $(".st-x", d).onclick = function () { d.close(); };
     d.showModal(); if (!last.name) $("#bn").focus();
     loadCheckout().catch(function () {});
     $("form", d).onsubmit = function (e) {
       e.preventDefault();
-      var name = $("#bn").value.trim(), email = $("#be").value.trim(), b = $("button[type=submit]", d);
+      var name = $("#bn").value.trim(), email = $("#be").value.trim(), phone = $("#bp").value.trim(), b = $("button[type=submit]", d);
       var set = function (id, m) { $("#" + id + "E").textContent = m; var i = $("#" + id); if (i) i.setAttribute("aria-invalid", String(!!m)); };
-      set("bn", name.length < 2 ? "Please enter your name." : ""); set("be", /^\S+@\S+\.\S{2,}$/.test(email) ? "" : "Please check your email address."); $("#bE").textContent = "";
+      set("bn", name.length < 2 ? "Please enter your name." : ""); set("be", /^\S+@\S+\.\S{2,}$/.test(email) ? "" : "Please check your email address."); set("bp", !phone || /^[+\d][\d\s().-]{8,19}$/.test(phone) ? "" : "Please check this number, or leave it empty."); $("#bE").textContent = "";
       var bad = $("[aria-invalid=true]", d); if (bad) { bad.focus(); return; }
-      try { localStorage.setItem("bb.buyer", JSON.stringify({ name: name, email: email })); } catch (x) {}
+      try { localStorage.setItem("bb.buyer", JSON.stringify({ name: name, email: email, phone: phone })); } catch (x) {}
       busy(b, "Opening payment…", function () {
-        return loadCheckout().then(function () { return call("/orders", { productId: P.id, name: name, email: email, price: P.price }); }).then(function (o) {
-          mem.add({ id: o.orderId, token: o.token, productId: P.id }); d.close(); checkout(o, name, email);
-        }).catch(function (e) { if (e.code === "name") set("bn", e.message); else if (e.code === "email") set("be", e.message); else $("#bE").textContent = e.message; });
+        return loadCheckout().then(function () { return call("/orders", { productId: P.id, name: name, email: email, phone: phone, price: P.price }); }).then(function (o) {
+          mem.add({ id: o.orderId, token: o.token, productId: P.id }); d.close(); checkout(o, name, email, phone);
+        }).catch(function (e) { if (e.code === "name") set("bn", e.message); else if (e.code === "email") set("be", e.message); else if (e.code === "phone") set("bp", e.message); else $("#bE").textContent = e.message; });
       });
     };
   }
 
-  function checkout(o, name, email) {
+  function checkout(o, name, email, phone) {
     say("", ""); paying = false; var lastError = "";
     var rz = new window.Razorpay({
       key: o.keyId, order_id: o.orderId, amount: o.amount, currency: o.currency, name: "Baker’s Bridge", description: o.title, image: "https://www.bakersbridge.in/images/brand-logo.jpg",
-      prefill: { name: name, email: email }, theme: { color: "#735B25" },
+      prefill: { name: name, email: email, contact: phone }, theme: { color: "#735B25" },
       handler: function (r) { paying = true; confirmPay(o, r); },
       modal: { ondismiss: function () { if (!paying) closed(o, lastError); } }
     });
@@ -160,8 +195,11 @@
   }
   function paid(o, token, again) {
     $("#box").hidden = true;
-    say("ok", "<h2>" + (again ? "You own this" : "Payment successful") + "</h2><p>" + (again ? "Bought on " + when(o.paidAt) + "." : "Thank you. We have also emailed you the download link. If you cannot see it, look in your spam folder and press “Not spam”.") + "</p><p>Transaction ID: <b>" + esc(o.paymentId) + '</b></p><button type="button" class="btn big" id="dl">Download</button><p class="fe" id="dlE" role="alert" style="color:#8A3B12;font-weight:600;margin:8px 0 0"></p><p style="margin:12px 0 0"><a class="st-lk" href="/store/purchases/">See all my purchases</a></p>');
-    $("#dl").onclick = function (e) { download(e.currentTarget, o.orderId, { token: token }, function (m) { $("#dlE").textContent = m; }); };
+    say("ok", "<h2>" + (again ? "You own this" : "Payment successful") + "</h2><p>" + (again ? "Bought on " + when(o.paidAt) + "." : "Thank you. We have also emailed you the download link. If you cannot see it, look in your spam folder and press “Not spam”.") + "</p><p>Transaction ID: <b>" + esc(o.paymentId) + '</b></p><div class="st-acts"><button type="button" class="btn big" id="dl">Download file</button>' + extras(o) + '</div><p class="fe" id="dlE" role="alert"></p>' + (o.invoiceNo ? '<button type="button" class="st-inv" id="inv" aria-label="Download invoice ' + esc(o.invoiceNo) + '"></button>' : "") + '<p style="margin:12px 0 0"><a class="st-lk" href="/store/purchases/">See all my purchases</a></p>');
+    var err = function (m) { $("#dlE").textContent = m; };
+    $("#dl").onclick = function (e) { download(e.currentTarget, o.orderId, { token: token }, err); };
+    wire($("#state"), o, { token: token }, err);
+    if (o.invoiceNo) BBInvoice.draw(o).then(function (cv) { $("#inv").appendChild(cv); $("#inv").onclick = function () { $("#state [data-x=inv]").click(); }; });
   }
 
   /* ---------- My Purchases ---------- */
@@ -189,11 +227,15 @@
         + (who ? '<p class="st-who"><span>Showing purchases for <b>' + esc(who) + '</b></span><button type="button" class="st-lk" id="bye">Sign out</button></p>' : "")
         + (all.length ? '<div class="st-list">' + all.map(function (r) {
           var o = r.o, ok = o.status === "paid";
-          return '<article class="st-ord" data-id="' + esc(o.orderId) + '"><h2>' + esc(o.title) + "</h2>" + (ok ? '<button type="button" class="btn dk">Download<span class="sr"> ' + esc(o.title) + "</span></button>" : "<span></span>")
-            + "<dl><div><dt>Amount</dt><dd>" + rupees(o.amount) + "</dd></div><div><dt>Date</dt><dd>" + when(o.paidAt) + "</dd></div><div><dt>Transaction ID</dt><dd>" + esc(o.paymentId) + "</dd></div><div><dt>Payment</dt><dd>" + (ok ? (o.refunded ? "Paid, " + rupees(o.refunded) + " refunded" : "Paid") : "Refunded") + '</dd></div></dl><p class="fe" role="alert" style="color:#8A3B12;font-weight:600;margin:0;grid-column:1/-1" hidden></p></article>';
+          return '<article class="st-ord" data-id="' + esc(o.orderId) + '"><h2>' + esc(o.title) + "</h2>" + (ok ? '<button type="button" class="btn dk" data-x="dl">Download<span class="sr"> ' + esc(o.title) + "</span></button>" : "<span></span>")
+            + "<dl><div><dt>Amount</dt><dd>" + rupees(o.amount) + "</dd></div><div><dt>Date</dt><dd>" + when(o.paidAt) + "</dd></div><div><dt>Transaction ID</dt><dd>" + esc(o.paymentId) + "</dd></div><div><dt>Payment</dt><dd>" + (ok ? (o.refunded ? "Paid, " + rupees(o.refunded) + " refunded" : "Paid") : "Refunded") + '</dd></div></dl><div class="st-acts">' + extras(o).replace("btn dk", "btn ln") + '</div><p class="fe" role="alert"></p></article>';
         }).join("") + "</div>" : who ? '<div class="empty"><h3>No purchases yet</h3><p>Guides and templates you buy will appear here.</p><a class="btn dk" href="/store/">Open the Digital Store</a></div>' : "")
         + (who ? "" : '<form class="st-login st-f" id="lg" novalidate><h2>' + (all.length ? "Bought with another device?" : "Find your purchases") + '</h2><p>Enter the email address you used when you paid. We will send you a link that opens your purchases. No password needed.</p><div><label for="le">Email address</label><input id="le" type="email" inputmode="email" autocomplete="email" maxlength="120" aria-describedby="leE"><p class="fe" id="leE" role="alert"></p></div><button class="btn big" type="submit">Email me a link</button></form>');
-      [].forEach.call(out.querySelectorAll(".st-ord button"), function (b) { var c = b.closest(".st-ord"), m = $(".fe", c); b.onclick = function () { download(b, c.getAttribute("data-id"), rows[c.getAttribute("data-id")].key, function (t) { m.textContent = t; m.hidden = !t; }); }; });
+      [].forEach.call(out.querySelectorAll(".st-ord"), function (c) {
+        var r = rows[c.getAttribute("data-id")], b = $("[data-x=dl]", c), say = function (t) { $(".fe", c).textContent = t; };
+        if (b) b.onclick = function () { download(b, r.o.orderId, r.key, say); };
+        wire(c, r.o, r.key, say);
+      });
       // Signing out on a shared computer must also clear the purchases this browser remembers.
       var bye = $("#bye"); if (bye) bye.onclick = function () { mem.session(""); mem.save([]); try { localStorage.removeItem("bb.buyer"); } catch (e) {} draw("You are signed out."); };
       var f = $("#lg"); if (f) f.onsubmit = function (e) {

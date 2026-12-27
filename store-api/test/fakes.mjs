@@ -49,7 +49,7 @@ export async function world({ port = 8799, origins = "https://www.bakersbridge.i
   const state = mkdtempSync(join(tmpdir(), "bb-store-")), env = { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" };
   execFileSync(wrangler, ["d1", "migrations", "apply", "DB", "--local", "--persist-to", state], { cwd: dir, env, stdio: "pipe" });
   const v = { SITE_URL: site, ALLOWED_ORIGINS: origins, RAZORPAY_API: `http://127.0.0.1:${fakePort}`, FIRESTORE_API: `http://127.0.0.1:${fakePort}`, SMTP_HOST: "127.0.0.1", SMTP_PORT: String(smtpPort), SMTP_TLS: "off",
-    SMTP_USER: "shop@example.com", SMTP_PASSWORD: "mailpass", RAZORPAY_KEY_ID: KEYS.id, RAZORPAY_KEY_SECRET: KEYS.secret, RAZORPAY_WEBHOOK_SECRET: KEYS.hook, TOKEN_SECRET: KEYS.token, ...vars };
+    SMTP_USER: "login", MAIL_FROM: "store@example.com", MAIL_REPLY_TO: "help@example.com", SMTP_PASSWORD: "mailpass", RAZORPAY_KEY_ID: KEYS.id, RAZORPAY_KEY_SECRET: KEYS.secret, RAZORPAY_WEBHOOK_SECRET: KEYS.hook, TOKEN_SECRET: KEYS.token, ...vars };
   const child = spawn(wrangler, ["dev", "--port", String(port), "--ip", "127.0.0.1", "--inspector-port", "0", "--test-scheduled", "--persist-to", state, "--show-interactive-dev-session=false", ...Object.entries(v).flatMap(([k, x]) => ["--var", `${k}:${x}`])], { cwd: dir, env, stdio: ["ignore", "pipe", "pipe"], detached: true });
   let log = ""; child.stdout.on("data", d => log += d); child.stderr.on("data", d => log += d);
   const url = `http://127.0.0.1:${port}`;
@@ -79,7 +79,7 @@ export async function world({ port = 8799, origins = "https://www.bakersbridge.i
 function readMail(raw, envelope) {
   const parts = [...raw.matchAll(/Content-Type: text\/(plain|html)[^]*?\r\n\r\n([^]*?)\r\n--/g)].map(m => [m[1], Buffer.from(m[2], "base64").toString()]);
   const subject = [...(/^Subject: ([^]*?)\r\n(?! )/m.exec(raw) || [, ""])[1].matchAll(/=\?UTF-8\?B\?(.*?)\?=/g)].map(m => Buffer.from(m[1], "base64").toString()).join("");
-  return { to: envelope.rcptTo[0].address, subject, raw, ...Object.fromEntries(parts) };
+  return { from: envelope.mailFrom.address, to: envelope.rcptTo[0].address, subject, raw, ...Object.fromEntries(parts) };
 }
 
 export async function addProduct(w, { file, name = "guide.pdf", publish = true, token = idToken("ownerownerowner"), ...over } = {}) {

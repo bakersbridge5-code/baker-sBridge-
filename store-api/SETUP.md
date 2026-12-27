@@ -12,6 +12,7 @@ All keys go in one place: GitHub repository > Settings > Secrets and variables >
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay Dashboard > Account & Settings > API Keys. Start in **Test Mode** |
 | `RAZORPAY_WEBHOOK_SECRET` | Make up a long random password. The same one goes in step 3 |
 | `SMTP_PASSWORD` | For bakersbridge5@gmail.com: Google Account > Security > 2-Step Verification (must be on) > App passwords. Not the normal Gmail password |
+| `RESEND_API_KEY` | Optional. From resend.com (free: 100 emails a day), after bakersbridge.in is verified there. Emails then come from store@bakersbridge.in, which keeps them out of spam better. Delete it to go back to Gmail |
 
 ## 2. Deploy
 
@@ -31,7 +32,7 @@ Test a purchase in Test Mode first. Then replace the two Razorpay keys with the 
 
 ## Good to know
 
-- Free limits: 1 GB of files in total (100 MB each) and 100,000 visits to the server a day. Gmail allows about 500 emails a day.
+- Free limits: 1 GB of files in total (100 MB each) and 100,000 visits to the server a day. Gmail allows about 500 emails a day, Resend 100.
 - Refunds are made in the Razorpay Dashboard. The store notices them by itself.
 - Changing `TOKEN_SECRET` in Cloudflare breaks every download link already emailed. Buyers can still get a new one from My Purchases.
 - `npm test` runs the payment tests. `node test/try-it.mjs` runs the whole store on your computer with pretend payments.

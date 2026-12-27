@@ -51,5 +51,13 @@ export const clean = (s, max) => String(s ?? "").replace(/[\u0000-\u0008\u000b-\
 export const oneLine = (s, max) => clean(s, max).replace(/\s+/g, " ");
 export const tidyEmail = s => String(s ?? "").trim().toLowerCase();
 export const emailOk = s => s.length <= 120 && /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(s);
+/* A phone number as WhatsApp wants it: digits with the country code. "" when none was given, null when it cannot be right. */
+export function tidyPhone(s) {
+  const t = String(s ?? "").trim(), d = t.replace(/[\s().-]/g, "");
+  if (!d) return "";
+  const m = /^(?:\+?91|0)?([6-9]\d{9})$/.exec(d); if (m) return "91" + m[1];
+  return /^\+[1-9]\d{7,14}$/.test(d) && !d.startsWith("+91") ? d.slice(1) : null;
+}
+export const invoiceNo = o => o.invoice_seq ? `${o.mode === "live" ? "BB" : "TEST"}/${o.invoice_fy}/${String(o.invoice_seq).padStart(4, "0")}` : "";
 export const rupees = paise => "₹" + (paise / 100).toLocaleString("en-IN", { minimumFractionDigits: paise % 100 ? 2 : 0, maximumFractionDigits: 2 });
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
