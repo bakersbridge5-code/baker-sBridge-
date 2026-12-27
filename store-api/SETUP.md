@@ -9,7 +9,6 @@ All keys go in one place: GitHub repository > Settings > Secrets and variables >
 | Secret name | Where it comes from |
 | --- | --- |
 | `CLOUDFLARE_API_TOKEN` | Cloudflare: sign up free, open **Workers & Pages** once (this creates your workers.dev address), then My Profile > API Tokens > Create Token > Custom token, with Account permissions **Workers Scripts: Edit**, **Workers KV Storage: Edit** and **D1: Edit** |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare > Workers & Pages, on the right side |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay Dashboard > Account & Settings > API Keys. Start in **Test Mode** |
 | `RAZORPAY_WEBHOOK_SECRET` | Make up a long random password. The same one goes in step 3 |
 | `SMTP_USER` | The Gmail address that sends the download emails |
