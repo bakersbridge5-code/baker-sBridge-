@@ -50,6 +50,7 @@ async function route(request, env, ctx) {
     if (seg[1] === "uploads" && seg[3] === "finish" && m === "POST") return json(await F.finishUpload(env, seg[2]));
     if (seg[1] === "uploads" && /^\d{1,2}$/.test(seg[3] || "") && m === "PUT") return json(await F.putPart(env, seg[2], Number(seg[3]), request));
     if (seg[1] === "orders" && seg[3] === "check" && m === "POST") return json(await A.checkOrder(env, seg[2], ctx));
+    if (seg[1] === "orders" && seg[3] === "link" && m === "POST") return json(await A.buyerLink(env, seg[2]));
     if (seg[1] === "orders" && seg[3] === "email" && m === "POST") return json(await A.resendEmail(env, seg[2]));
   }
   throw new Oops(404, "not_found", "Not found.");
@@ -77,7 +78,7 @@ export default {
     h.set("Cache-Control", "no-store"); h.set("X-Content-Type-Options", "nosniff"); h.set("Referrer-Policy", "no-referrer"); h.set("X-Robots-Tag", "noindex"); h.append("Vary", "Origin");
     if (known) {
       h.set("Access-Control-Allow-Origin", origin);
-      h.set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE"); h.set("Access-Control-Allow-Headers", "Authorization, Content-Type"); h.set("Access-Control-Max-Age", "86400");
+      h.set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE"); h.set("Access-Control-Allow-Headers", "Authorization, Content-Type"); h.set("Access-Control-Expose-Headers", "Content-Disposition"); h.set("Access-Control-Max-Age", "86400");
     }
     return res;
   },

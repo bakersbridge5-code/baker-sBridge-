@@ -156,6 +156,23 @@ test("admin: replacing the file, unpublishing and deleting never take a file awa
   assert.equal((await w.call("DELETE", "/admin/products/" + u.id, undefined, { token: OWNER })).body.kept, false);
 });
 
+test("invoice numbers: one per paid order, in sequence, never for unpaid ones", async () => {
+  const no = async o => (await status(o)).body.invoiceNo, seq = x => Number(/^TEST\/\d\d-\d\d\/(\d{4})$/.exec(x)[1]);
+  const a = await buy(), b = await buy(), c = await buy(); assert.equal(await no(c), "");
+  await Promise.all([a, b].map(o => { const p = w.pay(o.orderId); return Promise.all([verify(o, p), verify(o, p)]); }));
+  const got = [seq(await no(a)), seq(await no(b))].sort((x, y) => x - y); assert.equal(got[1], got[0] + 1);
+  await status(a); assert.ok(got.includes(seq(await no(a)))); const [m] = await w.mailsFor(a.email, 1); assert.ok(m.plain.includes("Invoice: " + await no(a)));
+});
+
+test("WhatsApp number: optional, tidied, checked, and only the owner gets the buyer's link", async () => {
+  const send = phone => w.call("POST", "/orders", { productId: guide.id, name: "Asha", email: "wa@example.com", phone });
+  for (const [typed, kept] of [["98765 43210", "919876543210"], ["+91 98765-43210", "919876543210"], ["09876543210", "919876543210"], ["+44 7911 123456", "447911123456"], ["", ""]]) { const r = await send(typed); assert.equal(r.status, 200, typed); assert.equal((await adminOrder(r.body)).phone, kept); }
+  for (const x of ["12345", "9876543210&text=hi", "+91 12345 67890", "<b>9876543210</b>"]) assert.equal((await send(x)).body.error, "phone", x);
+  const o = await buy(), path = `/admin/orders/${o.orderId}/link`; assert.equal((await w.call("POST", path, {}, { token: OWNER })).status, 400);
+  await verify(o, w.pay(o.orderId)); assert.equal((await w.call("POST", path, {})).status, 401);
+  const token = /#order=(.+)$/.exec((await w.call("POST", path, {}, { token: OWNER })).body.link)[1]; assert.equal((await link(o, { token })).status, 200);
+});
+
 test("admin is closed to everyone but an active owner", async () => {
   for (const [token, want] of [[undefined, 401], ["a.b.c", 401], [idToken("ownerownerowner").replace("good", "forged"), 401], [idToken("editoreditored"), 403], [idToken("offoffoffoff"), 403], [idToken("strangerstranger"), 403]])
     for (const [m, p] of [["GET", "/admin/orders"], ["GET", "/admin/overview"], ["POST", "/admin/products"], ["DELETE", "/admin/products/" + guide.id]]) assert.equal((await w.call(m, p, m === "POST" ? {} : undefined, { token })).status, want, `${m} ${p}`);

@@ -128,7 +128,7 @@ async function upload(id, file, say) {
 }
 
 /* ---------- purchases ---------- */
-const found = o => { const s = D.q.trim().toLowerCase(); return (!D.st || o.status === D.st) && (!s || [o.name, o.email, o.product, o.paymentId, o.id].join(" ").toLowerCase().includes(s)); };
+const found = o => { const s = D.q.trim().toLowerCase(); return (!D.st || o.status === D.st) && (!s || [o.name, o.email, o.phone, o.invoiceNo, o.product, o.paymentId, o.id].join(" ").toLowerCase().includes(s)); };
 function drawOrders(el) {
   const box = $("#dgBox", el);
   box.onclick = null;
@@ -137,10 +137,10 @@ function drawOrders(el) {
   const rows = () => {
     const list = D.orders.filter(found);
     $("#dgRows", box).innerHTML = `<p class="count" aria-live="polite">${list.length} of ${D.orders.length}${D.next ? " loaded" : ""}</p>${list.length ? `<div class="tablewrap cs"><table class="tbl"><thead><tr><th>Date</th><th>Customer</th><th>Product</th><th>Amount</th><th>Payment</th><th>Transaction ID</th><th></th></tr></thead><tbody>${list.map(o => `<tr data-id="${esc(o.id)}">
-      <td>${esc(fmtDateTime(o.paidAt || o.createdAt))}</td><td><b>${esc(o.name)}</b><br><small>${esc(o.email)}</small></td><td>${esc(o.product)}</td><td>${rupees(o.amount)}${o.refunded ? `<br><small>${rupees(o.refunded)} refunded</small>` : ""}</td>
+      <td>${esc(fmtDateTime(o.paidAt || o.createdAt))}</td><td><b>${esc(o.name)}</b><br><small>${esc(o.email)}${o.phone ? "<br>+" + esc(o.phone) : ""}</small></td><td>${esc(o.product)}</td><td>${rupees(o.amount)}${o.refunded ? `<br><small>${rupees(o.refunded)} refunded</small>` : ""}</td>
       <td>${chip(...ORDER[o.status])}${o.method ? ` <small>${esc(o.method.toUpperCase())}</small>` : ""}${o.error ? `<br><small>${esc(o.error)}</small>` : ""}${o.status === "paid" ? `<br><small>${MAIL[o.emailStatus] || "Email waiting"} · ${o.downloads} download${o.downloads === 1 ? "" : "s"}</small>` : ""}</td>
-      <td><code>${esc(o.paymentId || "—")}</code><br><small>${esc(o.id)}</small></td>
-      <td class="tact">${o.status === "paid" ? `<button type="button" class="btn ghost sm" data-act="email">Resend email</button>` : o.status === "refunded" ? "" : `<button type="button" class="btn ghost sm" data-act="check">Check with Razorpay</button>`}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty cs"><h3>No purchases match</h3><p>Try a different search or clear the filter.</p></div>`}
+      <td><code>${esc(o.paymentId || "—")}</code><br><small>${esc(o.id)}${o.invoiceNo ? "<br>Invoice " + esc(o.invoiceNo) : ""}</small></td>
+      <td class="tact">${o.invoiceNo ? `<button type="button" class="btn ghost sm" data-act="invoice">Invoice</button> ` : ""}${o.status === "paid" ? `<button type="button" class="btn ghost sm" data-act="wa">WhatsApp</button> <button type="button" class="btn ghost sm" data-act="email">Resend email</button>` : o.status === "refunded" ? "" : `<button type="button" class="btn ghost sm" data-act="check">Check with Razorpay</button>`}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty cs"><h3>No purchases match</h3><p>Try a different search or clear the filter.</p></div>`}
       ${D.next ? `<div class="actions"><button type="button" class="btn ghost" data-act="more">Load older purchases</button></div>` : ""}`;
   };
   rows();
@@ -149,24 +149,35 @@ function drawOrders(el) {
   $("#dgCsv", box).onclick = e => busy(e.currentTarget, async () => { try { while (D.next) await more(); rows(); csv(D.orders.filter(found)); } catch (x) { bad(x); } }, "Preparing…");
   $("#dgRows", box).onclick = async e => {
     const b = e.target.closest("[data-act]"); if (!b) return;
+    const tab = b.dataset.act === "wa" ? window.open("", "_blank") : null;   // opened now, because browsers block a window that opens later
     await busy(b, async () => {
       try {
+        if (b.dataset.act === "invoice" || b.dataset.act === "wa") {
+          const o = D.orders.find(x => x.id === b.closest("[data-id]").dataset.id), bill = { ...o, orderId: o.id, title: o.product };
+          await invoiceTools();
+          if (b.dataset.act === "invoice") { await window.BBInvoice.save(bill); return; }
+          const { link } = await call("POST", `/admin/orders/${o.id}/link`, {}), url = window.BBInvoice.whatsapp(bill, link);
+          if (tab) { tab.opener = null; tab.location.href = url; } else location.href = url;
+          return;
+        }
         if (b.dataset.act === "more") { await more(); rows(); return; }
         const id = b.closest("[data-id]").dataset.id, o = await call("POST", `/admin/orders/${id}/${b.dataset.act}`, {});
         const was = D.orders.findIndex(x => x.id === id), changed = D.orders[was].status !== o.status; D.orders[was] = o;
         toast(b.dataset.act === "email" ? "Email sent to " + o.email + "." : o.status === "paid" ? "Razorpay says this was paid. The customer now has the file." : "Razorpay has no successful payment for this order.");
         if (changed) digitalPage(el); else rows();
-      } catch (x) { bad(x); }
+      } catch (x) { if (tab) tab.close(); bad(x); }
     });
   };
 }
+/* The same invoice drawing that customers get. */
+const invoiceTools = () => window.BBInvoice ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "/store/invoice.js"; s.onload = ok; s.onerror = () => { s.remove(); no(new Error("The invoice could not load. Check your internet connection and try again.")); }; document.head.appendChild(s); });
 
 function csv(list) {
   // A name typed by a customer must never run as a formula when the file is opened in Excel.
   const cell = v => { let s = String(v ?? ""); if (typeof v !== "number" && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
   const day = ms => ms ? new Date(ms + 19800000).toISOString().slice(0, 16).replace("T", " ") : "";
-  const rows = [["Ordered (IST)", "Paid (IST)", "Customer", "Email", "Product", "Amount (INR)", "Refunded (INR)", "Status", "Method", "Transaction ID", "Order ID", "Downloads", "Reason if failed"],
-    ...list.map(o => [day(o.createdAt), day(o.paidAt), o.name, o.email, o.product, o.amount / 100, o.refunded / 100, ORDER[o.status][1], o.method, o.paymentId, o.id, o.downloads, o.error])];
+  const rows = [["Ordered (IST)", "Paid (IST)", "Invoice", "Customer", "Email", "WhatsApp", "Product", "Amount (INR)", "Refunded (INR)", "Status", "Method", "Transaction ID", "Order ID", "Downloads", "Reason if failed"],
+    ...list.map(o => [day(o.createdAt), day(o.paidAt), o.invoiceNo, o.name, o.email, o.phone, o.product, o.amount / 100, o.refunded / 100, ORDER[o.status][1], o.method, o.paymentId, o.id, o.downloads, o.error])];
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(cell).join(",")).join("\r\n")], { type: "text/csv" }));
   a.download = `digital-store-purchases-${day(Date.now()).slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   toast(`${list.length} purchase${list.length === 1 ? "" : "s"} exported.`);
