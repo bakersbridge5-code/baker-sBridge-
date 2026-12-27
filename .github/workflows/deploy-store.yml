@@ -44,5 +44,5 @@ jobs:
           RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
           RAZORPAY_KEY_SECRET: ${{ secrets.RAZORPAY_KEY_SECRET }}
           RAZORPAY_WEBHOOK_SECRET: ${{ secrets.RAZORPAY_WEBHOOK_SECRET }}
-          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_USER: bakersbridge5@gmail.com   # already public on the website
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}

@@ -11,8 +11,7 @@ All keys go in one place: GitHub repository > Settings > Secrets and variables >
 | `CLOUDFLARE_API_TOKEN` | Cloudflare: sign up free, open **Workers & Pages** once (this creates your workers.dev address), then My Profile > API Tokens > Create Token > Custom token, with Account permissions **Workers Scripts: Edit**, **Workers KV Storage: Edit** and **D1: Edit** |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay Dashboard > Account & Settings > API Keys. Start in **Test Mode** |
 | `RAZORPAY_WEBHOOK_SECRET` | Make up a long random password. The same one goes in step 3 |
-| `SMTP_USER` | The Gmail address that sends the download emails |
-| `SMTP_PASSWORD` | Google Account > Security > 2-Step Verification (must be on) > App passwords. Not the normal Gmail password |
+| `SMTP_PASSWORD` | For bakersbridge5@gmail.com: Google Account > Security > 2-Step Verification (must be on) > App passwords. Not the normal Gmail password |
 
 ## 2. Deploy
 
