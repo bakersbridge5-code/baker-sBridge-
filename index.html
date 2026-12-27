@@ -928,12 +928,26 @@ input,select,textarea{border-radius:4px}
   .mp{padding:16px}.pm-dl{grid-template-columns:1fr}#prof{padding:0}#prof .pd{border-radius:0;border:0}#prof .pgrid{grid-template-columns:1fr 1fr}.pm-h{padding:20px 64px 14px 16px}.pm-b{padding:16px}.pm-f{padding:12px 16px}#prof .pm-f .pwa{flex:1;justify-content:center}}
 @media(max-width:380px){.bgrid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.mp-arc,.mp-pin .mp-ring,.bkc,.vc2,.mm-p{animation:none!important}}
-#bakerGrid.bgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding:0;margin:0;overflow:visible;scroll-snap-type:none;grid-auto-rows:auto}
-#bakerGrid .bkc{flex:none;width:auto}
+/* home bakers carousel: every card shares one grid cell and is placed by --d, its distance from the centre card (set in the script) */
+.cx{--cw:400px;--st:80%;position:relative;display:grid;grid-template-columns:minmax(0,1fr);max-width:1180px;margin-inline:auto}
+#bakerGrid.bgrid{grid-area:1/1;display:grid;grid-template-columns:min(var(--cw),100%);grid-auto-rows:auto;justify-content:center;gap:0;margin:0;padding:12px 0 36px;overflow:hidden;overflow:clip;scroll-snap-type:none}
+.cx.many #bakerGrid{cursor:grab;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.cx.drag #bakerGrid,.cx.drag #bakerGrid *{cursor:grabbing}
+#bakerGrid .bkc{grid-area:1/1;width:auto;min-width:0;animation:none;transition:border-color .18s var(--ease),box-shadow .3s var(--ease);transform:translateX(calc(var(--d,0)*var(--st))) scale(var(--s,1));will-change:transform,opacity}
+#bakerGrid .bkc.on{border-color:var(--gold);box-shadow:0 14px 26px -14px rgba(21,21,19,.45)}
+#bakerGrid .bkc.far{pointer-events:none}
+#bakerGrid .bkerr{grid-area:1/1}
+.cx-b{grid-area:1/1;align-self:center;z-index:2;margin-bottom:24px;width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid var(--ch);background:var(--ch);color:var(--gold);cursor:pointer;transition:background .18s var(--ease),color .18s var(--ease),opacity .18s var(--ease)}
+.cx-p{justify-self:start}.cx-n{justify-self:end}
+.cx-b svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cx-b:hover{background:var(--gold);color:var(--tiv)}.cx-b[aria-disabled="true"]{opacity:.35;cursor:default}
+.cx-c{grid-row:2;justify-self:center;margin:0;color:var(--tmi);font:600 14px/20px Manrope,sans-serif;font-variant-numeric:tabular-nums}
+.cx:not(.many) .cx-b,.cx:not(.many) .cx-c{display:none}
 .ftc{grid-template-columns:200px 1fr}
-@media(max-width:1100px){#bakerGrid.bgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:860px){#bakerGrid.bgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:767px){#bakerGrid.bgrid{grid-template-columns:1fr;gap:16px}.bkc{padding:16px}.bk-h{flex-direction:row}.bk-h h3{font-size:20px;line-height:28px}.bk-f{flex-direction:row}.bk-wa,.bk-vp{flex:1}.ftc{grid-template-columns:1fr}}
+@media(max-width:1023px){.cx{--cw:380px}}
+@media(max-width:767px){.cx{--cw:min(80vw,360px);--st:95%;margin-inline:-16px}.cx.many #bakerGrid{-webkit-mask-image:none;mask-image:none}
+  .cx-b{grid-area:2/1;margin-bottom:0}.cx-p{justify-self:center;margin-right:140px}.cx-n{justify-self:center;margin-left:140px}.cx-c{grid-area:2/1;align-self:center;margin:0}
+  .bkc{padding:16px}.bk-h{flex-direction:row}.bk-h h3{font-size:20px;line-height:28px}.bk-f{flex-direction:row}.bk-wa,.bk-vp{flex:1}.ftc{grid-template-columns:1fr}}
 #mm.on{flex-direction:row}
 #prof .pm-f .btn{width:auto;min-height:44px}
 @media(max-width:767px){.pm-nm h2{font-size:24px;line-height:30px}}
@@ -1132,7 +1146,12 @@ html.bp-open,html.bp-open body{overflow:hidden}
     </div>
   <div class="bk-tools"><label class="bk-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="sr">Search home bakers</span><input id="bkq" type="search" placeholder="Baker, city or cake" autocomplete="off"></label><div class="chips" id="cChips" role="group" aria-label="Filter home bakers by city"></div></div>
   <p class="nf" id="nfBaker" role="status" hidden></p>
-  <div class="bgrid" id="bakerGrid" role="list" aria-label="Home bakers"></div>
+  <div class="cx" id="bkCx" role="group" aria-roledescription="carousel" aria-label="Home bakers">
+    <button type="button" class="cx-b cx-p" id="cxPrev" aria-label="Previous baker" aria-controls="bakerGrid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="bgrid" id="bakerGrid" role="list" aria-label="Home bakers"></div>
+    <button type="button" class="cx-b cx-n" id="cxNext" aria-label="Next baker" aria-controls="bakerGrid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <p class="cx-c" id="cxCount" aria-live="polite"></p>
+  </div>
   <div class="bempty" id="bkEmpty" hidden></div>
   <p class="fine">Ordering in the city? See all <a href="/home-bakers-chennai/">home bakers in Chennai</a> by area, with ordering tips. Bakers are listed by Baker’s Bridge. We don’t make, sell or deliver their products. Home baker? <a href="#" onclick="openJoin();return false">Apply to be listed</a> · <a href="#" onclick="openWhy();return false">Why list your bakery</a></p>
 </div></section>
@@ -1442,13 +1461,70 @@ function drawChips(){ const have = [...new Set(BAKERS.map(b => normCity(b.city))
 function markPins(){ document.querySelectorAll(".mp-pin").forEach(g => { g.classList.toggle("live", inCity(g.dataset.city).length > 0); g.classList.toggle("on", g.dataset.city === CITY); }); if ($("mapBadge")) $("mapBadge").textContent = CITY === "All" ? "All Cities" : CITY; }
 /* a list role only while there are list items in it (not for loading or error messages) */
 const asList = (el, on) => on ? el.setAttribute("role", "list") : el.removeAttribute("role");
+/* Home bakers carousel. pos is the centre position in cards and target is where it is heading; a spring moves pos to target.
+   With three or more bakers it goes round in a loop, with two it stops at each end, and with one there is nothing to slide. */
+const CX = (() => {
+  const box = $("bkCx"), grid = $("bakerGrid"), prev = $("cxPrev"), next = $("cxNext"), count = $("cxCount");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"), mod = (a, n) => ((a % n) + n) % n;
+  let cards = [], ids = "", n = 0, loop = false, pos = 0, target = 0, vel = 0, raf = 0, last = 0, drag = null, dragged = false;
+  const clamp = t => loop ? t : Math.max(0, Math.min(n - 1, t));
+  const offset = i => { const d = i - pos; return loop ? mod(d + n / 2, n) - n / 2 : d; };
+  function place(){ const at = n ? mod(Math.round(pos), n) : 0;
+    cards.forEach((c, i) => { const raw = offset(i), d = Math.max(-1.5, Math.min(1.5, raw)), a = Math.abs(d);
+      c.style.setProperty("--d", d.toFixed(4)); c.style.setProperty("--s", (1 - .14 * Math.min(a, 1)).toFixed(4));
+      c.style.opacity = (a <= .5 ? 1 : a <= 1 ? 1.45 - .9 * a : 1.1 * (1.5 - a)).toFixed(3); c.style.zIndex = 20 - Math.round(a * 10);
+      c.classList.toggle("on", n > 1 && i === at); c.classList.toggle("far", a > 1.25); }); }
+  function label(){ if (n < 2) { count.textContent = ""; return; }
+    const i = mod(target, n), t = `${i + 1} of ${n}`; if (count.textContent !== t) count.textContent = t;
+    prev.setAttribute("aria-disabled", String(!loop && target <= 0)); next.setAttribute("aria-disabled", String(!loop && target >= n - 1)); }
+  function step(now){ const dt = Math.min(.032, Math.max(.001, (now - last) / 1000)); last = now;
+    vel += (110 * (target - pos) - 21 * vel) * dt; pos += vel * dt;
+    if (Math.abs(target - pos) < .001 && Math.abs(vel) < .01) { pos = target; vel = 0; raf = 0; } else raf = requestAnimationFrame(step);
+    place(); }
+  function go(t){ if (n < 2) return; target = clamp(t); label();
+    if (calm.matches) { cancelAnimationFrame(raf); raf = 0; pos = target; vel = 0; place(); }
+    else if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } }
+  const goCard = i => { const from = mod(target, n); let d = i - from; if (loop) d = mod(d + Math.floor(n / 2), n) - Math.floor(n / 2); go(target + d); };
+  prev.addEventListener("click", () => go(target - 1)); next.addEventListener("click", () => go(target + 1));
+  box.addEventListener("keydown", e => { if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || n < 2 || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+    e.preventDefault(); if (grid.contains(document.activeElement)) next.focus({preventScroll: true}); go(target + (e.key === "ArrowRight" ? 1 : -1)); });
+  /* tabbing into a side card brings it to the centre */
+  grid.addEventListener("focusin", e => { const i = cards.indexOf(e.target.closest(".bkc")); if (i >= 0 && e.target.matches(":focus-visible")) goCard(i); });
+  /* swipe or drag; an up or down swipe still scrolls the page */
+  grid.addEventListener("pointerdown", e => { dragged = false; if (n < 2 || drag || !e.isPrimary || e.button) return;
+    drag = {id: e.pointerId, x: e.clientX, y: e.clientY, from: pos, base: target, on: false, lx: e.clientX, lt: e.timeStamp, v: 0}; });
+  addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.on) { if (e.pointerType === "mouse" && !e.buttons) { drag = null; return; }
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - drag.y)) return;
+      drag.on = dragged = true; drag.x = e.clientX; drag.from = pos; drag.w = cards[0].offsetWidth || 300; cancelAnimationFrame(raf); raf = 0; vel = 0; box.classList.add("drag");
+      try { grid.setPointerCapture(e.pointerId); } catch (err) {} }
+    const dt = e.timeStamp - drag.lt; if (dt > 0) { drag.v = .7 * (e.clientX - drag.lx) / dt + .3 * drag.v; drag.lx = e.clientX; drag.lt = e.timeStamp; }
+    const p = drag.from - (e.clientX - drag.x) / drag.w, c = clamp(p); pos = c + (p - c) * .3; place(); });
+  const drop = e => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (!d.on) return; box.classList.remove("drag");
+    const v = e.type === "pointercancel" || e.timeStamp - d.lt > 90 ? 0 : -d.v * 1000 / d.w;   /* cards per second */
+    let t = Math.round(pos + v * .18); if (t === d.base && Math.abs(pos - d.base) > .18) t += Math.sign(pos - d.base);
+    vel = Math.max(-8, Math.min(8, v)); go(t); };
+  addEventListener("pointerup", drop); addEventListener("pointercancel", drop);
+  grid.addEventListener("dragstart", e => e.preventDefault());
+  /* the end of a drag is not a tap, and a tap on a side card brings it to the centre instead of opening it */
+  box.addEventListener("click", e => { if (!grid.contains(e.target)) return;
+    if (dragged) { dragged = false; e.preventDefault(); e.stopPropagation(); return; }
+    const i = cards.indexOf(e.target.closest(".bkc")); if (i < 0 || n < 2 || !e.detail || i === mod(target, n)) return;
+    e.preventDefault(); e.stopPropagation(); goCard(i); }, true);
+  /* call after the cards are drawn; the same list drawn again keeps its place */
+  return () => { cards = [...grid.querySelectorAll(".bkc")]; n = cards.length; loop = n > 2; drag = null; box.classList.remove("drag");
+    const live = n > 0 && !!cards[0].dataset.id, key = cards.map(c => c.dataset.id).join("|");
+    if (key !== ids || !live) { cancelAnimationFrame(raf); raf = 0; pos = target = vel = 0; } else if (!raf) { pos = target; }
+    ids = key; box.classList.toggle("many", live && n > 1); place(); if (live) label(); else count.textContent = ""; };
+})();
 function renderBakers(){
   const grid = $("bakerGrid"), em = $("bkEmpty");
   grid.setAttribute("aria-busy", LOADING ? "true" : "false"); drawChips(); asList(grid, false);
-  if (LOADING) { em.hidden = true; grid.innerHTML = '<article class="bkc sk" aria-hidden="true"><div class="bk-im"></div><div class="bk-b"><i></i><i></i></div></article>'.repeat(4); return; }
-  if (LOADERR) { em.hidden = true; grid.innerHTML = OFFLINE ? '<div class="bkerr"><p>Baker profiles load from the live website, so they don’t appear when this page is opened from a file or a preview.</p></div>' : '<div class="bkerr"><p>We couldn’t load the baker list right now.</p><button type="button" class="btn ghost" onclick="loadBakers()">Try again</button></div>'; return; }
+  if (LOADING) { em.hidden = true; grid.innerHTML = '<article class="bkc sk" aria-hidden="true"><div class="bk-im"></div><div class="bk-b"><i></i><i></i></div></article>'.repeat(3); CX(); return; }
+  if (LOADERR) { em.hidden = true; grid.innerHTML = OFFLINE ? '<div class="bkerr"><p>Baker profiles load from the live website, so they don’t appear when this page is opened from a file or a preview.</p></div>' : '<div class="bkerr"><p>We couldn’t load the baker list right now.</p><button type="button" class="btn ghost" onclick="loadBakers()">Try again</button></div>'; CX(); return; }
   const list = [...shown()].sort(bkSort);
-  grid.innerHTML = list.map(bkCard).join(""); asList(grid, list.length > 0);
+  grid.innerHTML = list.map(bkCard).join(""); asList(grid, list.length > 0); CX();
   em.hidden = list.length > 0;
   if (!list.length && bkQ()) em.innerHTML = `<p><b>No home bakers match “${esc(bkQ())}”${CITY === "All" ? "" : " in " + esc(CITY)}.</b> Try another word, or choose All Cities.</p><div><button type="button" class="btn ghost" onclick="document.getElementById('bkq').value='';pickCity('All')">Clear search</button></div>`;
   else if (!list.length) em.innerHTML = `<p><b>No home bakers are listed in ${esc(CITY)} yet.</b> We’re onboarding bakers city by city.</p><div><button type="button" class="btn ghost" onclick="openSoon('find',CITY)">Notify me</button><button type="button" class="btn" onclick="openJoin(CITY)">List your bakery in ${esc(CITY)}</button></div>`;
