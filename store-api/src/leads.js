@@ -5,7 +5,7 @@ import { Oops, clean, limit, oneLine, open, sign, tidyPhone } from "./util.js";
 const KIND = ["whatsapp", "call", "form"], CUSTOMER = ["ordered", "talking", "no_order", "no_reply"], BAKER = ["ordered", "no_order"], ASK_DAYS = 60;
 const REF = /^BB-[A-HJ-NP-Z2-9]{6}$/, bad = (f, m) => new Oops(400, f, m);
 const rupees = v => { if (v === undefined || v === null || v === "") return 0; if (!Number.isInteger(v) || v < 0 || v > 1000000) throw bad("amount", "Enter the amount in rupees, for example 850."); return v; };
-const shape = l => ({ ref: l.ref, bakerId: l.baker_id, kind: l.kind, name: l.name, phone: l.phone, need: l.need, askedAt: l.asked_at, customerSays: l.customer_says, customerVia: l.customer_via, customerAt: l.customer_at, customerNote: l.customer_note, amount: l.amount, bakerSays: l.baker_says, note: l.note, createdAt: l.created_at });
+const shape = l => ({ ref: l.ref, bakerId: l.baker_id, kind: l.kind, name: l.name, phone: l.phone, need: l.need, askedAt: l.asked_at, customerSays: l.customer_says, customerVia: l.customer_via, customerAt: l.customer_at, customerNote: l.customer_note, amount: l.amount, bakerSays: l.baker_says, bakerAmount: l.baker_amount, note: l.note, createdAt: l.created_at });
 const one = async (env, ref) => await env.DB.prepare("SELECT * FROM leads WHERE ref = ?").bind(ref).first() || (() => { throw new Oops(404, "no_lead", "This enquiry was not found."); })();
 
 /* From the website. The page makes the reference itself, because WhatsApp has to open in the same tap. */
@@ -44,9 +44,9 @@ export async function list(env, before) {
 export async function update(env, ref, b) {
   const l = await one(env, ref), says = String(b.customerSays || ""), baker = String(b.bakerSays || "");
   if (says && !CUSTOMER.includes(says) || baker && !BAKER.includes(baker)) throw bad("answer", "Please choose one of the answers.");
-  const amount = says === "ordered" ? rupees(b.amount) : 0, changed = says !== l.customer_says || amount !== l.amount;
-  await env.DB.prepare("UPDATE leads SET customer_says = ?, customer_via = ?, customer_at = ?, amount = ?, baker_says = ?, note = ? WHERE ref = ?")
-    .bind(says, !says ? "" : changed ? "admin" : l.customer_via, !says ? 0 : changed ? Date.now() : l.customer_at, amount, baker, clean(b.note, 500), ref).run();
+  const amount = says === "ordered" ? rupees(b.amount) : 0, bakerAmount = baker === "ordered" ? rupees(b.bakerAmount) : 0, changed = says !== l.customer_says || amount !== l.amount;
+  await env.DB.prepare("UPDATE leads SET customer_says = ?, customer_via = ?, customer_at = ?, amount = ?, baker_says = ?, baker_amount = ?, note = ? WHERE ref = ?")
+    .bind(says, !says ? "" : changed ? "admin" : l.customer_via, !says ? 0 : changed ? Date.now() : l.customer_at, amount, baker, bakerAmount, clean(b.note, 500), ref).run();
   return shape(await one(env, ref));
 }
 export async function ask(env, ref, b) {

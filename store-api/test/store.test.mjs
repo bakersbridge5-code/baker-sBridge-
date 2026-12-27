@@ -212,6 +212,7 @@ test("a baker enquiry is recorded once, and the customer's answer shows next to 
   assert.equal((await w.call("POST", "/lead-check/answer", { token, answer: "ordered", amount: 850, note: "Lovely" })).status, 200);
   const r = (await w.call("PUT", "/admin/leads/BB-AAAAA2", { customerSays: "ordered", amount: 850, bakerSays: "no_order", note: "check" }, { token: OWNER })).body;
   assert.equal(r.customerVia, "link", "saving the baker's answer keeps the customer's own answer"); assert.equal(r.customerNote, "Lovely"); assert.equal(r.bakerSays, "no_order"); assert.equal(r.amount, 850);
+  const r2 = (await w.call("PUT", "/admin/leads/BB-AAAAA2", { customerSays: "ordered", amount: 850, bakerSays: "ordered", bakerAmount: 500 }, { token: OWNER })).body; assert.equal(r2.bakerAmount, 500); assert.equal(r2.customerVia, "link");
 });
 
 test("an enquiry without details counts, but cannot be asked", async () => {

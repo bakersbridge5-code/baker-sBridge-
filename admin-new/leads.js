@@ -19,13 +19,14 @@ const day = ms => fmtDay(new Date(ms + 19800000).toISOString().slice(0, 10));
 const bad = e => { console.error(e); toast(e.message, "err"); };
 
 /* ---------- what each record means ---------- */
-export const mismatch = l => l.customerSays === "ordered" && l.bakerSays === "no_order";
+export const amountsDiffer = l => l.customerSays === "ordered" && l.bakerSays === "ordered" && l.amount > 0 && l.bakerAmount > 0 && l.amount !== l.bakerAmount;
+export const mismatch = l => l.customerSays === "ordered" && l.bakerSays === "no_order" || amountsDiffer(l);
 export const due = (l, now = Date.now()) => !!l.phone && !l.customerSays && !l.askedAt && now - l.createdAt >= ASK_AFTER * DAY;
 const VIEW = {
   "": ["Customers sent", () => true, "All taps and forms"],
   due: ["Time to ask", l => due(l), `${ASK_AFTER} days old, not asked yet`],
   ordered: ["Orders confirmed", l => l.customerSays === "ordered", "By the customer"],
-  mismatch: ["Answers don’t match", mismatch, "Customer: yes. Baker: no"],
+  mismatch: ["Answers don’t match", mismatch, "Order or amount is different"],
   no_reply: ["No reply from baker", l => l.customerSays === "no_reply", "Told by the customer"]
 };
 const state = l => mismatch(l) ? chip("bad", "Answers don’t match") : l.customerSays === "ordered" ? chip("ok", "Order confirmed") : l.customerSays === "no_reply" ? chip("bad", CUST.no_reply)
@@ -82,7 +83,7 @@ function customers(box, all) {
   if (!list.length) { box.innerHTML = `<div class="empty cs"><h3>Nothing here</h3><p>Try another filter or a longer period.</p></div>`; return; }
   box.innerHTML = `<p class="count" aria-live="polite">${list.length} of ${L.list.length}</p><div class="tablewrap cs"><table class="tbl"><thead><tr><th>Date</th><th>Customer</th><th>Baker</th><th>Needs</th><th>Result</th><th></th></tr></thead><tbody>${list.map(l => `<tr data-ref="${esc(l.ref)}">
     <td>${esc(day(l.createdAt))}<br><small>${esc(KIND[l.kind] || "")} · ${esc(l.ref)}</small></td><td>${l.name ? `<b>${esc(l.name)}</b>` : `<span class="sub">Pressed Skip</span>`}${l.phone ? `<br><small>+${esc(l.phone)}</small>` : ""}</td><td>${esc(bakerName(l))}</td><td class="msg">${esc(l.need || "—")}</td>
-    <td>${state(l)}${l.amount ? `<br><small>${rs(l.amount)}</small>` : ""}${l.bakerSays ? `<br><small>Baker: ${esc(BAKER[l.bakerSays])}</small>` : ""}</td>
+    <td>${state(l)}${l.amount ? `<br><small>${rs(l.amount)}</small>` : ""}${l.bakerSays ? `<br><small>Baker: ${esc(BAKER[l.bakerSays])}${l.bakerAmount ? ", " + rs(l.bakerAmount) : ""}</small>` : ""}</td>
     <td class="tact"><div style="display:grid;gap:6px">${l.phone && l.customerSays !== "ordered" ? `<button type="button" class="btn ghost sm" data-act="ask">Ask customer</button>` : ""}<button type="button" class="btn ghost sm" data-act="open">Open</button></div></td></tr>`).join("")}</tbody></table></div>`;
 }
 
@@ -109,23 +110,24 @@ async function askCustomer(l, btn, done) {
 
 function openLead(l, done) {
   const d = $("#dlg"), b = bakerOf(l), wa = b ? waLink(b.whatsapp || b.phone) : "", opts = o => Object.entries(o).map(([k, t]) => [k, t]);
-  const text = `Hi ${bakerName(l)}, this is Baker’s Bridge. ${l.name || "A customer"} contacted you through our website on ${day(l.createdAt)} (enquiry ${l.ref}). Did they place an order with you?`;
+  const text = `Hi ${bakerName(l)}, this is Baker’s Bridge. ${l.name || "A customer"} contacted you through our website on ${day(l.createdAt)} (enquiry ${l.ref}). Did they place an order with you, and for how much?`;
   d.innerHTML = `<form class="dlg-in" novalidate><div class="dlg-head"><div><h2>${esc(l.name || "Customer pressed Skip")}</h2><p class="sub">${esc(l.ref)} · ${esc(KIND[l.kind] || "")} · ${esc(fmtDateTime(l.createdAt))}</p></div><button type="button" class="x" data-close aria-label="Close">×</button></div><div class="dlg-body">
     <p><b>Baker:</b> ${esc(bakerName(l))}${l.phone ? `<br><b>Customer’s WhatsApp:</b> <a href="${esc(waLink(l.phone))}" target="_blank" rel="noopener">+${esc(l.phone)}</a>` : ""}${l.need ? `<br><b>Needs:</b> ${esc(l.need)}` : ""}${l.askedAt ? `<br><b>Customer asked:</b> ${esc(fmtDateTime(l.askedAt))}` : ""}</p>
-    ${mismatch(l) ? `<div class="note warn"><b>The answers don’t match.</b> The customer says they ordered, but the baker says no order.</div>` : ""}
+    ${mismatch(l) ? `<div class="note warn"><b>The answers don’t match.</b> ${amountsDiffer(l) ? `The customer says ${rs(l.amount)}, but the baker says ${rs(l.bakerAmount)}.` : "The customer says they ordered, but the baker says no order."}</div>` : ""}
     ${l.customerVia === "link" ? `<div class="note"><b>The customer answered on ${esc(fmtDateTime(l.customerAt))}:</b> ${esc(CUST[l.customerSays])}${l.amount ? ", " + rs(l.amount) : ""}.${l.customerNote ? ` “${esc(l.customerNote)}”` : ""}</div>` : ""}
     <div class="two">${fld("ld_c", "What the customer says", selectHtml("ld_c", "No answer yet", opts(CUST), l.customerSays), { hint: "Filled in by itself when they answer your link." })}
-      ${fld("ld_a", "Order value (₹)", `<input id="ld_a" inputmode="numeric" maxlength="8" value="${l.amount || ""}">`)}</div>
-    ${fld("ld_b", "What the baker says", selectHtml("ld_b", "Not asked yet", opts(BAKER), l.bakerSays))}
+      ${fld("ld_a", "Amount the customer says (₹)", `<input id="ld_a" inputmode="numeric" maxlength="8" value="${l.amount || ""}">`)}</div>
+    <div class="two">${fld("ld_b", "What the baker says", selectHtml("ld_b", "Not asked yet", opts(BAKER), l.bakerSays))}
+      ${fld("ld_ba", "Amount the baker says (₹)", `<input id="ld_ba" inputmode="numeric" maxlength="8" value="${l.bakerAmount || ""}">`)}</div>
     ${wa ? `<p><a class="btn ghost sm" href="${esc(wa + "?text=" + encodeURIComponent(text))}" target="_blank" rel="noopener">Ask the baker on WhatsApp</a></p>` : ""}
     ${fld("ld_n", "Private note (only you see this)", `<input id="ld_n" maxlength="500" value="${esc(l.note)}">`)}
     </div><div class="dlg-foot"><button type="button" class="btn ghost danger-t" id="ld_del" style="margin-right:auto">Delete</button><button type="button" class="btn ghost" data-close>Close</button><button type="submit" class="btn gold" id="ld_save">Save</button></div></form>`;
-  const amt = () => { $("#ld_a", d).disabled = $("#ld_c", d).value !== "ordered"; }; amt(); $("#ld_c", d).onchange = amt;
+  const amt = () => { $("#ld_a", d).disabled = $("#ld_c", d).value !== "ordered"; $("#ld_ba", d).disabled = $("#ld_b", d).value !== "ordered"; }; amt(); $("#ld_c", d).onchange = $("#ld_b", d).onchange = amt;
   $$("[data-close]", d).forEach(x => x.onclick = () => d.close());
   $("form", d).onsubmit = async e => {
-    e.preventDefault(); const raw = $("#ld_a", d).value.replace(/[₹,\s]/g, ""), says = $("#ld_c", d).value;
+    e.preventDefault(); const num = s => Number($(s, d).value.replace(/[₹,\s]/g, "")), says = $("#ld_c", d).value;
     await busy($("#ld_save", d), async () => {
-      try { put(await call("PUT", "/admin/leads/" + l.ref, { customerSays: says, amount: says === "ordered" && raw ? Number(raw) : 0, bakerSays: $("#ld_b", d).value, note: $("#ld_n", d).value })); toast("Saved."); d.close(); done(); } catch (x) { bad(x); }
+      try { put(await call("PUT", "/admin/leads/" + l.ref, { customerSays: says, amount: says === "ordered" ? num("#ld_a") : 0, bakerSays: $("#ld_b", d).value, bakerAmount: $("#ld_b", d).value === "ordered" ? num("#ld_ba") : 0, note: $("#ld_n", d).value })); toast("Saved."); d.close(); done(); } catch (x) { bad(x); }
     }, "Saving…");
   };
   $("#ld_del", d).onclick = async () => {

@@ -13,6 +13,7 @@ CREATE TABLE leads (
   customer_note TEXT NOT NULL DEFAULT '',
   amount INTEGER NOT NULL DEFAULT 0,       -- order value in rupees, as told by the customer
   baker_says TEXT NOT NULL DEFAULT '',     -- '' | ordered | no_order
+  baker_amount INTEGER NOT NULL DEFAULT 0, -- order value in rupees, as told by the baker
   note TEXT NOT NULL DEFAULT '',           -- private admin note
   created_at INTEGER NOT NULL
 );
