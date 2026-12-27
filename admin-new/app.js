@@ -10,6 +10,7 @@ import { enquiriesPage } from "./enquiries.js";
 import { vendorsPage } from "./vendors.js";
 import { blogPage } from "./blog.js";
 import { promotionsPage } from "./promotions.js";
+import { digitalPage } from "./digital.js";
 import { analyticsPage } from "./analytics.js";
 import { contentPage, resetContentDraft } from "./content.js";
 import { backupSection } from "./retire.js";
@@ -24,6 +25,7 @@ const ICON = {
   enquiries: "M4 5h16v11H8l-4 4V5z",
   vendors: "M3 9l2-5h14l2 5M4 9v11h16V9M9 20v-6h6v6",
   products: "M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8",
+  digital: "M12 3v11M8 10l4 4 4-4M4 17v3h16v-3",
   cities: "M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z",
   plans: "M3 7h18v10H3zM3 11h18M7 15h3",
   blog: "M5 4h11l3 3v13H5zM8 9h8M8 13h8M8 17h5",
@@ -34,7 +36,7 @@ const ICON = {
 };
 const NAV = [
   ["dashboard", "Dashboard", 0], ["bakers", "Bakers", 0], ["enquiries", "Enquiries", 0], ["vendors", "Vendors / Suppliers", 0],
-  ["products", "Products", 0], ["cities", "Cities", 0], ["plans", "Plans & Subscriptions", 0], ["blog", "Blog Management", 0],
+  ["products", "Products", 0], ["digital", "Digital Store", 0], ["cities", "Cities", 0], ["plans", "Plans & Subscriptions", 0], ["blog", "Blog Management", 0],
   ["promotions", "Promotions", 0], ["analytics", "Analytics", 0], ["content", "Website Content", 0], ["settings", "Admin Settings", 0]
 ];
 
@@ -292,6 +294,7 @@ function route() {
   if (r === "dashboard") dashboard(el);
   else if (r === "bakers") { bakersPage(el); if (/^add/.test(qs || "")) { history.replaceState(null, "", "#/bakers"); openEditor(null, () => bakersPage(el)); } }
   else if (r === "products") productsPage(el);
+  else if (r === "digital") digitalPage(el);
   else if (r === "plans") plansPage(el);
   else if (r === "cities") citiesPage(el);
   else if (r === "enquiries") enquiriesPage(el);

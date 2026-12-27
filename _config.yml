@@ -13,3 +13,4 @@ collections:
     output: false
 exclude:
   - README.md
+  - store-api   # the store server runs on Cloudflare, not on the website

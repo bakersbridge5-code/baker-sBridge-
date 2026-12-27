@@ -1,0 +1,21 @@
+---
+layout: default
+title: My Purchases
+description: "Download the guides and templates you bought from the Baker’s Bridge Digital Store."
+store: true
+noindex: true
+---
+<script>
+/* Email links carry a private code after the #. Take it out of the address bar first, before any analytics can see it. */
+window.BB_CODE = location.hash; if (/^#(order|login)=/.test(location.hash)) history.replaceState(null, "", location.pathname); else window.BB_CODE = "";
+</script>
+<link rel="stylesheet" href="/store/store.css">
+<main data-store="purchases">
+<header class="bhero"><div class="w">
+  <p class="crumbs"><a href="/">Home</a> / <a href="/store/">Digital Store</a> / My Purchases</p>
+  <h1>My Purchases</h1>
+  <p class="lead">Every guide and template you have bought, ready to download again.</p>
+</div></header>
+<section class="sec"><div class="w"><div id="out" aria-live="polite"><p class="st-wait" role="status">Loading your purchases…</p></div></div></section>
+</main>
+<script src="/store/config.js"></script><script src="/store/store.js"></script>

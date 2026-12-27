@@ -1,0 +1,48 @@
+name: Deploy store server
+
+# Tests the Digital Store server (store-api/), then puts it on Cloudflare. It does not change the website itself.
+# Runs when the server code changes. To run it by hand, for example after changing a key: GitHub > Actions > "Deploy store server" > Run workflow.
+
+on:
+  push:
+    branches: [main, digital-store]
+    paths: ["store-api/**", ".github/workflows/deploy-store.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-store
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: store-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Test payments, downloads and admin
+        run: npm test
+      - name: Check that Cloudflare is connected
+        id: ready
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: if [ -n "$TOKEN" ]; then echo "yes=true" >> "$GITHUB_OUTPUT"; else echo "::notice::Not deployed yet. Add CLOUDFLARE_API_TOKEN first (store-api/SETUP.md)."; fi
+      - name: Deploy
+        if: steps.ready.outputs.yes == 'true'
+        run: npm run deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
+          RAZORPAY_KEY_SECRET: ${{ secrets.RAZORPAY_KEY_SECRET }}
+          RAZORPAY_WEBHOOK_SECRET: ${{ secrets.RAZORPAY_WEBHOOK_SECRET }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}

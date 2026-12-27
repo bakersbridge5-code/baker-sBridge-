@@ -1,0 +1,14 @@
+{
+  "name": "bakers-bridge-store",
+  "private": true,
+  "description": "Baker's Bridge Digital Store server: payments, purchases and protected downloads (Cloudflare Worker)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/store.test.mjs",
+    "deploy": "node deploy.mjs"
+  },
+  "devDependencies": {
+    "smtp-server": "^3.23.4",
+    "wrangler": "^4.177.0"
+  }
+}

@@ -1,0 +1,182 @@
+/* The whole payment-to-download journey against the real server code, a local database and local file store. */
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { createHmac, randomBytes } from "node:crypto";
+import { world, addProduct, idToken, hmac, KEYS } from "./fakes.mjs";
+
+let w, guide; const OWNER = idToken("ownerownerowner");
+before(async () => { w = await world({ port: 8801 }); guide = await addProduct(w); });
+after(async () => { await w?.stop(); });
+
+const forge = (data, key = KEYS.token) => { const b = Buffer.from(JSON.stringify(data)).toString("base64url"); return b + "." + createHmac("sha256", key).update(b).digest("base64url"); };
+let n = 0;
+const buy = async (email = `buyer${++n}@example.com`, productId = guide.id) => { const r = await w.call("POST", "/orders", { productId, name: "Asha", email }); assert.equal(r.status, 200, JSON.stringify(r.body)); return { ...r.body, email }; };
+const verify = (o, p) => w.call("POST", `/orders/${o.orderId}/verify`, { token: o.token, paymentId: p.paymentId, signature: p.signature });
+const link = (o, body = { token: o.token }) => w.call("POST", `/orders/${o.orderId}/download`, body);
+const status = o => w.call("POST", `/orders/${o.orderId}/status`, { token: o.token });
+const adminOrder = async o => (await w.call("GET", "/admin/orders", undefined, { token: OWNER })).body.orders.find(x => x.id === o.orderId);
+
+test("successful payment: verified, emailed once, and the exact file downloads", async () => {
+  const o = await buy(), p = w.pay(o.orderId), v = await verify(o, p);
+  assert.equal(v.status, 200); assert.equal(v.body.status, "paid"); assert.equal(v.body.paymentId, p.paymentId);
+  const l = await link(o); assert.equal(l.status, 200);
+  const f = await fetch(l.body.url); assert.equal(f.status, 200);
+  assert.match(f.headers.get("content-disposition"), /^attachment; filename="guide\.pdf"/); assert.equal(f.headers.get("content-type"), "application/pdf");
+  assert.ok(Buffer.from(await f.arrayBuffer()).equals(guide.bytes));
+  const [m] = await w.mailsFor(o.email, 1);
+  assert.equal(m.subject, "Your download: Home Bakery Business Starter Guide"); assert.ok(m.plain.includes(p.paymentId) && m.plain.includes("₹150"));
+  const token = /#order=(\S+)/.exec(m.plain)[1];
+  assert.equal((await link(o, { token })).status, 200, "the link in the email opens the download");
+});
+
+test("failed payment: nothing unlocks, and a second try on the same order can still succeed", async () => {
+  const o = await buy(), bad = w.pay(o.orderId, { status: "failed", error_description: "Payment was declined by the bank" });
+  await w.hook("payment.failed", bad.payment);
+  const s = await status(o); assert.equal(s.body.status, "failed"); assert.match(s.body.error, /declined/);
+  assert.equal((await link(o)).status, 403);
+  // even a correct signature does not help when Razorpay says the payment failed
+  assert.equal((await verify(o, bad)).body.status, "failed"); assert.equal((await link(o)).status, 403);
+  assert.equal((await verify(o, w.pay(o.orderId))).body.status, "paid");
+  await w.hook("payment.failed", bad.payment);   // the old failure arrives again, late
+  assert.equal((await status(o)).body.status, "paid");
+});
+
+test("cancelled payment: recorded, locked, and a payment that still goes through later counts", async () => {
+  const o = await buy();
+  assert.equal((await w.call("POST", `/orders/${o.orderId}/cancel`, { token: o.token })).body.status, "cancelled");
+  assert.equal((await link(o)).status, 403);
+  await w.hook("payment.captured", w.pay(o.orderId).payment);
+  assert.equal((await adminOrder(o)).status, "paid");
+  assert.equal((await w.call("POST", `/orders/${o.orderId}/cancel`, { token: o.token })).body.status, "paid", "cancel never undoes a payment");
+});
+
+test("duplicate callbacks at the same moment: one purchase, one email", async () => {
+  const o = await buy(), p = w.pay(o.orderId), before = (await w.call("GET", "/admin/overview", undefined, { token: OWNER })).body;
+  const all = await Promise.all([verify(o, p), verify(o, p), w.hook("payment.captured", p.payment, { id: "evt_same" }), w.hook("payment.captured", p.payment, { id: "evt_same" }), w.hook("order.paid", p.payment)]);
+  assert.ok(all.every(r => r.status === 200), JSON.stringify(all.map(r => r.body)));
+  assert.equal((await w.hook("payment.captured", p.payment, { id: "evt_same" })).body.duplicate, true);
+  await new Promise(r => setTimeout(r, 1500));
+  assert.equal((await w.mailsFor(o.email, 1)).length, 1);
+  const now = (await w.call("GET", "/admin/overview", undefined, { token: OWNER })).body;
+  assert.equal(now.paid - before.paid, 1); assert.equal(now.revenue - before.revenue, 15000);
+});
+
+test("invalid signatures are refused (browser and webhook)", async () => {
+  const o = await buy(), p = w.pay(o.orderId);
+  for (const signature of [undefined, "", "0".repeat(64), hmac("wrong", o.orderId + "|" + p.paymentId)]) assert.equal((await verify(o, { ...p, signature })).status, 400);
+  const other = await buy();   // a genuine payment and signature, replayed on a different order
+  assert.equal((await verify(other, p)).status, 400); assert.equal((await link(other)).status, 403);
+  assert.equal((await w.hook("payment.captured", p.payment, { secret: "wrong" })).status, 400);
+  assert.equal((await adminOrder(o)).status, "created"); assert.equal((await adminOrder(o)).paymentId, "");
+});
+
+test("a payment of the wrong amount never unlocks the file", async () => {
+  const o = await buy(), p = w.pay(o.orderId, { amount: 100 });
+  assert.equal((await verify(o, p)).status, 409); assert.equal((await link(o)).status, 403);
+});
+
+test("unpaid visitors and other buyers cannot download", async () => {
+  const o = await buy(), mine = await buy(); await verify(mine, w.pay(mine.orderId));
+  assert.equal((await link(o)).status, 403);
+  assert.equal((await link(mine, { token: o.token })).status, 403, "another buyer's token");
+  assert.equal((await link(mine, {})).status, 401);
+  assert.equal((await link(mine, { token: forge({ o: mine.orderId, t: "order", x: 9e9 }, "guess") })).status, 401, "forged token");
+  assert.equal((await fetch(w.url + "/download?t=" + mine.token)).status, 401, "an order token is not a file link");
+  assert.equal((await fetch(w.url + "/download?t=" + forge({ o: o.orderId, t: "file", x: 9e9 }))).status, 403, "payment is checked again at download time");
+  for (const path of ["/file", `/file/${guide.id}/0`, "/files", "/download"]) assert.ok((await fetch(w.url + path)).status >= 400);
+  const pub = JSON.stringify([(await w.call("GET", "/products")).body, (await w.call("GET", "/products/" + guide.id)).body]);
+  assert.ok(!/file_|fileId|fileName|guide\.pdf|\/download/.test(pub), "nothing public points at the file");
+});
+
+test("expired download link is refused, a fresh one works", async () => {
+  const o = await buy(); await verify(o, w.pay(o.orderId));
+  const r = await fetch(w.url + "/download?t=" + forge({ o: o.orderId, t: "file", x: Math.floor(Date.now() / 1000) - 1 }));
+  assert.equal(r.status, 410); assert.match(await r.text(), /expired/);
+  const l = await link(o); assert.equal(l.body.seconds, 300);
+  const t = JSON.parse(Buffer.from(new URL(l.body.url).searchParams.get("t").split(".")[0], "base64url")); assert.ok(Math.abs(t.x - Date.now() / 1000 - 300) < 5);
+  assert.equal((await fetch(l.body.url)).status, 200);
+});
+
+test("refund: access stops at once, even for links already made, and revenue drops", async () => {
+  const o = await buy(), p = w.pay(o.orderId); await verify(o, p); const l = await link(o);
+  Object.assign(p.payment, { status: "refunded", amount_refunded: 15000 });
+  await w.hook("refund.processed", p.payment);
+  assert.equal((await status(o)).body.status, "refunded"); assert.equal((await fetch(l.body.url)).status, 403); assert.equal((await link(o)).status, 403);
+  p.payment.status = "captured"; p.payment.amount_refunded = 0; await w.hook("payment.captured", p.payment);
+  assert.equal((await status(o)).body.status, "refunded", "a late 'captured' message does not undo the refund");
+});
+
+test("missed webhook and closed browser: found by the status check and by the 15-minute job", async () => {
+  const o = await buy(); w.pay(o.orderId, { status: "authorized" });
+  assert.equal((await status(o)).body.status, "paid", "manual-capture payments are captured");
+  const lost = await buy(); w.pay(lost.orderId);
+  w.sql(`UPDATE orders SET created_at = created_at - 900000 WHERE id = '${lost.orderId}'`);
+  await fetch(w.url + "/__scheduled?cron=*");
+  assert.equal((await w.mailsFor(lost.email, 1)).length, 1); assert.equal((await adminOrder(lost)).status, "paid");
+});
+
+test("My Purchases: one-time email link, only that person's purchases", async () => {
+  const o = await buy("Repeat@Example.com"); await verify(o, w.pay(o.orderId)); await w.mailsFor("repeat@example.com", 1);
+  assert.deepEqual((await w.call("POST", "/login", { email: "nobody@example.com" })).body, { ok: true });
+  assert.deepEqual((await w.call("POST", "/login", { email: "repeat@example.com" })).body, { ok: true });
+  const m = (await w.mailsFor("repeat@example.com", 2))[1], token = /#login=(\S+)/.exec(m.plain)[1];
+  const s = await w.call("POST", "/login/confirm", { token }); assert.equal(s.status, 200);
+  assert.equal((await w.call("POST", "/login/confirm", { token })).status, 410, "the link works once");
+  const list = (await w.call("POST", "/purchases", { session: s.body.session })).body.purchases;
+  assert.deepEqual(list.map(x => x.orderId), [o.orderId]); assert.ok(list[0].paymentId && list[0].paidAt && list[0].amount === 15000);
+  assert.equal((await link(o, { session: s.body.session })).status, 200);
+  const other = await buy(); await verify(other, w.pay(other.orderId));
+  assert.equal((await link(other, { session: s.body.session })).status, 403);
+  assert.equal((await w.call("POST", "/purchases", { session: o.token })).status, 401);
+  assert.equal((await w.mailsFor("nobody@example.com", 1, 300)).length, 0);
+  for (let i = 0; i < 4; i++) await w.call("POST", "/login", { email: "repeat@example.com" });
+  assert.equal((await w.mailsFor("repeat@example.com", 9, 1200)).length, 4, "at most 3 link emails in 15 minutes");
+});
+
+test("admin: a large file uploads in parts and downloads unchanged; bad files are refused", async () => {
+  const file = Buffer.concat([Buffer.from([0x50, 0x4b, 3, 4]), randomBytes(23 * 1024 * 1024)]);
+  const t = await addProduct(w, { title: "Costing Sheets", name: "Costing sheet ₹ “v2”.xlsx", file, price: 9900, category: "Excel Templates" });
+  const pub = (await w.call("GET", "/products/" + t.id)).body.product; assert.equal(pub.format, "XLSX"); assert.equal(pub.price, 9900);
+  const o = await buy(undefined, t.id); await verify(o, w.pay(o.orderId));
+  const f = await fetch((await link(o)).body.url); assert.ok(Buffer.from(await f.arrayBuffer()).equals(file)); assert.match(f.headers.get("content-disposition"), /filename\*=UTF-8''Costing%20sheet%20%E2%82%B9/);
+  const up = (name, size) => w.call("POST", `/admin/products/${t.id}/upload`, { name, size }, { token: OWNER });
+  assert.equal((await up("virus.exe", 10)).status, 400); assert.equal((await up("a.pdf", 101 * 1024 * 1024)).status, 400); assert.equal((await up("a.pdf", 0)).status, 400);
+  const fake = (await up("fake.pdf", 5)).body; assert.equal((await w.call("PUT", `/admin/uploads/${fake.uploadId}/0`, new Uint8Array(5), { token: OWNER })).status, 400);
+  assert.equal((await w.call("POST", `/admin/uploads/${fake.uploadId}/finish`, {}, { token: OWNER })).status, 409);
+});
+
+test("admin: replacing the file, unpublishing and deleting never take a file away from its buyers", async () => {
+  const t = await addProduct(w, { title: "Marketing Plan" }), o = await buy(undefined, t.id); await verify(o, w.pay(o.orderId));
+  assert.equal((await w.call("DELETE", "/admin/products/" + t.id, undefined, { token: OWNER })).body.kept, true);
+  assert.equal((await w.call("GET", "/products/" + t.id)).status, 404); assert.equal((await w.call("POST", "/orders", { productId: t.id, name: "Asha", email: "x@example.com" })).status, 404);
+  assert.equal((await fetch((await link(o)).body.url)).status, 200);
+  const u = await addProduct(w, { title: "Unsold", publish: false });
+  assert.equal((await w.call("GET", "/products/" + u.id)).status, 404);
+  assert.equal((await w.call("DELETE", "/admin/products/" + u.id, undefined, { token: OWNER })).body.kept, false);
+});
+
+test("admin is closed to everyone but an active owner", async () => {
+  for (const [token, want] of [[undefined, 401], ["a.b.c", 401], [idToken("ownerownerowner").replace("good", "forged"), 401], [idToken("editoreditored"), 403], [idToken("offoffoffoff"), 403], [idToken("strangerstranger"), 403]])
+    for (const [m, p] of [["GET", "/admin/orders"], ["GET", "/admin/overview"], ["POST", "/admin/products"], ["DELETE", "/admin/products/" + guide.id]]) assert.equal((await w.call(m, p, m === "POST" ? {} : undefined, { token })).status, want, `${m} ${p}`);
+});
+
+test("price comes from the server, and bad input is refused", async () => {
+  const send = b => w.call("POST", "/orders", { productId: guide.id, name: "Asha", email: "p@example.com", ...b });
+  const cheap = await send({ amount: 100 }); assert.equal(cheap.body.amount, 15000); assert.equal(w.rz.orders.get(cheap.body.orderId).amount, 15000);
+  assert.equal((await send({ price: 100 })).status, 409); assert.equal((await send({ email: "a@b\r\nBcc: x@y.com" })).status, 400); assert.equal((await send({ name: "" })).status, 400);
+  for (const b of [{ price: 0 }, { price: 150.5 }, { title: "" }, { cover: "javascript:alert(1)" }]) assert.equal((await w.call("PUT", "/admin/products/" + guide.id, { ...guide.product, published: true, ...b }, { token: OWNER })).status, 400);
+});
+
+test("Razorpay being down gives a clear message and no purchase", async () => {
+  w.rz.down = true; try { const r = await w.call("POST", "/orders", { productId: guide.id, name: "Asha", email: "d@example.com" }); assert.equal(r.status, 502); assert.match(r.body.message, /try again/); } finally { w.rz.down = false; }
+});
+
+test("only the Baker's Bridge website may call the server from a browser", async () => {
+  const cors = async origin => (await fetch(w.url + "/products", { headers: { Origin: origin } })).headers.get("access-control-allow-origin");
+  assert.equal(await cors("https://www.bakersbridge.in"), "https://www.bakersbridge.in"); assert.equal(await cors("https://evil.example"), null);
+});
+
+test("too many orders from one place are slowed down", async () => {
+  let last; for (let i = 0; i < 62; i++) last = await w.call("POST", "/orders", { productId: guide.id, name: "Asha", email: "many@example.com" });
+  assert.equal(last.status, 429);
+});

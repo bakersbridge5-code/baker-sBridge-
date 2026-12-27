@@ -1,0 +1,58 @@
+/* Digital Store. Colours, fonts, buttons and cards come from _layouts/default.html. */
+.st-wait{color:var(--tmi);margin:0}
+.st-test{background:#E6E6AC;color:#3d3d17;border-radius:4px;padding:10px 14px;font-size:14px;font-weight:600;margin:0 0 24px}
+.st-card .cv{aspect-ratio:4/3}
+.st-card h2 a:after{content:"";position:absolute;inset:0}
+.st-card{position:relative}
+.st-card ul{list-style:none;margin:0 0 18px;padding:0;font-size:14px;color:#2b261d}
+.st-card li,.st-in li{position:relative;padding:3px 0 3px 22px}
+.st-card li:before,.st-in li:before{content:"";position:absolute;left:3px;top:9px;width:9px;height:5px;border-left:2px solid var(--goldd);border-bottom:2px solid var(--goldd);transform:rotate(-45deg)}
+.st-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.st-foot .btn{position:relative;z-index:1}
+.st-pr{font:400 28px/1 'DM Serif Display',serif}
+.btn.big{min-height:50px;font-size:16px;padding:0 24px}
+.btn:disabled{opacity:.6;cursor:default}
+.st-own{margin:40px 0 0;color:var(--tmi)}.st-own a,.st-info a,.st-lk{color:var(--goldd);text-decoration:underline;text-underline-offset:3px}
+.st-info{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px;padding-top:40px;border-top:1px solid var(--ivb)}
+.st-info h2{font-size:28px;margin:0 0 12px}.st-info ol{margin:0;padding-left:20px}.st-info li{padding:4px 0}.st-info p{margin:0 0 12px}
+/* product page */
+.st-item{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:48px;align-items:start}
+.st-item .crumbs{color:var(--tmi);grid-column:1/-1;margin:0 0 -24px}.st-item .crumbs a{color:var(--goldd)}
+.st-pic{margin:0;background:#EFE3CF;border:1px solid var(--ivb);border-radius:8px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}
+.st-pic img{width:100%;height:100%;object-fit:contain}
+.st-pic span,.st-card .ph{font:400 40px 'DM Serif Display',serif;color:var(--goldd)}
+.st-th{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 0}
+.st-th button{width:76px;height:58px;padding:0;border:1px solid var(--ivb);border-radius:4px;background:#EFE3CF;overflow:hidden;cursor:pointer}.st-th button[aria-pressed=true]{outline:2px solid var(--goldd)}
+.st-th img{width:100%;height:100%;object-fit:cover}
+.st-side{position:sticky;top:92px;grid-column:2;grid-row:2/4}
+.st-side h1{font-size:40px;line-height:1.12;margin:0 0 14px}.st-side .lead{color:var(--tmi);font-size:17px;margin:0 0 22px}
+.st-box{border:1px solid var(--ivb);background:var(--ivs);border-radius:8px;padding:24px}
+.st-box .st-pr{font-size:42px;margin:0 0 4px}.st-box .btn{width:100%;margin-top:18px}
+.st-box small{display:block;color:var(--tmi);font-size:13px;margin-top:12px;line-height:1.5}
+.st-box dl,.st-ord dl{margin:0}.st-box dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--ivb);font-size:14px}.st-box dl{margin-top:16px}.st-box dt{color:var(--tmi)}.st-box dd{margin:0;font-weight:600}
+.st-body{margin-top:-12px}.st-body h2:first-child{margin-top:0}.st-body h2{font-size:28px;margin:36px 0 10px}.st-body p{margin:0 0 16px;font-size:17px;line-height:1.75;color:#2b261d;white-space:pre-line;overflow-wrap:anywhere}
+.st-in{list-style:none;margin:0;padding:0;font-size:16.5px;color:#2b261d}.st-in li{padding:6px 0 6px 26px}.st-in li:before{top:14px}
+/* messages */
+.st-msg{border-radius:8px;padding:22px 24px;margin:0 0 20px;border:1px solid var(--ivb);background:var(--ivs)}
+.st-msg h2,.st-msg h3{font-size:26px;margin:0 0 6px}.st-msg p{margin:0 0 6px}.st-msg.ok{border-color:#9A9B67}.st-msg.bad{border-color:#B4553E}
+.st-msg .btn{margin-top:12px}
+/* dialog and forms */
+.st-dlg{width:min(440px,calc(100vw - 32px));border:0;border-radius:8px;padding:28px;background:var(--iv);color:var(--tiv);max-height:calc(100dvh - 32px);overflow:auto}
+.st-dlg::backdrop{background:rgba(11,11,10,.7)}
+.st-dlg h2{font-size:28px;line-height:1.2;margin:0 36px 6px 0}.st-dlg .sum{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--ivb);padding:0 0 16px;margin:0 0 18px;color:var(--tmi)}.st-dlg .sum b{color:var(--tiv)}
+.st-x{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1;color:var(--tmi);cursor:pointer}
+.st-f label{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
+.st-f input{width:100%;height:48px;border:1px solid #8f8472;border-radius:4px;background:#fff;padding:0 14px;font:500 16px Manrope,sans-serif;color:var(--tiv)}
+.st-f input[aria-invalid=true]{border-color:#8A3B12}
+.st-f .h{color:var(--tmi);font-size:13px;margin:6px 0 0}.st-f .fe{color:#8A3B12;font-size:14px;font-weight:600;margin:6px 0 0;min-height:0}.st-f .fe:empty{display:none}
+.st-f>div{margin:0 0 16px}.st-f .btn{width:100%}
+.st-login{max-width:480px}.st-login h2{font-size:28px;margin:0 0 8px}.st-login>p{margin:0 0 18px;color:var(--tmi)}
+/* purchases */
+.st-list{display:grid;gap:16px;margin:0 0 40px}
+.st-ord{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:center;border:1px solid var(--ivb);background:var(--ivs);border-radius:8px;padding:22px 24px}
+.st-ord h2{font-size:23px;line-height:1.25;margin:0}
+.st-ord dl{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:12px 24px;border-top:1px solid var(--ivb);padding-top:14px;font-size:14px}
+.st-ord dt{color:var(--tmi);font-size:13px}.st-ord dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.st-who{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;margin:0 0 20px;color:var(--tmi)}.st-who button{background:none;border:0;padding:4px 0;font:inherit;cursor:pointer}
+@media(max-width:1023px){.st-item{grid-template-columns:1fr;gap:28px}.st-item .crumbs{margin:0 0 -8px}.st-side{position:static;grid-column:auto;grid-row:3}.st-item>.st-body{grid-row:4}.st-pics{grid-row:2}}
+@media(max-width:767px){.st-info{grid-template-columns:1fr;gap:28px}.st-side h1{font-size:31px}.st-ord{grid-template-columns:1fr}.st-ord .btn{width:100%}.st-ord dl{grid-template-columns:1fr 1fr}.btn{min-height:44px}}

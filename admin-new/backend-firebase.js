@@ -24,6 +24,7 @@ export async function createBackend() {
     onAuth: cb => A.onAuthStateChanged(auth, u => cb(u ? { uid: u.uid, email: u.email || "" } : null)),
     signIn: (email, pw) => A.signInWithEmailAndPassword(auth, email, pw),
     signOut: () => A.signOut(auth),
+    idToken: () => auth.currentUser.getIdToken(),   // proves to the Digital Store server who is signed in
     resetPassword: email => A.sendPasswordResetEmail(auth, email),
 
     async getAdmin(uid) { const s = await F.getDoc(F.doc(db, "admin_users", uid)); return s.exists() ? s.data() : null; },

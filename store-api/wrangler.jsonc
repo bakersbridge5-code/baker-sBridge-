@@ -1,0 +1,24 @@
+{
+  // Baker's Bridge Digital Store server. Deployed by .github/workflows/deploy-store.yml (see SETUP.md).
+  // No secret belongs in this file: the repository is public.
+  "name": "bakers-bridge-store",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "vars": {
+    "SITE_URL": "https://www.bakersbridge.in",
+    "ALLOWED_ORIGINS": "https://www.bakersbridge.in,https://bakersbridge.in",
+    "FIREBASE_PROJECT": "bakers-bridge",
+    "FIRESTORE_API": "https://firestore.googleapis.com",
+    "RAZORPAY_API": "https://api.razorpay.com",
+    "SMTP_HOST": "smtp.gmail.com",
+    "SMTP_PORT": "465",
+    "SMTP_TLS": "on"
+  },
+  // deploy.mjs fills in the two ids after creating the database and the private file store
+  "d1_databases": [{ "binding": "DB", "database_name": "bakers-bridge-store", "database_id": "local", "migrations_dir": "migrations" }],
+  "kv_namespaces": [{ "binding": "FILES", "id": "local" }]
+}
