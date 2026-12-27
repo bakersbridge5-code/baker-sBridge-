@@ -44,38 +44,11 @@
     });
   }
 
-  /* ---------- invoice and WhatsApp ---------- */
-  var extras = function (o) { return o.invoiceNo ? '<button type="button" class="btn dk" data-x="inv">Download invoice</button><button type="button" class="btn wa" data-x="wa">' + (o.status === "paid" ? "Send file + invoice to WhatsApp" : "Send invoice to WhatsApp") + "</button>" : ""; };
-  /* On a phone the file and the invoice go into WhatsApp as real attachments. Elsewhere WhatsApp opens with the bill and the link written out. */
-  function wire(box, o, key, say) {
-    var inv = $("[data-x=inv]", box), wa = $("[data-x=wa]", box), files = null; if (!inv) return;
-    var phone = window.matchMedia("(pointer: coarse)").matches && navigator.canShare;
-    var link = location.origin + "/store/purchases/" + (key.token && o.status === "paid" ? "#order=" + key.token : "");
-    var chat = function () { location.href = BBInvoice.whatsapp(o, link); };
-    var share = function () {
-      return navigator.share({ files: files, title: "Invoice " + o.invoiceNo }).catch(function (e) {
-        if (e.name === "AbortError") return;
-        if (e.name === "NotAllowedError" && !files.asked) { files.asked = true; return "again"; }   // the phone wants a fresh tap after a slow download
-        chat();
-      });
-    };
+  /* ---------- invoice ---------- */
+  var extras = function (o) { return o.invoiceNo ? '<button type="button" class="btn dk" data-x="inv">Download invoice</button>' : ""; };
+  function wire(box, o, say) {
+    var inv = $("[data-x=inv]", box); if (!inv) return;
     inv.onclick = function () { busy(inv, "Preparing…", function () { return BBInvoice.save(o).then(function () { say(""); }, function () { say("The invoice could not be made. Please reload the page and try again."); }); }); };
-    wa.onclick = function () {
-      say("");
-      if (!phone) { window.open(BBInvoice.whatsapp(o, link), "_blank", "noopener"); return; }
-      var next = "";
-      busy(wa, "Preparing…", function () {
-        var got = files ? Promise.resolve() : Promise.all([BBInvoice.pdf(o), o.status === "paid" ? fileOf(o, key) : null]).then(function (f) { files = f.filter(Boolean).reverse(); if (!navigator.canShare({ files: files })) files = null; });
-        return got.then(function () { return files ? share() : chat(); }).then(function (r) { if (r === "again") next = "Ready. Tap to open WhatsApp"; }, function (e) { say(e.message || "This did not work. Please try again."); });
-      }).then(function () { if (next) wa.textContent = next; });
-    };
-  }
-  function fileOf(o, key) {
-    return call("/orders/" + o.orderId + "/download", key).then(function (r) { return fetch(r.url); }).then(function (r) {
-      if (!r.ok) throw { message: "The file could not be prepared. Please use the Download button." };
-      var name = /filename\*=UTF-8''([^;]+)/.exec(r.headers.get("Content-Disposition") || "") || [0, ""];
-      return r.blob().then(function (b) { return new File([b], decodeURIComponent(name[1]) || "download", { type: b.type }); });
-    });
   }
 
   /* ---------- the list ---------- */
@@ -137,7 +110,7 @@
     d.innerHTML = '<button type="button" class="st-x" aria-label="Close">×</button><h2 id="buyH">Your details</h2><p class="sum"><span>' + esc(P.title) + "</span><b>" + rupees(P.price) + '</b></p><form class="st-f" novalidate>'
       + '<div><label for="bn">Your name</label><input id="bn" autocomplete="name" maxlength="80" aria-describedby="bnE" value="' + esc(last.name) + '"><p class="fe" id="bnE" role="alert"></p></div>'
       + '<div><label for="be">Email address</label><input id="be" type="email" inputmode="email" autocomplete="email" maxlength="120" aria-describedby="beH beE" value="' + esc(last.email) + '"><p class="h" id="beH">We send your download link here. Please check the spelling.</p><p class="fe" id="beE" role="alert"></p></div>'
-      + '<div><label for="bp">WhatsApp number <span class="opt">(optional)</span></label><input id="bp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" aria-describedby="bpH bpE" value="' + esc(last.phone) + '"><p class="h" id="bpH">For your invoice and download link on WhatsApp.</p><p class="fe" id="bpE" role="alert"></p></div>'
+      + '<div><label for="bp">WhatsApp number <span class="opt">(optional)</span></label><input id="bp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" aria-describedby="bpH bpE" value="' + esc(last.phone) + '"><p class="h" id="bpH">Only if you also want the file on WhatsApp. Our team will send it to you there.</p><p class="fe" id="bpE" role="alert"></p></div>'
       + '<p class="fe" id="bE" role="alert" style="margin:0 0 14px"></p><button class="btn big" type="submit">Pay ' + rupees(P.price) + '</button><p class="h">By paying you agree to our <a class="st-lk" href="/#terms" target="_blank">terms</a> and <a class="st-lk" href="/store/#refunds" target="_blank">refund rules</a>.</p></form>';
     $(".st-x", d).onclick = function () { d.close(); };
     d.showModal(); if (!last.name) $("#bn").focus();
@@ -198,7 +171,7 @@
     say("ok", "<h2>" + (again ? "You own this" : "Payment successful") + "</h2><p>" + (again ? "Bought on " + when(o.paidAt) + "." : "Thank you. We have also emailed you the download link. If you cannot see it, look in your spam folder and press “Not spam”.") + "</p><p>Transaction ID: <b>" + esc(o.paymentId) + '</b></p><div class="st-acts"><button type="button" class="btn big" id="dl">Download file</button>' + extras(o) + '</div><p class="fe" id="dlE" role="alert"></p>' + (o.invoiceNo ? '<button type="button" class="st-inv" id="inv" aria-label="Download invoice ' + esc(o.invoiceNo) + '"></button>' : "") + '<p style="margin:12px 0 0"><a class="st-lk" href="/store/purchases/">See all my purchases</a></p>');
     var err = function (m) { $("#dlE").textContent = m; };
     $("#dl").onclick = function (e) { download(e.currentTarget, o.orderId, { token: token }, err); };
-    wire($("#state"), o, { token: token }, err);
+    wire($("#state"), o, err);
     if (o.invoiceNo) BBInvoice.draw(o).then(function (cv) { $("#inv").appendChild(cv); $("#inv").onclick = function () { $("#state [data-x=inv]").click(); }; });
   }
 
@@ -234,7 +207,7 @@
       [].forEach.call(out.querySelectorAll(".st-ord"), function (c) {
         var r = rows[c.getAttribute("data-id")], b = $("[data-x=dl]", c), say = function (t) { $(".fe", c).textContent = t; };
         if (b) b.onclick = function () { download(b, r.o.orderId, r.key, say); };
-        wire(c, r.o, r.key, say);
+        wire(c, r.o, say);
       });
       // Signing out on a shared computer must also clear the purchases this browser remembers.
       var bye = $("#bye"); if (bye) bye.onclick = function () { mem.session(""); mem.save([]); try { localStorage.removeItem("bb.buyer"); } catch (e) {} draw("You are signed out."); };
