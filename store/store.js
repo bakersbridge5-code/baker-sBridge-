@@ -82,7 +82,7 @@
     call("/products/" + encodeURIComponent(id)).then(function (d) {
       P = d.product; canBuy = d.open;
       document.title = P.title + " | Baker’s Bridge";
-      var l = document.createElement("link"); l.rel = "canonical"; l.href = "https://www.bakersbridge.in" + itemUrl(P.id); document.head.appendChild(l);
+      var l = document.createElement("link"); l.rel = "canonical"; l.href = "https://www.bakersbridge.in" + (((window.BB_STORE || {}).pages || {})[P.id] || itemUrl(P.id)); /* a product with its own page: Google should list that one */ document.head.appendChild(l);
       var pics = [P.cover].concat(P.previews).filter(img).filter(function (x, i, a) { return a.indexOf(x) === i; });
       out.innerHTML = '<div class="sec"><div class="w">' + testNote(d.test) + '<div class="st-item"><p class="crumbs"><a href="/store/">Digital Store</a> / ' + esc(P.category) + '</p>'
         + '<div class="st-pics"><figure class="st-pic" id="pic">' + (picture(pics[0], P.title) || "<span>" + esc(P.format) + "</span>") + "</figure>"
