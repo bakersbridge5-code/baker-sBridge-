@@ -160,7 +160,7 @@
   }
   function paid(o, token, again) {
     $("#box").hidden = true;
-    say("ok", "<h2>" + (again ? "You own this" : "Payment successful") + "</h2><p>" + (again ? "Bought on " + when(o.paidAt) + "." : "Thank you. We have also emailed you the download link.") + "</p><p>Transaction ID: <b>" + esc(o.paymentId) + '</b></p><button type="button" class="btn big" id="dl">Download</button><p class="fe" id="dlE" role="alert" style="color:#8A3B12;font-weight:600;margin:8px 0 0"></p><p style="margin:12px 0 0"><a class="st-lk" href="/store/purchases/">See all my purchases</a></p>');
+    say("ok", "<h2>" + (again ? "You own this" : "Payment successful") + "</h2><p>" + (again ? "Bought on " + when(o.paidAt) + "." : "Thank you. We have also emailed you the download link. If you cannot see it, look in your spam folder and press “Not spam”.") + "</p><p>Transaction ID: <b>" + esc(o.paymentId) + '</b></p><button type="button" class="btn big" id="dl">Download</button><p class="fe" id="dlE" role="alert" style="color:#8A3B12;font-weight:600;margin:8px 0 0"></p><p style="margin:12px 0 0"><a class="st-lk" href="/store/purchases/">See all my purchases</a></p>');
     $("#dl").onclick = function (e) { download(e.currentTarget, o.orderId, { token: token }, function (m) { $("#dlE").textContent = m; }); };
   }
 
