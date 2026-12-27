@@ -78,7 +78,7 @@ export default {
     h.set("Cache-Control", "no-store"); h.set("X-Content-Type-Options", "nosniff"); h.set("Referrer-Policy", "no-referrer"); h.set("X-Robots-Tag", "noindex"); h.append("Vary", "Origin");
     if (known) {
       h.set("Access-Control-Allow-Origin", origin);
-      h.set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE"); h.set("Access-Control-Allow-Headers", "Authorization, Content-Type"); h.set("Access-Control-Expose-Headers", "Content-Disposition"); h.set("Access-Control-Max-Age", "86400");
+      h.set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE"); h.set("Access-Control-Allow-Headers", "Authorization, Content-Type"); h.set("Access-Control-Max-Age", "86400");
     }
     return res;
   },
