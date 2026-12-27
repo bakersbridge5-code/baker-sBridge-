@@ -198,3 +198,34 @@ test("too many orders from one place are slowed down", async () => {
   let last; for (let i = 0; i < 62; i++) last = await w.call("POST", "/orders", { productId: guide.id, name: "Asha", email: "many@example.com" });
   assert.equal(last.status, 429);
 });
+
+/* ---------- baker enquiries ---------- */
+const lead = (ref, over = {}) => w.call("POST", "/leads", { ref, bakerId: "tira-club", kind: "whatsapp", name: "Asha", phone: "98765 43210", need: "1 kg cake", ...over });
+const leads = async () => (await w.call("GET", "/admin/leads", undefined, { token: OWNER })).body.leads;
+const askLink = async ref => /#t=(\S+)/.exec((await w.call("POST", `/admin/leads/${ref}/ask`, { baker: "Tira Club" }, { token: OWNER })).body.link)[1];
+
+test("a baker enquiry is recorded once, and the customer's answer shows next to the baker's", async () => {
+  assert.equal((await lead("BB-AAAAA2")).status, 200); assert.equal((await lead("BB-AAAAA2", { name: "Someone else" })).status, 200);
+  const l = (await leads()).filter(x => x.ref === "BB-AAAAA2"); assert.equal(l.length, 1); assert.equal(l[0].name, "Asha"); assert.equal(l[0].phone, "919876543210");
+  const token = await askLink("BB-AAAAA2"), seen = (await w.call("POST", "/lead-check", { token })).body;
+  assert.equal(seen.baker, "Tira Club"); assert.ok(!JSON.stringify(seen).includes("9876543210"), "the page never shows the number");
+  assert.equal((await w.call("POST", "/lead-check/answer", { token, answer: "ordered", amount: 850, note: "Lovely" })).status, 200);
+  const r = (await w.call("PUT", "/admin/leads/BB-AAAAA2", { customerSays: "ordered", amount: 850, bakerSays: "no_order", note: "check" }, { token: OWNER })).body;
+  assert.equal(r.customerVia, "link", "saving the baker's answer keeps the customer's own answer"); assert.equal(r.customerNote, "Lovely"); assert.equal(r.bakerSays, "no_order"); assert.equal(r.amount, 850);
+});
+
+test("an enquiry without details counts, but cannot be asked", async () => {
+  assert.equal((await lead("BB-AAAAA3", { name: "", phone: "", need: "" })).status, 200);
+  assert.equal((await w.call("POST", "/admin/leads/BB-AAAAA3/ask", { baker: "Tira Club" }, { token: OWNER })).status, 400);
+  assert.equal((await w.call("DELETE", "/admin/leads/BB-AAAAA3", undefined, { token: OWNER })).status, 200);
+  assert.ok(!(await leads()).some(x => x.ref === "BB-AAAAA3"));
+});
+
+test("baker enquiries: bad input, forged links and strangers are refused", async () => {
+  for (const o of [{ phone: "123" }, { kind: "x" }, { bakerId: "<b>" }]) assert.equal((await lead("BB-AAAAA4", o)).status, 400);
+  assert.equal((await lead("nope")).status, 400);
+  const x = Math.floor(Date.now() / 1000) + 999;
+  for (const token of ["", "a.b", forge({ t: "lead", r: "BB-AAAAA2", b: "Tira Club", x }, "wrong"), forge({ t: "order", r: "BB-AAAAA2", b: "Tira Club", x })]) assert.equal((await w.call("POST", "/lead-check/answer", { token, answer: "ordered" })).status, 401);
+  const token = await askLink("BB-AAAAA2"); assert.equal((await w.call("POST", "/lead-check/answer", { token, answer: "ordered", amount: -5 })).status, 400);
+  for (const t of [undefined, idToken("editoreditored"), idToken("offoffoffoff")]) assert.ok([401, 403].includes((await w.call("GET", "/admin/leads", undefined, { token: t })).status));
+});

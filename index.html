@@ -12,6 +12,8 @@
   gtag('js', new Date());
 </script>
 <script defer src="/consent.js"></script>
+<script defer src="/store/config.js"></script>
+<script defer src="/lead.js"></script>
 <title>Baker’s Bridge | Home Bakers, Packaging & Bakery Growth</title>
 <meta name="description" content="Find home bakers in Chennai, browse bakery packaging suppliers, and get training packages that help Tamil Nadu home bakers set up and grow their business.">
 <link rel="canonical" href="https://www.bakersbridge.in/">
@@ -1908,7 +1910,7 @@ form.addEventListener("submit", async e => {
   $("doneH").textContent = saved ? "Thank you!" : "One more step"; $("wa").textContent = saved ? "Message us on WhatsApp too" : "Send on WhatsApp";
   $("doneMsg").textContent = saved ? `We have received your ${sent.join ? "application" : sent.soon ? "request" : "enquiry"} and will contact you on WhatsApp at ${lead.phone}. For a faster reply you can also message us now.` : "Your details have not reached us yet. Tap below and press send in WhatsApp, and we will reply there.";
   $("doneH").focus({preventScroll: true});
-  if (saved) GA.leadDone(sent);
+  if (saved) { GA.leadDone(sent); if (sent.baker && window.BBLead) BBLead.record({bakerId: sent.bakerId, kind: "form", name: lead.name, phone: lead.phone, need: lead.note}); }
 });
 try { localStorage.removeItem("bb_leads"); } catch (err) {}   /* older versions kept a copy of enquiries in the browser */
 
@@ -1918,10 +1920,10 @@ const LEGAL_DATE = "27 December 2026";
 const LEGAL = {
   privacy: {title:"Privacy Policy", items:[
     ["Who we are", `This site is operated by ${OPERATOR}, Tamil Nadu, India. Contact: bakersbridge5@gmail.com or WhatsApp +91 86376 21801.`],
-    ["What we collect", "When you fill an enquiry or “Notify me” form: your name, WhatsApp number, city, and the package or feature you chose. If you message us on WhatsApp, we also see what you write there. Bakers who apply to be listed also give us their bakery name, logo, specialities, product photos and prices, contact number and Instagram handle."],
-    ["Why", "To reply to your enquiry, to tell you when a feature opens, and to improve our services. We use your details only for these purposes."],
-    ["Consent", "We collect your details only when you submit a form and agree to be contacted. You can withdraw consent anytime by messaging us."],
-    ["Who else sees it", "If you enquire about a baker, we share your name, city and request with that baker. If you message a baker directly through the WhatsApp button on their listing, your number and message are visible to that baker. WhatsApp (Meta) handles messages you send there. Enquiry forms are saved in our Google Firebase database, which only our team can read. The site is hosted on GitHub Pages, and some photos are served by Cloudinary, so these providers may receive technical data such as your IP address. We do not sell or rent your data."],
+    ["What we collect", "When you fill an enquiry or “Notify me” form: your name, WhatsApp number, city, and the package or feature you chose. When you tap WhatsApp or Call for a baker, we note which baker it was and an enquiry number, and, if you choose to give them, your name, WhatsApp number and what you need. If we ask you later whether you ordered, we keep your answer. If you message us on WhatsApp, we also see what you write there. Bakers who apply to be listed also give us their bakery name, logo, specialities, product photos and prices, contact number and Instagram handle."],
+    ["Why", "To reply to your enquiry, to ask how your order with a baker went, to check that our bakers answer their customers, to tell you when a feature opens, and to improve our services. We use your details only for these purposes."],
+    ["Consent", "We collect your name and number only when you submit a form and agree to be contacted. You can withdraw consent anytime by messaging us."],
+    ["Who else sees it", "If you enquire about a baker, we share your name, city and request with that baker. When we check on an order, we may give that baker your name and enquiry number. If you message a baker directly through the WhatsApp button on their listing, your number and message are visible to that baker. WhatsApp (Meta) handles messages you send there. Enquiry forms are saved in our Google Firebase database, which only our team can read. The record of customers we send to bakers is kept on Cloudflare, which only our team can read. The site is hosted on GitHub Pages, and some photos are served by Cloudinary, so these providers may receive technical data such as your IP address. We do not sell or rent your data."],
     ["Cookies and analytics", "Only if you press “Allow cookies”, we use Google Analytics (through Google Tag Manager) and the Meta Pixel to see how the site is used, such as pages visited and buttons pressed. They set cookies and share this with Google and Meta. We do not send them your name, number or message. If you decline, they are not loaded. You can change your choice anytime from “Cookie settings” at the bottom of the page. Your choice itself is remembered in your browser."],
     ["Digital Store purchases", "When you buy a file we keep your name, email address, WhatsApp number if you give one, what you bought, the amount, and the payment status and ID. We use them to deliver your file, email your receipt and handle refunds. Razorpay takes the payment, so we never see your card or UPI details. Purchase records are kept on Cloudflare, and emails are sent through Gmail. We keep purchase records for as long as tax and accounting rules need."],
     ["How long we keep it", "Only as long as needed for the purposes above. You can ask us to delete your details anytime."],
@@ -2014,6 +2016,9 @@ function bpClose(to){ if (!bpEl.classList.contains("on")) return; const kind = b
   if (to) { try { history.replaceState(null, "", to); } catch (err) {} const t = document.querySelector(to); if (t) t.scrollIntoView(); return; }
   if (history.state && history.state.bp) history.back(); else if (/^#(baker|vendor)-/.test(location.hash)) { try { history.replaceState(null, "", location.pathname + location.search + (kind === "vendor" ? "#packaging" : "#bakers")); } catch (err) {} } }
 
+/* lead.js asks this which baker a WhatsApp or call link belongs to (null = not a baker's link) */
+let bpBaker = null;
+window.BB_BAKER_OF = a => { const c = a.closest("[data-id],[data-fid]"); return c ? BAKERS.find(x => x.id === (c.dataset.id || c.dataset.fid)) || null : a.closest("#bp") && bpKind === "baker" ? bpBaker : null; };
 /* baker profile */
 function openProfile(id, fromHash){
   const b = BAKERS.find(x => x.id === id); if (!b) return;
@@ -2045,6 +2050,7 @@ function openProfile(id, fromHash){
     count: `${BPA.length} creation${BPA.length === 1 ? "" : "s"} • ${b.area || city}`, cats,
     fine: `Listed by Baker’s Bridge. We don’t make, sell or deliver these products.${hp ? " Prices are set by the baker and may change, so please confirm before ordering." : ""}`})
     : `<section class="bp-gal"><div class="w"><div class="bp-none"><h2>Photos coming soon</h2><p>${esc(b.name)} hasn’t added product photos yet. ${main ? "Message them on WhatsApp to see their latest bakes." : ""}</p></div></div></section>`;
+  bpBaker = b;
   bpShow("baker", bpShell(bpHero({backText: "Back to Home Bakers", logo: plate(b, "bp-lg"), name: b.name, badges, meta, about, chips, chipsLabel: "Specialities",
     cardTitle: "Direct Baker Contact", rows, acts, cardNote: note}) + gallery), b.name + " – baker profile", "#baker-" + encodeURIComponent(b.id), !fromHash);
   GA.profileView(b, fromHash);

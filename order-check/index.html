@@ -1,0 +1,50 @@
+---
+layout: default
+title: How did your order go?
+description: "Tell Baker’s Bridge if you placed an order with a baker you found on our website."
+noindex: true
+---
+<script>
+/* The link carries a private code after the #. Take it out of the address bar first, before any analytics can see it. */
+window.BB_CODE = (/^#t=([\w.-]+)$/.exec(location.hash) || [])[1] || ""; if (window.BB_CODE) history.replaceState(null, "", location.pathname);
+</script>
+<style>
+.oc{max-width:560px}.oc h2{font-size:30px;margin:0 0 8px}.oc p{margin:0 0 18px;color:var(--tmi)}.oc fieldset{border:0;margin:0 0 18px;padding:0;display:grid;gap:10px}.oc legend{padding:0;margin:0 0 10px;font-weight:700}
+.oc .op{display:flex;align-items:center;gap:12px;min-height:54px;padding:10px 16px;border:1px solid var(--ivb);border-radius:8px;background:var(--ivs);cursor:pointer;font-weight:600}.oc .op:has(input:checked){border-color:var(--goldd);box-shadow:inset 0 0 0 1px var(--goldd)}.oc .op input{width:20px;height:20px;margin:0;accent-color:var(--goldd)}
+.oc .f label{display:block;font-weight:700;margin:0 0 6px}.oc .f input,.oc .f textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #8C7F66;border-radius:4px;background:#fff;color:inherit;font:inherit;margin:0 0 16px}
+.oc .er{color:#A3261C;font-weight:600}.oc .btn{min-height:50px;padding:0 26px;font-size:16px}
+</style>
+<main>
+<header class="bhero"><div class="w"><p class="crumbs"><a href="/">Home</a> / Your enquiry</p><h1>How did your order go?</h1><p class="lead">One quick question from Baker’s Bridge. Your answer helps us keep good bakers on the website.</p></div></header>
+<section class="sec"><div class="w"><div class="oc" id="oc"><p role="status">Loading…</p></div></div></section>
+</main>
+<script src="/store/config.js"></script>
+<script>
+(function () {
+  var box = document.getElementById("oc"), token = window.BB_CODE, api = ((window.BB_STORE || {}).api || "").replace(/\/$/, "");
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  function post(path, body) { return fetch(api + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw j; return j; }); }); }
+  function say(h, p) { box.innerHTML = '<h2 tabindex="-1">' + h + "</h2><p>" + p + '</p><a class="btn" href="/#bakers">See home bakers</a>'; box.querySelector("h2").focus(); }
+  if (!token) { say("This link is not complete", "Please open the full link from our WhatsApp message."); return; }
+  post("/lead-check", { token: token }).then(function (l) {
+    var day = new Date(l.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
+    box.innerHTML = "<h2>" + esc(l.baker) + "</h2><p>" + (l.name ? "Hi " + esc(l.name) + ", you" : "You") + " contacted this baker through Baker’s Bridge on " + day + ". Enquiry " + esc(l.ref) + '.</p><form novalidate><fieldset><legend>Did you place an order?</legend>' +
+      [["ordered", "Yes, I ordered"], ["talking", "Not yet, we are still talking"], ["no_order", "No, I did not order"], ["no_reply", "The baker did not reply"]].map(function (x) { return '<label class="op"><input type="radio" name="a" value="' + x[0] + '"' + (l.answer === x[0] ? " checked" : "") + ">" + x[1] + "</label>"; }).join("") +
+      '</fieldset><div class="f" id="amt"><label for="am">About how much was the order, in rupees? (optional)</label><input id="am" inputmode="numeric" maxlength="8" value="' + (l.amount || "") + '"></div><div class="f"><label for="nt">Anything you want to tell us? (optional)</label><textarea id="nt" rows="3" maxlength="500"></textarea></div><p class="er" role="alert" hidden></p><button class="btn">Send my answer</button></form>';
+    var f = box.querySelector("form"), er = box.querySelector(".er");
+    function pick() { return (f.querySelector("input[name=a]:checked") || {}).value || ""; }
+    function show() { document.getElementById("amt").hidden = pick() !== "ordered"; }
+    function err(m) { er.textContent = m; er.hidden = !m; }
+    show(); f.onchange = show;
+    f.onsubmit = function (e) {
+      e.preventDefault(); err("");
+      var a = pick(), raw = document.getElementById("am").value.replace(/[₹,\s]/g, ""), n = a === "ordered" && raw ? Math.round(Number(raw)) : 0, b = f.querySelector("button");
+      if (!a) { err("Please choose one of the answers."); return; }
+      if (!(n >= 0 && n <= 1000000)) { err("Please enter the amount in rupees, for example 850."); return; }
+      b.disabled = true; b.textContent = "Sending…";
+      post("/lead-check/answer", { token: token, answer: a, amount: n, note: document.getElementById("nt").value }).then(function () { say("Thank you!", a === "no_reply" ? "Sorry about that. We will check with the baker. You can also find another baker on our website." : "Your answer has reached Baker’s Bridge."); })
+        .catch(function (x) { b.disabled = false; b.textContent = "Send my answer"; err(x && x.message && x.error ? x.message : "Your answer could not be sent. Check your internet connection and try again."); });
+    };
+  }).catch(function (x) { if (x && x.error) say("This link does not work any more", "Please reply to our WhatsApp message instead."); else say("The page could not load", "Check your internet connection and open the link again."); });
+})();
+</script>

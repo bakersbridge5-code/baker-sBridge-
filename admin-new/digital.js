@@ -13,14 +13,14 @@ const size = b => b >= 1048576 ? (b / 1048576).toFixed(1).replace(".0", "") + " 
 const D = { tab: "products", products: [], orders: [], next: "", info: null, q: "", st: "" };
 
 let api = null;
-async function base() {
+export async function base() {
   if (api === null) {
     await new Promise(r => { const s = document.createElement("script"); s.src = "/store/config.js"; s.onload = s.onerror = r; document.head.appendChild(s); });
     api = ((window.BB_STORE || {}).api || "").replace(/\/$/, "");
   }
   return api;
 }
-async function call(method, path, body) {
+export async function call(method, path, body) {
   const raw = body instanceof Blob, headers = { Authorization: "Bearer " + await S.be.idToken() };
   if (body !== undefined) headers["Content-Type"] = raw ? "application/octet-stream" : "application/json";
   let r; try { r = await fetch(api + path, { method, headers, body: body === undefined ? undefined : raw ? body : JSON.stringify(body) }); }

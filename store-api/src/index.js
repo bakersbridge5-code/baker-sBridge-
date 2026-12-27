@@ -3,6 +3,7 @@ import { Oops, mode } from "./util.js";
 import * as O from "./orders.js";
 import * as F from "./files.js";
 import * as A from "./admin.js";
+import * as L from "./leads.js";
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8" } });
 async function body(request) {
@@ -38,6 +39,10 @@ async function route(request, env, ctx) {
   if (at === "POST /purchases") return json(await O.purchases(env, (await body(request)).session));
   if (at === "POST /webhook") return json(await O.webhook(env, request, ctx));
 
+  if (at === "POST /leads") return json(await L.add(env, await body(request), ip));
+  if (at === "POST /lead-check") return json(await L.check(env, (await body(request)).token));
+  if (at === "POST /lead-check/answer") return json(await L.answer(env, await body(request)));
+
   if (seg[0] === "admin") {
     await A.needOwner(env, request);
     if (at === "GET /admin/overview") return json(await A.overview(env));
@@ -49,6 +54,10 @@ async function route(request, env, ctx) {
     if (seg[1] === "products" && seg[3] === "upload" && m === "POST") return json(await F.startUpload(env, seg[2], await body(request)));
     if (seg[1] === "uploads" && seg[3] === "finish" && m === "POST") return json(await F.finishUpload(env, seg[2]));
     if (seg[1] === "uploads" && /^\d{1,2}$/.test(seg[3] || "") && m === "PUT") return json(await F.putPart(env, seg[2], Number(seg[3]), request));
+    if (at === "GET /admin/leads") return json(await L.list(env, url.searchParams.get("before")));
+    if (seg[1] === "leads" && seg.length === 3 && m === "PUT") return json(await L.update(env, seg[2], await body(request)));
+    if (seg[1] === "leads" && seg.length === 3 && m === "DELETE") return json(await L.remove(env, seg[2]));
+    if (seg[1] === "leads" && seg[3] === "ask" && m === "POST") return json(await L.ask(env, seg[2], await body(request)));
     if (seg[1] === "orders" && seg[3] === "check" && m === "POST") return json(await A.checkOrder(env, seg[2], ctx));
     if (seg[1] === "orders" && seg[3] === "link" && m === "POST") return json(await A.buyerLink(env, seg[2]));
     if (seg[1] === "orders" && seg[3] === "email" && m === "POST") return json(await A.resendEmail(env, seg[2]));
