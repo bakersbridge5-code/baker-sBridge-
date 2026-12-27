@@ -25,7 +25,7 @@ export async function sendMail(env, { to, subject, text, html }) {
   const boundary = "bb" + crypto.randomUUID().replace(/-/g, "");
   const part = (type, body) => `--${boundary}\r\nContent-Type: ${type}; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${wrap(b64utf8(body))}\r\n`;
   const message = [`From: ${header("Baker’s Bridge")} <${env.SMTP_USER}>`, `To: <${to}>`, `Subject: ${header(subject)}`, `Date: ${new Date().toUTCString().replace("GMT", "+0000")}`,
-    `Message-ID: <${crypto.randomUUID()}@bakersbridge.in>`, "MIME-Version: 1.0", `Content-Type: multipart/alternative; boundary="${boundary}"`, "", ""].join("\r\n")
+    `Message-ID: <${crypto.randomUUID()}@${env.SMTP_USER.split("@")[1]}>`, `Reply-To: <${env.SMTP_USER}>`, "MIME-Version: 1.0", `Content-Type: multipart/alternative; boundary="${boundary}"`, "", ""].join("\r\n")
     + part("text/plain", text) + part("text/html", html) + `--${boundary}--`;
   const talk = async () => {
     await reply("220");
@@ -59,11 +59,12 @@ export async function purchaseMail(env, o) {
   const when = new Date(o.paid_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
   const rows = [["Product", o.product_title], ["Amount paid", rupees(o.amount)], ["Transaction ID", o.payment_id], ["Date", when]];
   return {
-    to: o.email, subject: `Your download: ${o.product_title}`,
+    to: o.email, subject: `Your Baker’s Bridge order: ${o.product_title}`,
     text: `Hi ${o.name},\n\nThank you for your purchase. Your payment is confirmed.\n\n${rows.map(r => r.join(": ")).join("\n")}\n\nDownload your file:\n${link}\n\nThis link works for ${LINK_DAYS} days and is only for you, so please don't forward it. After that, open ${env.SITE_URL}/store/purchases/ and enter this email address to get a new one.\n\nNeed help? Reply to this email.\n\nBaker’s Bridge`,
     html: page("Your payment is confirmed", `<p style="margin:0 0 16px">Hi ${esc(o.name)}, thank you for your purchase.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px">${rows.map(([k, v]) => `<tr><td style="padding:8px 0;border-bottom:1px solid #D0C5B5;color:#655D50">${k}</td><td style="padding:8px 0;border-bottom:1px solid #D0C5B5;text-align:right;font-weight:bold">${esc(v)}</td></tr>`).join("")}</table>
-${button(link, "Download your file")}<p style="margin:0;color:#655D50;font-size:13px">This link works for ${LINK_DAYS} days and is only for you, so please don’t forward it. After that, open <a href="${esc(env.SITE_URL)}/store/purchases/" style="color:#735B25">My Purchases</a> and enter this email address to get a new one. Need help? Reply to this email.</p>`)
+${button(link, "Download your file")}<p style="margin:0;color:#655D50;font-size:13px">This link works for ${LINK_DAYS} days and is only for you, so please don’t forward it. After that, open My Purchases on our website and enter this email address to get a new one.</p>
+<p style="margin:14px 0 0;color:#655D50;font-size:13px">You received this email because you bought this on www.bakersbridge.in. Need help? Reply to this email.</p>`)
   };
 }
 

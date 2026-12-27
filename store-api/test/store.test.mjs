@@ -24,7 +24,7 @@ test("successful payment: verified, emailed once, and the exact file downloads",
   assert.match(f.headers.get("content-disposition"), /^attachment; filename="guide\.pdf"/); assert.equal(f.headers.get("content-type"), "application/pdf");
   assert.ok(Buffer.from(await f.arrayBuffer()).equals(guide.bytes));
   const [m] = await w.mailsFor(o.email, 1);
-  assert.equal(m.subject, "Your download: Home Bakery Business Starter Guide"); assert.ok(m.plain.includes(p.paymentId) && m.plain.includes("₹150"));
+  assert.equal(m.subject, "Your Baker’s Bridge order: Home Bakery Business Starter Guide"); assert.ok(m.plain.includes(p.paymentId) && m.plain.includes("₹150"));
   const token = /#order=(\S+)/.exec(m.plain)[1];
   assert.equal((await link(o, { token })).status, 200, "the link in the email opens the download");
 });
