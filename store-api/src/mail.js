@@ -1,4 +1,4 @@
-/* Sends one email through an SMTP mailbox (Gmail with an app password). */
+/* Sends one email over SMTP: from store@bakersbridge.in through Resend, or from the Gmail address if Resend is not connected (see deploy.mjs). */
 import { connect } from "cloudflare:sockets";
 import { esc, rupees, sign } from "./util.js";
 
@@ -9,6 +9,7 @@ const header = s => (s.match(/[^]{1,14}/gu) || [""]).map(x => `=?UTF-8?B?${b64ut
 
 export async function sendMail(env, { to, subject, text, html }) {
   if (!env.SMTP_USER || !env.SMTP_PASSWORD) throw new Error("Email is not set up (SMTP_USER, SMTP_PASSWORD).");
+  const from = env.MAIL_FROM || env.SMTP_USER;
   const socket = connect({ hostname: env.SMTP_HOST, port: Number(env.SMTP_PORT) }, { secureTransport: env.SMTP_TLS === "off" ? "off" : "on", allowHalfOpen: false });
   const writer = socket.writable.getWriter(), reader = socket.readable.getReader(), dec = new TextDecoder();
   let buf = "", timer;
@@ -24,14 +25,14 @@ export async function sendMail(env, { to, subject, text, html }) {
   const say = async (line, want) => { await writer.write(new TextEncoder().encode(line + "\r\n")); await reply(want); };
   const boundary = "bb" + crypto.randomUUID().replace(/-/g, "");
   const part = (type, body) => `--${boundary}\r\nContent-Type: ${type}; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${wrap(b64utf8(body))}\r\n`;
-  const message = [`From: ${header("Baker’s Bridge")} <${env.SMTP_USER}>`, `To: <${to}>`, `Subject: ${header(subject)}`, `Date: ${new Date().toUTCString().replace("GMT", "+0000")}`,
-    `Message-ID: <${crypto.randomUUID()}@${env.SMTP_USER.split("@")[1]}>`, `Reply-To: <${env.SMTP_USER}>`, "MIME-Version: 1.0", `Content-Type: multipart/alternative; boundary="${boundary}"`, "", ""].join("\r\n")
+  const message = [`From: ${header("Baker’s Bridge")} <${from}>`, `To: <${to}>`, `Subject: ${header(subject)}`, `Date: ${new Date().toUTCString().replace("GMT", "+0000")}`,
+    `Message-ID: <${crypto.randomUUID()}@${from.split("@")[1]}>`, `Reply-To: <${env.MAIL_REPLY_TO || from}>`, "MIME-Version: 1.0", `Content-Type: multipart/alternative; boundary="${boundary}"`, "", ""].join("\r\n")
     + part("text/plain", text) + part("text/html", html) + `--${boundary}--`;
   const talk = async () => {
     await reply("220");
     await say("EHLO bakersbridge.in", "250");
     await say("AUTH PLAIN " + b64utf8(`\0${env.SMTP_USER}\0${env.SMTP_PASSWORD.replace(/\s/g, "")}`), "235");
-    await say(`MAIL FROM:<${env.SMTP_USER}>`, "250");
+    await say(`MAIL FROM:<${from}>`, "250");
     await say(`RCPT TO:<${to}>`, "250");
     await say("DATA", "354");
     await say(message + "\r\n.", "250");

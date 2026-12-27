@@ -46,7 +46,8 @@ jobs:
           RAZORPAY_WEBHOOK_SECRET: ${{ secrets.RAZORPAY_WEBHOOK_SECRET }}
           SMTP_USER: bakersbridge5@gmail.com   # already public on the website
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
-      - name: Check that Razorpay and Gmail accept the keys
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      - name: Check that Razorpay and the email service accept the keys
         if: steps.ready.outputs.yes == 'true'
         run: node check-keys.mjs
         env:
@@ -54,3 +55,4 @@ jobs:
           RAZORPAY_KEY_SECRET: ${{ secrets.RAZORPAY_KEY_SECRET }}
           SMTP_USER: bakersbridge5@gmail.com
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
