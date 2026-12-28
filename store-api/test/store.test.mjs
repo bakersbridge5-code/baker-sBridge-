@@ -164,6 +164,14 @@ test("invoice numbers: one per paid order, in sequence, never for unpaid ones", 
   await status(a); assert.ok(got.includes(seq(await no(a)))); const [m] = await w.mailsFor(a.email, 1); assert.ok(m.plain.includes("Invoice: " + await no(a)));
 });
 
+test("a payment confirmed several times at once never sends an email without its invoice number", async () => {
+  const orders = []; for (let i = 0; i < 12; i++) orders.push(await buy());
+  await Promise.all(orders.flatMap(o => { const p = w.pay(o.orderId); return [verify(o, p), verify(o, p), status(o), w.hook("payment.captured", p.payment)]; }));
+  const numbers = new Set();
+  for (const o of orders) { const no = (await status(o)).body.invoiceNo, mails = await w.mailsFor(o.email, 1); assert.match(no, /^TEST/); numbers.add(no); assert.equal(mails.length, 1); assert.ok(mails[0].plain.includes("Invoice: " + no), o.orderId); }
+  assert.equal(numbers.size, orders.length);
+});
+
 test("WhatsApp number: optional, tidied, checked, and only the owner gets the buyer's link", async () => {
   const send = phone => w.call("POST", "/orders", { productId: guide.id, name: "Asha", email: "wa@example.com", phone });
   for (const [typed, kept] of [["98765 43210", "919876543210"], ["+91 98765-43210", "919876543210"], ["09876543210", "919876543210"], ["+44 7911 123456", "447911123456"], ["", ""]]) { const r = await send(typed); assert.equal(r.status, 200, typed); assert.equal((await adminOrder(r.body)).phone, kept); }

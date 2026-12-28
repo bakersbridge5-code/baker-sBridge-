@@ -62,15 +62,16 @@ async function apply(env, order, payment) {
       throw new Oops(409, "mismatch", "The amount paid does not match this order. Please contact us.");
     }
     const refunded = Math.min(payment.amount_refunded || 0, order.amount), full = payment.status === "refunded" || refunded >= order.amount;
-    // One statement, so two callbacks at the same moment cannot both count. A refunded order never goes back to paid.
-    await env.DB.prepare(`UPDATE orders SET status = CASE WHEN status = 'refunded' OR ?2 = 1 THEN 'refunded' ELSE 'paid' END,
+    const fy = financialYear(now);
+    // Both steps are saved together, so nobody (another callback, or the email) can see a paid order that has no invoice number yet.
+    // Each step is one statement, so two callbacks at the same moment cannot both count. A refunded order never goes back to paid.
+    await env.DB.batch([env.DB.prepare(`UPDATE orders SET status = CASE WHEN status = 'refunded' OR ?2 = 1 THEN 'refunded' ELSE 'paid' END,
         payment_id = CASE WHEN payment_id = '' THEN ?3 ELSE payment_id END, method = ?4, error = '', refunded = MAX(refunded, ?5), paid_at = CASE WHEN paid_at = 0 THEN ?6 ELSE paid_at END
       WHERE id = ?1 AND (payment_id = '' OR payment_id = ?3)`)
-      .bind(order.id, full ? 1 : 0, payment.id, String(payment.method || ""), full ? order.amount : refunded, now).run();
+      .bind(order.id, full ? 1 : 0, payment.id, String(payment.method || ""), full ? order.amount : refunded, now),
     // The next invoice number, taken once and in one statement, so two payments at the same moment never share one.
-    const fy = financialYear(now);
-    await env.DB.prepare("UPDATE orders SET invoice_fy = ?2, invoice_seq = (SELECT COALESCE(MAX(invoice_seq), 0) + 1 FROM orders WHERE mode = ?3 AND invoice_fy = ?2) WHERE id = ?1 AND paid_at > 0 AND invoice_seq = 0")
-      .bind(order.id, fy, order.mode).run();
+    env.DB.prepare("UPDATE orders SET invoice_fy = ?2, invoice_seq = (SELECT COALESCE(MAX(invoice_seq), 0) + 1 FROM orders WHERE mode = ?3 AND invoice_fy = ?2) WHERE id = ?1 AND paid_at > 0 AND invoice_seq = 0")
+      .bind(order.id, fy, order.mode)]);
   } else if (payment.status === "failed") {
     await env.DB.prepare("UPDATE orders SET status = 'failed', method = ?2, error = ?3 WHERE id = ?1 AND status IN ('created', 'cancelled', 'failed')")
       .bind(order.id, String(payment.method || ""), oneLine(payment.error_description || "The payment failed.", 200)).run();
