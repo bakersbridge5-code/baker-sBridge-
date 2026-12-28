@@ -248,3 +248,28 @@ test("baker enquiries: bad input, forged links and strangers are refused", async
   const token = await askLink("BB-AAAAA2"); assert.equal((await w.call("POST", "/lead-check/answer", { token, answer: "ordered", amount: -5 })).status, 400);
   for (const t of [undefined, idToken("editoreditored"), idToken("offoffoffoff")]) assert.ok([401, 403].includes((await w.call("GET", "/admin/leads", undefined, { token: t })).status));
 });
+
+/* ---------- online class ---------- */
+const signup = (over = {}) => w.call("POST", "/class", { name: "Priya", phone: "98400 11111", city: "Madurai", language: "tamil", learn: "Costing", ...over });
+const people = async () => (await w.call("GET", "/admin/class", undefined, { token: OWNER })).body.people;
+
+test("online class: a person is on the list once, and nobody can change their details from the website", async () => {
+  const first = await signup(); assert.equal(first.status, 200);
+  const again = await signup({ name: "Someone else", phone: "+91 98400-11111", city: "Salem" }); assert.deepEqual(again.body, first.body, "the form does not reveal who has registered");
+  const p = (await people()).filter(x => x.phone === "919840011111"); assert.equal(p.length, 1); assert.equal(p[0].name, "Priya"); assert.equal(p[0].city, "Madurai"); assert.equal(p[0].status, ""); assert.ok(p[0].againAt > 0);
+});
+
+test("online class: follow-up is saved, and sending another message keeps the person's answer", async () => {
+  const path = "/admin/class/919840011111", as = { token: OWNER };
+  assert.equal((await w.call("POST", path + "/messaged", {}, as)).body.status, "messaged");
+  const r = (await w.call("PUT", path, { status: "joining", note: "Evenings only" }, as)).body; assert.equal(r.status, "joining"); assert.equal(r.note, "Evenings only"); assert.ok(r.messagedAt > 0);
+  assert.equal((await w.call("POST", path + "/messaged", {}, as)).body.status, "joining");
+  assert.equal((await w.call("PUT", path, { status: "x" }, as)).status, 400);
+  assert.equal((await w.call("DELETE", path, undefined, as)).status, 200); assert.equal((await w.call("DELETE", path, undefined, as)).status, 404);
+});
+
+test("online class: bad input and strangers are refused", async () => {
+  for (const o of [{ name: "" }, { phone: "" }, { phone: "123" }, { language: "x" }]) assert.equal((await signup(o)).status, 400);
+  for (const t of [undefined, idToken("editoreditored"), idToken("offoffoffoff")]) for (const [m, p] of [["GET", ""], ["PUT", "/919840011111"], ["DELETE", "/919840011111"], ["POST", "/919840011111/messaged"]])
+    assert.ok([401, 403].includes((await w.call(m, "/admin/class" + p, m === "GET" || m === "DELETE" ? undefined : {}, { token: t })).status));
+});
