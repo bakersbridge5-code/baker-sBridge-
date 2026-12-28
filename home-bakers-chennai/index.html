@@ -5,7 +5,7 @@ seo_title: "Home Bakers in Chennai: Homemade Cakes & Desserts by Area"
 description: "Find home bakers in Chennai listed on Baker’s Bridge, area by area. See what each baker makes, then order homemade cakes, brownies and desserts directly."
 keywords: "home bakers in Chennai, homemade cakes Chennai, home bakery Chennai, custom cakes Chennai, tiramisu Chennai, brownies Chennai"
 sitemap: true
-last_modified_at: 2026-12-26
+last_modified_at: 2026-12-28
 ---
 {%- comment -%}The baker list comes from _data/bakers.json, which the nightly "Refresh baker backup list" job copies from the published bakers.{%- endcomment -%}
 {%- assign hb = site.data.bakers | where_exp: "b", "b.city contains 'Chennai'" | where_exp: "b", "b.available != false" -%}
@@ -37,13 +37,13 @@ last_modified_at: 2026-12-26
   <span class="lab">Chennai</span>
   <h1>Home bakers in Chennai</h1>
   <p class="lead">Homemade cakes, brownies, tiramisu and desserts from independent home bakers listed on Baker’s Bridge, grouped by area. Message a baker directly to order. <span class="stat" id="hbCount">{{ hb.size }} home baker{% if hb.size != 1 %}s{% endif %} listed in {{ areas.size }} area{% if areas.size != 1 %}s{% endif %} so far.</span></p>
-  <nav class="jump" aria-label="On this page"><a href="#compare">Compare bakers</a><a href="#order">How to order</a><a href="#faq">Questions</a></nav>
+  <nav class="jump" aria-label="On this page"><a href="#compare">Compare bakers</a><a href="#desserts">Desserts</a><a href="#prices">Prices</a><a href="#order">How to order</a><a href="#faq">Questions</a></nav>
 </div></header>
 <section class="sec"><div class="w gx">
   <div id="hbList" class="gx">
   {%- comment -%}Ready-made copy for search engines and visitors without JavaScript; the script below refreshes it with the live list. Keep the two card layouts the same.{%- endcomment -%}
   {%- for g in areas %}
-    <div class="area"><h2>{{ g.name | default: "Chennai" | escape }}</h2><p class="sub">{{ g.items.size }} home baker{% if g.items.size != 1 %}s{% endif %}</p><div class="bk">
+    <div class="area"><h2>Home bakers in {{ g.name | default: "Chennai" | escape }}</h2><p class="sub">{{ g.items.size }} home baker{% if g.items.size != 1 %}s{% endif %}</p><div class="bk">
     {%- for b in g.items -%}
       {%- assign img = "" -%}{%- assign alt = b.name -%}{%- assign lg = "" -%}
       {%- for p in b.products -%}{%- if p.image and p.image != "" -%}{%- assign img = p.image -%}{%- assign alt = p.title | append: " by " | append: b.name -%}{%- break -%}{%- endif -%}{%- endfor -%}
@@ -69,6 +69,47 @@ last_modified_at: 2026-12-26
     {%- endfor %}{% endfor %}
     </tbody></table></div>
     <p><b>Not in your area?</b> Send the baker your pin code and ask if they deliver to you, and what it costs.</p>
+  </div>
+
+  {%- comment -%}Each paragraph shows only while that baker is published.{%- endcomment -%}
+  {%- assign tira = hb | where: "id", "tira-tiramisu-club" | first -%}{%- assign frost = hb | where: "id", "the-frosting-cafe" | first %}
+  {%- if tira or frost %}
+  <div class="prose" id="desserts">
+    <h2>Homemade desserts to order in Chennai</h2>
+    {%- if tira %}
+    <h3>Tiramisu from a home baker</h3>
+    <p><a href="/#baker-{{ tira.id }}">{{ tira.name | escape }}</a> in {{ tira.area | escape }} makes tiramisu to order. The classic version is coffee tiramisu with mascarpone cream, and you can ask for other flavours. The listed sizes are 160 ml, 200 ml and 500 ml.</p>
+    <h3>Eggless tiramisu</h3>
+    <p>{{ tira.name | escape }} lists egg and eggless versions, with or without alcohol. If you avoid egg completely, ask whether the biscuits are eggless too. Our guide to <a href="/blog/eggless-tiramisu-chennai/">eggless tiramisu in Chennai</a> has seven questions to ask before you order.</p>
+    {%- endif %}
+    {%- if frost %}
+    <h3>Brownies and fresh cream cakes</h3>
+    <p><a href="/#baker-{{ frost.id }}">{{ frost.name | escape }}</a> in {{ frost.area | escape }} makes brownies, blondies, cookies and fresh cream cakes. The listing doesn’t say whether eggless versions are available, so ask first.</p>
+    {%- endif %}
+  </div>
+  {%- endif %}
+
+  {%- assign priced = 0 -%}{%- for b in hb %}{% for p in b.products %}{% if p.price and p.price != "" %}{% assign priced = priced | plus: 1 %}{% endif %}{% endfor %}{% endfor %}
+  <div class="prose" id="prices">
+    <h2>Home baker prices in Chennai</h2>
+    {%- if priced > 0 %}
+    <p>These prices come from the bakers’ own listings. Confirm the final price before you order.</p>
+    <div class="tw"><table><thead><tr><th>Home baker</th><th>Item</th><th>Price</th></tr></thead><tbody>
+    {%- for b in hb %}{% for p in b.products %}{% if p.price and p.price != "" %}
+      <tr><td><a href="/#baker-{{ b.id }}">{{ b.name | escape }}</a></td><td>{{ p.title | escape }}</td><td>{{ p.price | escape }}</td></tr>
+    {%- endif %}{% endfor %}{% endfor %}
+    </tbody></table></div>
+    {%- else %}
+    <p>The bakers on this page don’t list fixed prices yet. They quote for each order, so message them for a price.</p>
+    {%- endif %}
+    <p>To get an exact quote, tell the baker:</p>
+    <ul>
+      <li>the size or weight, and how many you need</li>
+      <li>the flavour, filling and any design or theme</li>
+      <li>egg or eggless</li>
+      <li>pickup, or delivery with your pin code</li>
+    </ul>
+    <p>Ask whether the price includes delivery and packing. Get quotes for the same size before you compare two bakers.</p>
   </div>
 
   <div class="prose" id="order">
@@ -113,7 +154,7 @@ fetch(URL).then(function(r){return r.json()}).then(function(d){
   var groups={};list.forEach(function(b){var a=tc(b.area)||"Chennai";(groups[a]=groups[a]||[]).push(b)});
   var areas=Object.keys(groups).sort();
   document.getElementById("hbCount").textContent=list.length+" home baker"+(list.length===1?"":"s")+" listed in "+areas.length+" area"+(areas.length===1?"":"s")+" so far.";
-  document.getElementById("hbList").innerHTML=areas.map(function(a){var g=groups[a];return '<div class="area"><h2>'+esc(a)+'</h2><p class="sub">'+g.length+' home baker'+(g.length===1?'':'s')+'</p><div class="bk">'+g.map(function(b){
+  document.getElementById("hbList").innerHTML=areas.map(function(a){var g=groups[a];return '<div class="area"><h2>Home bakers in '+esc(a)+'</h2><p class="sub">'+g.length+' home baker'+(g.length===1?'':'s')+'</p><div class="bk">'+g.map(function(b){
     var p=(b.products||[]).filter(function(x){return x.image})[0],img=p?'<img src="'+esc(small(p.image))+'" alt="'+esc(p.title||b.name)+' by '+esc(b.name)+'" loading="lazy">':b.photo?'<img src="'+esc(small(b.photo))+'" alt="'+esc(b.name)+'" loading="lazy">':b.logo?'<img class="lg" src="'+esc(small(b.logo))+'" alt="'+esc(b.name)+' logo" loading="lazy">':'<span>'+esc((b.name||"?").charAt(0))+'</span>';
     var specs=(b.specs||[]).slice(0,4).map(tc).join(", "),w=num(b.whatsapp);
     return '<article class="bkc" data-lead="'+esc(b.id)+'" data-lead-name="'+esc(b.name)+'"><div class="im">'+img+'</div><div class="b"><h3>'+esc(b.name)+'</h3><p class="loc">'+esc(tc(b.area)?tc(b.area)+", ":"")+'Chennai</p>'+(specs?'<p class="sp">'+esc(specs)+'</p>':'')+(b.about||b.about_full?'<p class="ab">'+esc(String(b.about||b.about_full).slice(0,320))+'</p>':'')+'<div class="ac">'+(w?'<a class="btn dk" target="_blank" rel="noopener" href="https://wa.me/'+w+'?text='+encodeURIComponent("Hi "+b.name+", I found you on Baker’s Bridge. I’d like to place an order.")+'">WhatsApp</a>':'')+'<a class="btn ol" href="/#baker-'+encodeURIComponent(b.id)+'">View profile</a></div></div></article>'}).join("")+'</div></div>'}).join("");
