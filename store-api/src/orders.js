@@ -1,5 +1,6 @@
 /* Payments. Razorpay is always asked directly what happened to a payment: nothing the browser says is trusted on its own. */
 import { Oops, hmacHexOk, sign, open, limit, mode, newId, oneLine, tidyEmail, emailOk, tidyPhone, invoiceNo, rupees } from "./util.js";
+import { visitId, forgetOld } from "./visits.js";
 import { sendMail, purchaseMail, loginMail } from "./mail.js";
 
 /* ---------- Razorpay ---------- */
@@ -37,8 +38,8 @@ export async function createOrder(env, body, ip) {
   const rz = await razorpay(env, "POST", "/orders", { amount: p.price, currency: "INR", receipt: "bb_" + newId(12), notes: { product_id: p.id, source: "digital-store" } });
   if (!/^order_\w+$/.test(rz.id || "") || rz.amount !== p.price) throw new Oops(502, "gateway_error", "The payment service gave an unexpected answer. Please try again.");
   // Saved only if the product still exists, so nobody can pay for something that was deleted a moment ago.
-  const saved = await env.DB.prepare("INSERT INTO orders (id, mode, product_id, product_title, amount, name, email, phone, status, created_at) SELECT ?, ?, id, title, ?, ?, ?, ?, 'created', ? FROM products WHERE id = ? AND published = 1 AND deleted = 0")
-    .bind(rz.id, mode(env), p.price, name, email, phone, Date.now(), p.id).run();
+  const saved = await env.DB.prepare("INSERT INTO orders (id, mode, product_id, product_title, amount, name, email, phone, visit, status, created_at) SELECT ?, ?, id, title, ?, ?, ?, ?, ?, 'created', ? FROM products WHERE id = ? AND published = 1 AND deleted = 0")
+    .bind(rz.id, mode(env), p.price, name, email, phone, visitId(body.visit), Date.now(), p.id).run();
   if (!saved.meta.changes) throw new Oops(404, "no_product", "This product is not available any more.");
   return { orderId: rz.id, amount: p.price, currency: "INR", keyId: env.RAZORPAY_KEY_ID, title: p.title, token: await sign(env, "order", { o: rz.id }, 30 * 86400) };
 }
@@ -196,6 +197,7 @@ export async function housekeeping(env) {
     const mails = await env.DB.prepare("SELECT * FROM orders WHERE mode = ? AND status = 'paid' AND email_status <> 'sent' AND email_tries < 4 AND paid_at BETWEEN ? AND ? LIMIT 5").bind(mode(env), now - 3 * 86400000, now - 60000).all();
     for (const o of mails.results) await confirmByEmail(env, o);
   }
+  await forgetOld(env);
   await env.DB.batch([
     env.DB.prepare("DELETE FROM limits WHERE reset_at < ?").bind(now), env.DB.prepare("DELETE FROM used_links WHERE expires_at < ?").bind(now),
     env.DB.prepare("DELETE FROM webhook_events WHERE at < ?").bind(now - 30 * 86400000)

@@ -173,6 +173,24 @@ test("WhatsApp number: optional, tidied, checked, and only the owner gets the bu
   const token = /#order=(.+)$/.exec((await w.call("POST", path, {}, { token: OWNER })).body.link)[1]; assert.equal((await link(o, { token })).status, 200);
 });
 
+const visit = (step, over = {}) => w.call("POST", "/visits", { visit: "a1b2c3d4e5f6a7b8c9d0e1f2", productId: guide.id, from: "dm", step, ...over });
+const path = async token => w.call("GET", "/admin/path?days=30", undefined, { token });
+test("click to purchase: steps are kept once, and join the order when the buyer types their details", async () => {
+  for (const s of ["open", "open", "buy"]) assert.equal((await visit(s)).status, 200);
+  const first = (await path(OWNER)).body.visits.find(v => v.id === "a1b2c3d4e5f6a7b8c9d0e1f2"); assert.equal(first.opens, 2); assert.ok(first.buyAt); assert.equal(first.source, "dm");
+  await visit("buy", { from: "google" });
+  const o = (await w.call("POST", "/orders", { productId: guide.id, name: "Asha", email: "path@example.com", visit: first.id })).body; await verify(o, w.pay(o.orderId));
+  const p = (await path(OWNER)).body, mine = p.orders.find(x => x.email === "path@example.com"), v = p.visits.filter(x => x.id === first.id);
+  assert.equal(v.length, 1); assert.equal(v[0].buyAt, first.buyAt); assert.equal(v[0].source, "dm", "the first place is kept"); assert.equal(mine.visit, first.id); assert.ok(mine.paidAt);
+});
+test("click to purchase: bad input is refused, unknown products are ignored, strangers see nothing", async () => {
+  for (const o of [{ visit: "x" }, { from: "<b>" }, { step: "paid" }]) assert.equal((await visit("open", o)).status, 400);
+  await visit("open", { visit: "b".repeat(24), productId: "nope" }); assert.ok(!(await path(OWNER)).body.visits.some(v => v.id === "b".repeat(24)));
+  const o = (await w.call("POST", "/orders", { productId: guide.id, name: "Asha", email: "novisit@example.com", visit: "<b>" })).body; assert.ok(o.orderId);
+  assert.equal((await path(OWNER)).body.orders.find(x => x.email === "novisit@example.com").visit, "");
+  for (const t of [undefined, idToken("editoreditored")]) assert.ok([401, 403].includes((await path(t)).status));
+});
+
 test("admin is closed to everyone but an active owner", async () => {
   for (const [token, want] of [[undefined, 401], ["a.b.c", 401], [idToken("ownerownerowner").replace("good", "forged"), 401], [idToken("editoreditored"), 403], [idToken("offoffoffoff"), 403], [idToken("strangerstranger"), 403]])
     for (const [m, p] of [["GET", "/admin/orders"], ["GET", "/admin/overview"], ["POST", "/admin/products"], ["DELETE", "/admin/products/" + guide.id]]) assert.equal((await w.call(m, p, m === "POST" ? {} : undefined, { token })).status, want, `${m} ${p}`);

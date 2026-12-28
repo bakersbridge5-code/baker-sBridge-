@@ -329,3 +329,5 @@ input:not([type=checkbox]):not([type=hidden]):not([type=file]),select,textarea{b
 #impBody{overflow-x:auto}
 .ttag{white-space:nowrap}
 @media(max-width:600px){.mtbl th:nth-child(2),.mtbl td:nth-child(2),.mtbl th:nth-child(3),.mtbl td:nth-child(3){display:none}.dpanel>header,.dcard{padding:16px}.dpanel .tbl th,.dpanel .tbl td{padding:12px}}
+/* Digital Store > Click to purchase */
+.pt-share{padding:16px 18px;margin-bottom:16px}.pt-share h2{margin:0 0 4px;font-size:20px}.pt-share .sub{margin:0 0 12px}.pt-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pt-row select{max-width:260px}.pt-from{margin-bottom:16px}

@@ -11,6 +11,7 @@
   var size = function (b) { return b >= 1048576 ? (b / 1048576).toFixed(1).replace(".0", "") + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; };
   var img = function (u) { return /^(https:\/\/|\/images\/)[^\s"'<>\\]+$/.test(u || "") ? u : ""; };
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  var track = function (step) { if (window.BBTrack) BBTrack.step(step, P.id); };   /* does nothing unless cookies are allowed */
   var itemUrl = function (id) { return "/store/item/?p=" + encodeURIComponent(id); };
 
   /* This browser remembers its own orders, so a download is still here after a reload or a switch to a UPI app. */
@@ -80,7 +81,7 @@
     var q = new URLSearchParams(location.search), id = q.get("p") || "";
     if (!API || !id) { problem("Not found", "This product is not available."); return; }
     call("/products/" + encodeURIComponent(id)).then(function (d) {
-      P = d.product; canBuy = d.open;
+      P = d.product; canBuy = d.open; track("open");
       document.title = P.title + " | Baker’s Bridge";
       var l = document.createElement("link"); l.rel = "canonical"; l.href = "https://www.bakersbridge.in" + (((window.BB_STORE || {}).pages || {})[P.id] || itemUrl(P.id)); /* a product with its own page: Google should list that one */ document.head.appendChild(l);
       var pics = [P.cover].concat(P.previews).filter(img).filter(function (x, i, a) { return a.indexOf(x) === i; });
@@ -106,6 +107,7 @@
     return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = CHECKOUT; s.onload = ok; s.onerror = function () { s.remove(); no({ message: "The payment window could not load. Check your connection, or switch off your ad blocker for this page, and try again." }); }; document.head.appendChild(s); });
   }
   function ask() {
+    track("buy");
     var d = $("#buy"), last = {}; try { last = JSON.parse(localStorage.getItem("bb.buyer")) || {}; } catch (e) {}
     d.innerHTML = '<button type="button" class="st-x" aria-label="Close">×</button><h2 id="buyH">Your details</h2><p class="sum"><span>' + esc(P.title) + "</span><b>" + rupees(P.price) + '</b></p><form class="st-f" novalidate>'
       + '<div><label for="bn">Your name</label><input id="bn" autocomplete="name" maxlength="80" aria-describedby="bnE" value="' + esc(last.name) + '"><p class="fe" id="bnE" role="alert"></p></div>'
@@ -123,7 +125,7 @@
       var bad = $("[aria-invalid=true]", d); if (bad) { bad.focus(); return; }
       try { localStorage.setItem("bb.buyer", JSON.stringify({ name: name, email: email, phone: phone })); } catch (x) {}
       busy(b, "Opening payment…", function () {
-        return loadCheckout().then(function () { return call("/orders", { productId: P.id, name: name, email: email, phone: phone, price: P.price }); }).then(function (o) {
+        return loadCheckout().then(function () { return call("/orders", { productId: P.id, name: name, email: email, phone: phone, price: P.price, visit: window.BBTrack ? BBTrack.id() : "" }); }).then(function (o) {
           mem.add({ id: o.orderId, token: o.token, productId: P.id }); d.close(); checkout(o, name, email, phone);
         }).catch(function (e) { if (e.code === "name") set("bn", e.message); else if (e.code === "email") set("be", e.message); else if (e.code === "phone") set("bp", e.message); else $("#bE").textContent = e.message; });
       });

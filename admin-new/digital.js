@@ -4,6 +4,7 @@ import { S, $, $$, toast, busy, confirmBox, fld, setErrors, selectHtml } from ".
 import { esc, fmtDateTime, isImageRef } from "./lib.js";
 import { chip } from "./data.js";
 import { imageField, wireImageFields } from "./bakers.js";
+import { drawPath } from "./path.js";
 
 const CATS = ["PDF Guides", "Recipe Books", "Business Strategy", "Growth Guides", "Excel Templates", "Costing Sheets", "Marketing Strategy", "Educational Resources", "Training Materials"];
 const ORDER = { paid: ["ok", "Paid"], failed: ["bad", "Failed"], created: ["warn", "Not finished"], cancelled: ["", "Cancelled"], refunded: ["gold", "Refunded"] };
@@ -47,12 +48,12 @@ export async function digitalPage(el) {
   el.innerHTML = head + `${setup.length ? `<div class="note warn"><b>Setup is not finished.</b> Still missing: ${esc(setup.join(", "))}. ${i.ready ? "" : "Customers cannot buy until this is done."}</div>` : ""}
     ${i.mode === "test" && i.ready ? `<div class="note warn"><b>Test mode.</b> Payments are practice payments and no money moves. Purchases made now will not show after you switch to your live Razorpay keys.</div>` : ""}
     <div class="stats">${[["Total revenue", rupees(i.revenue), "After refunds"], ["This month", rupees(i.month), "By purchase date"], ["Successful payments", i.paid, i.refunded ? `${i.refunded} more refunded` : "No refunds"], ["Failed payments", i.failed, "Money not received"], ["Not finished", i.unfinished, "Left before paying"]].map(([k, v, s]) => `<div class="stat cs"><span>${k}</span><b>${v}</b><small>${esc(s)}</small></div>`).join("")}</div>
-    <div class="toolbar cs"><div class="seg" role="tablist"><button type="button" role="tab" data-tab="products" aria-selected="${D.tab === "products"}">Products (${D.products.length})</button><button type="button" role="tab" data-tab="orders" aria-selected="${D.tab === "orders"}">Purchases</button></div></div><div id="dgBox"></div>`;
+    <div class="toolbar cs"><div class="seg" role="tablist"><button type="button" role="tab" data-tab="products" aria-selected="${D.tab === "products"}">Products (${D.products.length})</button><button type="button" role="tab" data-tab="orders" aria-selected="${D.tab === "orders"}">Purchases</button><button type="button" role="tab" data-tab="path" aria-selected="${D.tab === "path"}">Click to purchase</button></div></div><div id="dgBox"></div>`;
   const add = $("#dgAdd", el); add.disabled = false; add.onclick = () => edit(null, () => digitalPage(el));
   $$("[data-tab]", el).forEach(b => b.onclick = () => { D.tab = b.dataset.tab; $$("[data-tab]", el).forEach(x => x.setAttribute("aria-selected", String(x === b))); draw(el); });
   draw(el);
 }
-const draw = el => D.tab === "orders" ? drawOrders(el) : drawProducts(el);
+const draw = el => D.tab === "path" ? drawPath($("#dgBox", el), D.products) : D.tab === "orders" ? drawOrders(el) : drawProducts(el);
 
 /* ---------- products ---------- */
 function drawProducts(el) {

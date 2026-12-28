@@ -1,6 +1,7 @@
 /* Baker's Bridge Digital Store server (Cloudflare Worker): the address book. Every request comes in here. */
 import { Oops, mode } from "./util.js";
 import * as O from "./orders.js";
+import * as V from "./visits.js";
 import * as F from "./files.js";
 import * as A from "./admin.js";
 import * as L from "./leads.js";
@@ -26,6 +27,7 @@ async function route(request, env, ctx) {
     return json({ open: O.ready(env), test: mode(env) === "test", product: A.publicProduct(p) });
   }
   if (at === "POST /orders") return json(await O.createOrder(env, await body(request), ip));
+  if (at === "POST /visits") return json(await V.step(env, await body(request), ip));
   if (m === "POST" && seg[0] === "orders" && seg.length === 3) {
     const b = await body(request);
     if (seg[2] === "verify") return json(await O.verifyPayment(env, seg[1], b, ctx));
@@ -49,6 +51,7 @@ async function route(request, env, ctx) {
     if (at === "GET /admin/products") return json(await A.listProducts(env));
     if (at === "POST /admin/products") return json(await A.saveProduct(env, "", await body(request)));
     if (at === "GET /admin/orders") return json(await A.listOrders(env, url.searchParams.get("before")));
+    if (at === "GET /admin/path") return json(await V.path(env, url.searchParams.get("days")));
     if (seg[1] === "products" && seg.length === 3 && m === "PUT") return json(await A.saveProduct(env, seg[2], await body(request)));
     if (seg[1] === "products" && seg.length === 3 && m === "DELETE") return json(await A.deleteProduct(env, seg[2]));
     if (seg[1] === "products" && seg[3] === "upload" && m === "POST") return json(await F.startUpload(env, seg[2], await body(request)));
