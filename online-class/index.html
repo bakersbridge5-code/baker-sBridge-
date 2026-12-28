@@ -14,7 +14,7 @@ noindex: true
 @media(max-width:860px){.oc{grid-template-columns:1fr;gap:36px}.oc .card{padding:22px 18px}}
 </style>
 <main>
-<header class="bhero"><div class="w"><p class="crumbs"><a href="/">Home</a> / Online class</p><span class="lab">Register now, pay later</span><h1>Online class for home bakers</h1><p class="lead">The class fee is ₹399. Leave your name and WhatsApp number, and we will message you when the date is fixed.</p></div></header>
+<header class="bhero"><div class="w"><p class="crumbs"><a href="/">Home</a> / Online class</p><span class="lab">Register now, pay later</span><h1>Online class for home bakers</h1><p class="lead">The class fee is ₹399. Leave your name and WhatsApp number, and we will message you when the date and time are fixed.</p></div></header>
 <section class="sec"><div class="w"><div class="oc">
 <div class="card" id="box"><form novalidate>
 <h2>Register your interest</h2><p>It takes less than a minute.</p>
@@ -27,7 +27,7 @@ noindex: true
 <button class="btn dk">Register for the class</button>
 <p class="fine">We keep these details and use them only to message you about the class. See our <a href="/#privacy" target="_blank">Privacy Policy</a>.</p>
 </form></div>
-<aside><h2>What happens next</h2><ol><li>You register here. There is no payment now.</li><li>We message you on WhatsApp with the date and what the class covers.</li><li>You decide then if you want to join and pay the ₹399 fee.</li></ol>
+<aside><h2>What happens next</h2><ol><li>You register here. There is no payment now.</li><li>We message you on WhatsApp with the date, time and what the class covers.</li><li>You decide then if you want to join and pay the ₹399 fee.</li></ol>
 <p>Have a question? <a href="https://wa.me/918637621801?text=Hi%20Baker%E2%80%99s%20Bridge%2C%20I%20have%20a%20question%20about%20the%20online%20class." target="_blank" rel="noopener">Ask us on WhatsApp</a>.</p></aside>
 </div></div></section>
 </main>
@@ -45,7 +45,7 @@ noindex: true
     b.disabled = true; b.textContent = "Sending…";
     fetch(api + "/class", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: el("cN").value, phone: el("cP").value, city: el("cC").value, language: el("cL").value, learn: el("cW").value }) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw j; }); })
-      .then(function () { box.innerHTML = '<h2 tabindex="-1">You are registered</h2><p>Thank you! We will message you on WhatsApp when the class date is fixed. The fee is ₹399.</p><a class="btn dk" href="/blog/">Read our baking business tips</a>'; box.querySelector("h2").focus(); })
+      .then(function () { box.innerHTML = '<h2 tabindex="-1">You are registered</h2><p>Thank you! We will message you on WhatsApp when the class date and time are fixed. The fee is ₹399.</p><a class="btn dk" href="/blog/">Read our baking business tips</a>'; box.querySelector("h2").focus(); })
       .catch(function (x) { b.disabled = false; b.textContent = "Register for the class"; el("cE").textContent = x && x.error && x.message ? x.message : "Your registration could not be sent. Check your internet connection and try again."; });
   };
 })();

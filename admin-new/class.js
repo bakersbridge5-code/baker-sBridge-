@@ -8,7 +8,7 @@ import { base, call } from "./digital.js";
 const STATUS = { "": "New", messaged: "Messaged", joining: "Will join", attended: "Attended", no: "Not interested" };
 const TONE = { "": "warn", messaged: "gold", joining: "ok", attended: "ok", no: "" }, LANG = { tamil: "Tamil", english: "English", either: "Tamil or English" };
 const VIEW = [["all", "Registered", "Everyone"], ["", "New", "Not messaged yet"], ["messaged", "Messaged", "Waiting for an answer"], ["joining", "Will join", "Said yes"], ["attended", "Attended", "Came to the class"], ["no", "Not interested", "Said no"]];
-const FIRST = "Hi {name}, this is Baker’s Bridge. Thank you for registering for our online class. The class fee is ₹399. We will send you the date here as soon as it is fixed.";
+const FIRST = "Hi {name}, this is Baker’s Bridge. Thank you for registering for our online class. The class fee is ₹399. We will send you the date and time here as soon as they are fixed.";
 const C = { list: [], q: "", st: "all" };
 const day = ms => fmtDay(new Date(ms + 19800000).toISOString().slice(0, 10));
 const bad = e => { console.error(e); toast(e.message, "err"); };
@@ -36,7 +36,7 @@ export async function classPage(el) {
 
 function page(el) {
   el.innerHTML = `<div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr))">${VIEW.map(([k, t, s]) => `<button type="button" class="stat cs statbtn" data-st="${k}"><span>${t}</span><b>${C.list.filter(p => k === "all" || p.status === k).length}</b><small>${s}</small></button>`).join("")}</div>
-    <div class="cs" style="padding:16px;margin-bottom:16px">${fld("clMsg", "Message to send", `<textarea id="clMsg" rows="3" maxlength="1500">${esc(text())}</textarea>`, { hint: "The WhatsApp button opens a chat with this message ready to send. {name} becomes the person’s name. When the date is fixed, write it here. It is saved in this browser." })}</div>
+    <div class="cs" style="padding:16px;margin-bottom:16px">${fld("clMsg", "Message to send", `<textarea id="clMsg" rows="3" maxlength="1500">${esc(text())}</textarea>`, { hint: "The WhatsApp button opens a chat with this message ready to send. {name} becomes the person’s name. When the date and time are fixed, write them here. It is saved in this browser." })}</div>
     <div class="toolbar cs"><label class="sr" for="clQ">Search</label><input id="clQ" type="search" placeholder="Search by name, number, town or topic" value="${esc(C.q)}"></div><div id="clBox"></div>`;
   const again = () => page(el);
   $("#clMsg", el).oninput = e => store.set("bb.classMsg", e.target.value.trim());
