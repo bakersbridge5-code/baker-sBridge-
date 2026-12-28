@@ -1,0 +1,52 @@
+---
+layout: default
+title: Online class for home bakers
+description: "Register your interest in the Baker’s Bridge online class for home bakers. No payment now. We will message you on WhatsApp with the date and fee."
+noindex: true
+---
+<style>
+.oc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:start}.oc h2{font-size:30px;margin:0 0 8px}.oc p{margin:0 0 18px;color:var(--tmi)}
+.oc .card{border:1px solid var(--ivb);background:var(--ivs);border-radius:8px;padding:28px}.oc label{display:block;font-weight:700;margin:0 0 6px}.oc .opt{font-weight:500;color:var(--tmi)}
+.oc input,.oc select,.oc textarea{width:100%;min-height:50px;padding:12px;border:1px solid #8C7F66;border-radius:4px;background:#fff;color:inherit;font:inherit;margin:0 0 16px}.oc [aria-invalid]{border-color:#A3261C}
+.oc .er{color:#A3261C;font-weight:600;font-size:14px;margin:-10px 0 16px}.oc .er:empty{display:none}.oc .btn{min-height:50px;padding:0 26px;font-size:16px}.oc form .btn{width:100%}.oc .btn:disabled{opacity:.6}
+.oc .fine{font-size:13px;margin:14px 0 0}.oc .fine a,.oc aside a{color:var(--goldd);text-decoration:underline;text-underline-offset:3px}
+.oc ol{margin:0 0 24px;padding-left:20px}.oc li{padding:5px 0}
+@media(max-width:860px){.oc{grid-template-columns:1fr;gap:36px}.oc .card{padding:22px 18px}}
+</style>
+<main>
+<header class="bhero"><div class="w"><p class="crumbs"><a href="/">Home</a> / Online class</p><span class="lab">Register now, pay nothing</span><h1>Online class for home bakers</h1><p class="lead">Leave your name and WhatsApp number. When the date and fee are fixed, we will message you on WhatsApp.</p></div></header>
+<section class="sec"><div class="w"><div class="oc">
+<div class="card" id="box"><form novalidate>
+<h2>Register your interest</h2><p>It takes less than a minute.</p>
+<label for="cN">Your name</label><input id="cN" maxlength="60" autocomplete="name" aria-describedby="cNe"><p class="er" id="cNe" role="alert"></p>
+<label for="cP">WhatsApp number</label><input id="cP" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" aria-describedby="cPe"><p class="er" id="cPe" role="alert"></p>
+<label for="cC">Your town or city <span class="opt">(optional)</span></label><input id="cC" maxlength="60" autocomplete="address-level2">
+<label for="cL">Which language is easier for you? <span class="opt">(optional)</span></label><select id="cL"><option value="">Choose</option><option value="tamil">Tamil</option><option value="english">English</option><option value="either">Either is fine</option></select>
+<label for="cW">What do you most want to learn? <span class="opt">(optional)</span></label><textarea id="cW" rows="3" maxlength="300"></textarea>
+<p class="er" id="cE" role="alert"></p>
+<button class="btn dk">Register for the class</button>
+<p class="fine">We keep these details and use them only to message you about the class. See our <a href="/#privacy" target="_blank">Privacy Policy</a>.</p>
+</form></div>
+<aside><h2>What happens next</h2><ol><li>You register here. There is no payment now.</li><li>We message you on WhatsApp with the date, the fee and what the class covers.</li><li>You decide then if you want to join.</li></ol>
+<p>Have a question? <a href="https://wa.me/918637621801?text=Hi%20Baker%E2%80%99s%20Bridge%2C%20I%20have%20a%20question%20about%20the%20online%20class." target="_blank" rel="noopener">Ask us on WhatsApp</a>.</p></aside>
+</div></div></section>
+</main>
+<script src="/store/config.js"></script>
+<script>
+(function () {
+  var box = document.getElementById("box"), f = box.querySelector("form"), b = f.querySelector("button"), api = ((window.BB_STORE || {}).api || "").replace(/\/$/, "");
+  function el(id) { return document.getElementById(id); }
+  function phoneOk(v) { var d = v.replace(/[\s().-]/g, ""); return /^(\+?91|0)?[6-9]\d{9}$/.test(d) || (/^\+[1-9]\d{7,14}$/.test(d) && d.indexOf("+91") !== 0); }
+  function mark(id, m) { el(id + "e").textContent = m; if (m) el(id).setAttribute("aria-invalid", "true"); else el(id).removeAttribute("aria-invalid"); return m; }
+  f.onsubmit = function (e) {
+    e.preventDefault(); el("cE").textContent = "";
+    var n = mark("cN", el("cN").value.trim().length < 2 ? "Please enter your name." : ""), p = mark("cP", phoneOk(el("cP").value) ? "" : "Please enter a valid WhatsApp number, for example 98765 43210.");
+    if (n || p) { el(n ? "cN" : "cP").focus(); return; }
+    b.disabled = true; b.textContent = "Sending…";
+    fetch(api + "/class", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: el("cN").value, phone: el("cP").value, city: el("cC").value, language: el("cL").value, learn: el("cW").value }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw j; }); })
+      .then(function () { box.innerHTML = '<h2 tabindex="-1">You are registered</h2><p>Thank you! We will message you on WhatsApp when the class date and fee are fixed.</p><a class="btn dk" href="/blog/">Read our baking business tips</a>'; box.querySelector("h2").focus(); })
+      .catch(function (x) { b.disabled = false; b.textContent = "Register for the class"; el("cE").textContent = x && x.error && x.message ? x.message : "Your registration could not be sent. Check your internet connection and try again."; });
+  };
+})();
+</script>
