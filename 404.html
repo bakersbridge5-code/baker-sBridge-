@@ -6,6 +6,11 @@ description: "This page does not exist on Baker’s Bridge. Find home bakers, pa
 permalink: /404.html
 noindex: true
 ---
+<script>
+/* A baker published in the last hour may not have a page yet: open their profile on the homepage instead.
+   If they are no longer listed, the homepage says so. */
+(function(){var m=location.pathname.match(/^\/bakers\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/);if(m)location.replace("/#baker-"+m[1])})();
+</script>
 <main>
 <header class="bhero" style="min-height:52vh"><div class="w">
   <span class="lab">Page not found</span>

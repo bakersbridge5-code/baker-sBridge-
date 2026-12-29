@@ -114,7 +114,7 @@ Boxes are the easiest to sell and to plan. Offer two or three sizes, not six. If
 
 ![Assorted half-kilo brownie tray topped with nuts, chocolate and pistachio cream, baked by Sharu’s Desserts Hub in Cumbum](/images/bakers/sharus-desserts-hub-assorted-brownies.webp)
 
-*An assorted half-kilo tray by [Sharu’s Desserts Hub](/#baker-sharu-s-desserts-hub), a home baker in Cumbum listed on Baker’s Bridge. The brownies in the cover picture are theirs too. The prices in this guide are not theirs.*
+*An assorted half-kilo tray by [Sharu’s Desserts Hub](/bakers/sharu-s-desserts-hub/), a home baker in Cumbum listed on Baker’s Bridge. The brownies in the cover picture are theirs too. The prices in this guide are not theirs.*
 
 Some home bakers sell brownies by weight instead of by piece. Weigh the finished tray, not the batter, because brownies lose some weight in the oven. In our sample, 12 pieces of 60 g make about 720 g, so the cost is about ₹70 per 100 g. At a 40% margin that is about ₹117 per 100 g, or ₹585 for half a kilo.
 

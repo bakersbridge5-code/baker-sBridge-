@@ -1,0 +1,28 @@
+---
+layout: default
+title: Home bakers
+seo_title: "All Home Bakers on Baker’s Bridge, City by City"
+description: "Every home baker listed on Baker’s Bridge, grouped by city. Open a baker’s page to see photos, what they make, notice time and delivery, then order directly."
+sitemap: true
+last_modified_at: 2026-12-29
+---
+{%- assign cities = site.data.bakers | group_by: "city" | sort: "name" -%}
+<style>
+{% include baker-card.css %}
+.city{margin:0 0 48px}.city h2{font-size:32px;margin:0 0 18px}.city .more a{color:var(--goldd);font-weight:700;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:4px 0}
+</style>
+<main>
+<header class="bhero"><div class="w">
+  <p class="crumbs"><a href="/">Home</a> / Home bakers</p>
+  <h1>Home bakers on Baker’s Bridge</h1>
+  <p class="lead">{{ site.data.bakers.size }} independent home baker{% if site.data.bakers.size != 1 %}s{% endif %} in {{ cities.size }} {% if cities.size == 1 %}city{% else %}cities and towns{% endif %}. Open a page to see what each baker makes and how to order from them.</p>
+</div></header>
+<section class="sec"><div class="w">
+  {%- for c in cities %}
+  <div class="city"><h2>{{ c.name | escape }}</h2><div class="bkls">{% for x in c.items %}{% include baker-card.html b=x %}{% endfor %}</div>{% if c.name contains "Chennai" %}<p class="more"><a href="/home-bakers-chennai/">Compare home bakers in Chennai by area</a></p>{% endif %}</div>
+  {%- endfor %}
+  <p style="color:var(--tmi);font-size:14px;margin:0">Bakers are independent businesses listed by Baker’s Bridge. We don’t make, sell or deliver their products.</p>
+  <div class="cta"><h3>Are you a home baker?</h3><p>Get listed and you’ll have your own page here, with your photos, specialities and WhatsApp button.</p><div class="acts"><a class="btn" href="/#join">Apply to be listed</a></div></div>
+</div></section>
+</main>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"Home bakers on Baker’s Bridge","url":"https://www.bakersbridge.in/bakers/","inLanguage":"en-IN"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bakersbridge.in/"},{"@type":"ListItem","position":2,"name":"Home bakers","item":"https://www.bakersbridge.in/bakers/"}]},{"@type":"ItemList","itemListElement":[{% for b in site.data.bakers %}{"@type":"ListItem","position":{{ forloop.index }},"url":"https://www.bakersbridge.in/bakers/{{ b.id }}/","name":{{ b.name | jsonify | replace: "</", "<\/" }}}{% unless forloop.last %},{% endunless %}{% endfor %}]}]}</script>

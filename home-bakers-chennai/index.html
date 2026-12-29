@@ -5,7 +5,7 @@ seo_title: "Home Bakers in Chennai: Homemade Cakes & Desserts by Area"
 description: "Find home bakers in Chennai listed on Baker’s Bridge, area by area. See what each baker makes, then order homemade cakes, brownies and desserts directly."
 keywords: "home bakers in Chennai, homemade cakes Chennai, home bakery Chennai, custom cakes Chennai, tiramisu Chennai, brownies Chennai"
 sitemap: true
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 ---
 {%- comment -%}The baker list comes from _data/bakers.json, which the nightly "Refresh baker backup list" job copies from the published bakers.{%- endcomment -%}
 {%- assign hb = site.data.bakers | where_exp: "b", "b.city contains 'Chennai'" | where_exp: "b", "b.available != false" -%}
@@ -53,7 +53,7 @@ last_modified_at: 2026-12-28
       {%- assign ab = b.about -%}{%- if ab == nil or ab == "" -%}{%- assign ab = b.about_full -%}{%- endif -%}
       <article class="bkc" data-lead="{{ b.id | escape }}" data-lead-name="{{ b.name | escape }}"><div class="im">{% if img != "" %}<img{{ lg }} src="{{ img | replace: " ", "%20" | replace: "/image/upload/v", "/image/upload/f_auto,q_auto,c_limit,w_640/v" | escape }}" alt="{{ alt | escape }}" loading="lazy">{% else %}<span>{{ b.name | slice: 0 | escape }}</span>{% endif %}</div><div class="b"><h3>{{ b.name | escape }}</h3><p class="loc">{% if b.area != "" %}{{ b.area | escape }}, {% endif %}Chennai</p>
       {%- if b.specs.size > 0 %}<p class="sp">{% for x in b.specs limit: 4 %}{% assign f = x | slice: 0 | upcase %}{{ x | slice: 1, 200 | prepend: f | escape }}{% unless forloop.last %}, {% endunless %}{% endfor %}</p>{% endif %}
-      {%- if ab and ab != "" %}<p class="ab">{{ ab | truncate: 320 | escape }}</p>{% endif %}<div class="ac">{% if wa.size > 10 %}<a class="btn dk" target="_blank" rel="noopener" href="https://wa.me/{{ wa }}?text={{ "Hi " | append: b.name | append: ", I found you on Baker’s Bridge. I’d like to place an order." | url_encode | replace: "+", "%20" }}">WhatsApp</a>{% endif %}<a class="btn ol" href="/#baker-{{ b.id }}">View profile</a></div></div></article>
+      {%- if ab and ab != "" %}<p class="ab">{{ ab | truncate: 320 | escape }}</p>{% endif %}<div class="ac">{% if wa.size > 10 %}<a class="btn dk" target="_blank" rel="noopener" href="https://wa.me/{{ wa }}?text={{ "Hi " | append: b.name | append: ", I found you on Baker’s Bridge. I’d like to place an order." | url_encode | replace: "+", "%20" }}">WhatsApp</a>{% endif %}<a class="btn ol" href="/bakers/{{ b.id }}/">View profile</a></div></div></article>
     {%- endfor -%}
     </div></div>
   {%- endfor %}
@@ -65,7 +65,7 @@ last_modified_at: 2026-12-28
     <p>This is what each baker’s own listing says. If something you need isn’t here, ask the baker before you order.</p>
     <div class="tw wide"><table><thead><tr><th>Home baker</th><th>Area</th><th>Makes</th><th>Notice needed</th><th>Pickup or delivery</th></tr></thead><tbody>
     {%- for g in areas %}{% for b in g.items %}
-      <tr><td><a href="/#baker-{{ b.id }}">{{ b.name | escape }}</a></td><td>{{ b.area | default: "Chennai" | escape }}</td><td>{% for x in b.specs %}{% assign f = x | slice: 0 | upcase %}{{ x | slice: 1, 200 | prepend: f | escape }}{% unless forloop.last %}, {% endunless %}{% endfor %}</td><td>{% if b.lead and b.lead != "" %}{{ b.lead | downcase | replace: "  ", " " | escape }}{% else %}Ask the baker{% endif %}</td><td>{{ b.mode | default: "Ask the baker" | escape }}</td></tr>
+      <tr><td><a href="/bakers/{{ b.id }}/">{{ b.name | escape }}</a></td><td>{{ b.area | default: "Chennai" | escape }}</td><td>{% for x in b.specs %}{% assign f = x | slice: 0 | upcase %}{{ x | slice: 1, 200 | prepend: f | escape }}{% unless forloop.last %}, {% endunless %}{% endfor %}</td><td>{% if b.lead and b.lead != "" %}{{ b.lead | downcase | replace: "  ", " " | escape }}{% else %}Ask the baker{% endif %}</td><td>{{ b.mode | default: "Ask the baker" | escape }}</td></tr>
     {%- endfor %}{% endfor %}
     </tbody></table></div>
     <p><b>Not in your area?</b> Send the baker your pin code and ask if they deliver to you, and what it costs.</p>
@@ -78,13 +78,13 @@ last_modified_at: 2026-12-28
     <h2>Homemade desserts to order in Chennai</h2>
     {%- if tira %}
     <h3>Tiramisu from a home baker</h3>
-    <p><a href="/#baker-{{ tira.id }}">{{ tira.name | escape }}</a> in {{ tira.area | escape }} makes tiramisu to order. The classic version is coffee tiramisu with mascarpone cream, and you can ask for other flavours. The listed sizes are 160 ml, 200 ml and 500 ml.</p>
+    <p><a href="/bakers/{{ tira.id }}/">{{ tira.name | escape }}</a> in {{ tira.area | escape }} makes tiramisu to order. The classic version is coffee tiramisu with mascarpone cream, and you can ask for other flavours. The listed sizes are 160 ml, 200 ml and 500 ml.</p>
     <h3>Eggless tiramisu</h3>
     <p>{{ tira.name | escape }} lists egg and eggless versions, with or without alcohol. If you avoid egg completely, ask whether the biscuits are eggless too. Our guide to <a href="/blog/eggless-tiramisu-chennai/">eggless tiramisu in Chennai</a> has seven questions to ask before you order.</p>
     {%- endif %}
     {%- if frost %}
     <h3>Brownies and fresh cream cakes</h3>
-    <p><a href="/#baker-{{ frost.id }}">{{ frost.name | escape }}</a> in {{ frost.area | escape }} makes brownies, blondies, cookies and fresh cream cakes. The listing doesn’t say whether eggless versions are available, so ask first.</p>
+    <p><a href="/bakers/{{ frost.id }}/">{{ frost.name | escape }}</a> in {{ frost.area | escape }} makes brownies, blondies, cookies and fresh cream cakes. The listing doesn’t say whether eggless versions are available, so ask first.</p>
     {%- endif %}
   </div>
   {%- endif %}
@@ -96,7 +96,7 @@ last_modified_at: 2026-12-28
     <p>These prices come from the bakers’ own listings. Confirm the final price before you order.</p>
     <div class="tw"><table><thead><tr><th>Home baker</th><th>Item</th><th>Price</th></tr></thead><tbody>
     {%- for b in hb %}{% for p in b.products %}{% if p.price and p.price != "" %}
-      <tr><td><a href="/#baker-{{ b.id }}">{{ b.name | escape }}</a></td><td>{{ p.title | escape }}</td><td>{{ p.price | escape }}</td></tr>
+      <tr><td><a href="/bakers/{{ b.id }}/">{{ b.name | escape }}</a></td><td>{{ p.title | escape }}</td><td>{{ p.price | escape }}</td></tr>
     {%- endif %}{% endfor %}{% endfor %}
     </tbody></table></div>
     {%- else %}
@@ -141,7 +141,7 @@ I’m a home baker in Chennai. How do I get listed?|Apply on the Baker’s Bridg
   <div class="cta"><span class="lab" style="margin:0">For home bakers</span><h3>Bake from home in Chennai?</h3><p>Get listed so customers in your area can find you, or see our growth services for help with pricing, branding and Instagram. New to the rules? Start with <a href="/blog/fssai-registration-for-home-bakers-in-tamil-nadu/" style="text-decoration:underline">FSSAI registration for home bakers in Tamil Nadu</a>.</p><p>Just starting out? Read our guide on <a href="/blog/how-to-start-a-home-bakery-business-in-india-2026-a-beginner-s-guide/" style="text-decoration:underline">how to start a home bakery business in India</a>.</p><div class="acts"><a class="btn" href="/#join">Apply to be listed</a><a class="btn ghost" href="/#plans">See growth services</a></div></div>
 </div></section>
 </main>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"Home bakers in Chennai","url":"https://www.bakersbridge.in/home-bakers-chennai/","inLanguage":"en-IN","dateModified":"{{ page.last_modified_at | date: "%Y-%m-%d" }}","about":"Home bakers in Chennai","isPartOf":{"@type":"WebSite","name":"Baker’s Bridge","url":"https://www.bakersbridge.in/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bakersbridge.in/"},{"@type":"ListItem","position":2,"name":"Home bakers in Chennai","item":"https://www.bakersbridge.in/home-bakers-chennai/"}]},{"@type":"ItemList","name":"Home bakers in Chennai","numberOfItems":{{ hb.size }},"itemListElement":[{% assign n = 0 %}{% for g in areas %}{% for b in g.items %}{% assign n = n | plus: 1 %}{% if n > 1 %},{% endif %}{"@type":"ListItem","position":{{ n }},"item":{"@type":"Bakery","name":{{ b.name | jsonify }},"address":{"@type":"PostalAddress","addressLocality":{{ b.area | append: ", Chennai" | jsonify }},"addressRegion":"Tamil Nadu","addressCountry":"IN"}}}{% endfor %}{% endfor %}]},{"@type":"FAQPage","mainEntity":[{% for q in faqs %}{% assign qa = q | split: "|" %}{"@type":"Question","name":{{ qa[0] | jsonify }},"acceptedAnswer":{"@type":"Answer","text":{{ qa[1] | jsonify }}}}{% unless forloop.last %},{% endunless %}{% endfor %}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"Home bakers in Chennai","url":"https://www.bakersbridge.in/home-bakers-chennai/","inLanguage":"en-IN","dateModified":"{{ page.last_modified_at | date: "%Y-%m-%d" }}","about":"Home bakers in Chennai","isPartOf":{"@type":"WebSite","name":"Baker’s Bridge","url":"https://www.bakersbridge.in/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bakersbridge.in/"},{"@type":"ListItem","position":2,"name":"Home bakers in Chennai","item":"https://www.bakersbridge.in/home-bakers-chennai/"}]},{"@type":"ItemList","name":"Home bakers in Chennai","numberOfItems":{{ hb.size }},"itemListElement":[{% assign n = 0 %}{% for g in areas %}{% for b in g.items %}{% assign n = n | plus: 1 %}{% if n > 1 %},{% endif %}{"@type":"ListItem","position":{{ n }},"item":{"@type":"Bakery","name":{{ b.name | jsonify }},"url":"https://www.bakersbridge.in/bakers/{{ b.id }}/","address":{"@type":"PostalAddress","addressLocality":{{ b.area | append: ", Chennai" | jsonify }},"addressRegion":"Tamil Nadu","addressCountry":"IN"}}}{% endfor %}{% endfor %}]},{"@type":"FAQPage","mainEntity":[{% for q in faqs %}{% assign qa = q | split: "|" %}{"@type":"Question","name":{{ qa[0] | jsonify }},"acceptedAnswer":{"@type":"Answer","text":{{ qa[1] | jsonify }}}}{% unless forloop.last %},{% endunless %}{% endfor %}]}]}</script>
 <script>(function(){
 var URL="https://firestore.googleapis.com/v1/projects/bakers-bridge/databases/(default)/documents/site_content/bakers_snapshot?key=AIzaSyCtkGXq8suc8SqFT7269QjZZKOpjhz2FZE";
 function small(u){return String(u).replace(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(?=v\d+\/)/,"$1f_auto,q_auto,c_limit,w_640/")}
@@ -157,7 +157,7 @@ fetch(URL).then(function(r){return r.json()}).then(function(d){
   document.getElementById("hbList").innerHTML=areas.map(function(a){var g=groups[a];return '<div class="area"><h2>Home bakers in '+esc(a)+'</h2><p class="sub">'+g.length+' home baker'+(g.length===1?'':'s')+'</p><div class="bk">'+g.map(function(b){
     var p=(b.products||[]).filter(function(x){return x.image})[0],img=p?'<img src="'+esc(small(p.image))+'" alt="'+esc(p.title||b.name)+' by '+esc(b.name)+'" loading="lazy">':b.photo?'<img src="'+esc(small(b.photo))+'" alt="'+esc(b.name)+'" loading="lazy">':b.logo?'<img class="lg" src="'+esc(small(b.logo))+'" alt="'+esc(b.name)+' logo" loading="lazy">':'<span>'+esc((b.name||"?").charAt(0))+'</span>';
     var specs=(b.specs||[]).slice(0,4).map(tc).join(", "),w=num(b.whatsapp);
-    return '<article class="bkc" data-lead="'+esc(b.id)+'" data-lead-name="'+esc(b.name)+'"><div class="im">'+img+'</div><div class="b"><h3>'+esc(b.name)+'</h3><p class="loc">'+esc(tc(b.area)?tc(b.area)+", ":"")+'Chennai</p>'+(specs?'<p class="sp">'+esc(specs)+'</p>':'')+(b.about||b.about_full?'<p class="ab">'+esc(String(b.about||b.about_full).slice(0,320))+'</p>':'')+'<div class="ac">'+(w?'<a class="btn dk" target="_blank" rel="noopener" href="https://wa.me/'+w+'?text='+encodeURIComponent("Hi "+b.name+", I found you on Baker’s Bridge. I’d like to place an order.")+'">WhatsApp</a>':'')+'<a class="btn ol" href="/#baker-'+encodeURIComponent(b.id)+'">View profile</a></div></div></article>'}).join("")+'</div></div>'}).join("");
+    return '<article class="bkc" data-lead="'+esc(b.id)+'" data-lead-name="'+esc(b.name)+'"><div class="im">'+img+'</div><div class="b"><h3>'+esc(b.name)+'</h3><p class="loc">'+esc(tc(b.area)?tc(b.area)+", ":"")+'Chennai</p>'+(specs?'<p class="sp">'+esc(specs)+'</p>':'')+(b.about||b.about_full?'<p class="ab">'+esc(String(b.about||b.about_full).slice(0,320))+'</p>':'')+'<div class="ac">'+(w?'<a class="btn dk" target="_blank" rel="noopener" href="https://wa.me/'+w+'?text='+encodeURIComponent("Hi "+b.name+", I found you on Baker’s Bridge. I’d like to place an order.")+'">WhatsApp</a>':'')+'<a class="btn ol" href="/bakers/'+encodeURIComponent(b.id)+'/">View profile</a></div></div></article>'}).join("")+'</div></div>'}).join("");
 }).catch(function(){});
 })();</script>
 <script defer src="/store/config.js"></script><script defer src="/lead.js"></script>

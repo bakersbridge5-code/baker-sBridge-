@@ -1155,7 +1155,7 @@ html.bp-open,html.bp-open body{overflow:hidden}
     <p class="cx-c" id="cxCount" aria-live="polite"></p>
   </div>
   <div class="bempty" id="bkEmpty" hidden></div>
-  <p class="fine">Ordering in the city? See all <a href="/home-bakers-chennai/">home bakers in Chennai</a> by area, with ordering tips. Bakers are listed by Baker’s Bridge. We don’t make, sell or deliver their products. Home baker? <a href="#" onclick="openJoin();return false">Apply to be listed</a> · <a href="#" onclick="openWhy();return false">Why list your bakery</a></p>
+  <p class="fine">Ordering in the city? See all <a href="/home-bakers-chennai/">home bakers in Chennai</a> by area, or <a href="/bakers/">every home baker we list</a>. Bakers are listed by Baker’s Bridge. We don’t make, sell or deliver their products. Home baker? <a href="#" onclick="openJoin();return false">Apply to be listed</a> · <a href="#" onclick="openWhy();return false">Why list your bakery</a></p>
 </div></section>
 
 <section id="featured" class="iv ft" aria-labelledby="ftH" hidden><div class="w">
@@ -1202,7 +1202,7 @@ html.bp-open,html.bp-open body{overflow:hidden}
 <footer id="contact"><div class="w">
   <div class="fg">
     <div><a href="#home" class="flogo"><span class="bblogo" aria-hidden="true"></span><span>Baker’s Bridge</span></a><p class="fblurb">Connecting Indian home bakers, celebration customers, packaging suppliers, and business growth services. www.bakersbridge.in</p></div>
-    <div><p class="fh">Quick Navigation</p><nav class="fnav" aria-label="Footer"><a href="#bakers">Find Bakers</a><a href="#packaging">Packaging Suppliers</a><a href="#plans">Growth Services</a><button type="button" onclick="openAbout()">About Us</button><a href="#contact">Contact</a><a href="/store/">Digital Store</a><a href="/bakery-costing-sheet/">Bakery Costing Sheet</a><a href="/home-bakery-guide-pdf/">Home Bakery Guide PDF</a><a href="/blog/">Blog</a><button type="button" onclick="openWhy()">Why list your bakery</button><a href="/home-bakers-chennai/">Home bakers in Chennai</a><a href="/packaging-suppliers-chennai/">Packaging suppliers in Chennai</a><a href="/cake-pricing-calculator/">Cake pricing calculator</a></nav></div>
+    <div><p class="fh">Quick Navigation</p><nav class="fnav" aria-label="Footer"><a href="#bakers">Find Bakers</a><a href="#packaging">Packaging Suppliers</a><a href="#plans">Growth Services</a><button type="button" onclick="openAbout()">About Us</button><a href="#contact">Contact</a><a href="/store/">Digital Store</a><a href="/bakery-costing-sheet/">Bakery Costing Sheet</a><a href="/home-bakery-guide-pdf/">Home Bakery Guide PDF</a><a href="/blog/">Blog</a><button type="button" onclick="openWhy()">Why list your bakery</button><a href="/bakers/">All home bakers</a><a href="/home-bakers-chennai/">Home bakers in Chennai</a><a href="/packaging-suppliers-chennai/">Packaging suppliers in Chennai</a><a href="/cake-pricing-calculator/">Cake pricing calculator</a></nav></div>
     <div><p class="fh">Connect</p><ul class="fcon"><li><a href="https://instagram.com/bakers.bridge" target="_blank" rel="noopener">Instagram (@bakers.bridge)</a></li><li><a href="https://wa.me/918637621801" target="_blank" rel="noopener">WhatsApp Concierge</a></li><li><a href="mailto:bakersbridge5@gmail.com">bakersbridge5@gmail.com</a></li></ul></div>
   </div>
   <div class="copy"><span>© 2026 Baker’s Bridge. All rights reserved.</span><div><button onclick="openLegal('privacy')">Privacy Policy</button><button onclick="openLegal('terms')">Terms and Conditions</button><button type="button" data-cookies>Cookie settings</button></div></div>
@@ -1452,11 +1452,13 @@ const waMsg = b => encodeURIComponent(`Hello ${b.name}, I found you on Baker’s
 /* a smaller, lighter copy of a Cloudinary photo for cards; other photos are used as they are */
 const small = (u, w) => String(u).replace(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(?=v\d+\/)/, `$1f_auto,q_auto,c_limit,w_${w}/`);
 const bkImg = b => b.products[0] ? `<img src="${esc(small(b.products[0].image, 640))}" alt="${esc(b.products[0].title || b.name + " product")}" loading="lazy" decoding="async">` : (b.photo ? `<img src="${esc(small(b.photo, 640))}" alt="${esc(b.name)}" loading="lazy" decoding="async">` : (b.logo ? `<img class="ct" src="${esc(small(b.logo, 640))}" alt="${esc(b.logoAlt || b.name + " logo")}" loading="lazy" decoding="async" data-fb="${initial(b)}">` : `<span class="bk-mono">${initial(b)}</span>`));
+/* every baker has a page of their own, made within about an hour of publishing. Until then the address opens the #baker- profile instead (see 404.html) */
+const bakerUrl = id => `/bakers/${encodeURIComponent(id)}/`;
 const bkCard = (b, i) => { const n = b.available === false ? "" : waNum(b), loc = (b.area ? b.area + ", " : "") + normCity(b.city), sp = b.specs.slice(0, 2).join(" & ");
   return `<div class="bkc" role="listitem" style="--i:${Math.min(i, 8)}" data-id="${esc(b.id)}" data-city="${esc(normCity(b.city))}"><div class="bk-im">${bkImg(b)}</div>
     <div class="bk-b"><div class="bk-h"><h3>${esc(b.name)}</h3>${b.verified ? `<span class="tag vf">${TICK}Verified</span>` : b.available === false ? '<span class="tag off">Away</span>' : '<span class="tag cu">Listed</span>'}</div>
     <p class="bk-l">${PIN}<span>${esc(loc)}</span></p>${sp ? `<p class="bk-s">${esc(sp)}</p>` : ""}</div>
-    <div class="bk-f">${n ? `<a class="bk-wa" href="https://wa.me/${n}?text=${waMsg(b)}" target="_blank" rel="noopener">${WA_ICON}<span>WhatsApp</span></a>` : `<button type="button" class="bk-wa" data-enq="${esc(b.id)}">Enquire</button>`}<a class="bk-vp" href="#baker-${encodeURIComponent(b.id)}">View Profile</a></div></div>`; };
+    <div class="bk-f">${n ? `<a class="bk-wa" href="https://wa.me/${n}?text=${waMsg(b)}" target="_blank" rel="noopener">${WA_ICON}<span>WhatsApp</span></a>` : `<button type="button" class="bk-wa" data-enq="${esc(b.id)}">Enquire</button>`}<a class="bk-vp" href="${bakerUrl(b.id)}">View Profile</a></div></div>`; };
 function drawChips(){ const have = [...new Set(BAKERS.map(b => normCity(b.city)))].filter(Boolean).sort((x, y) => (CHIP_CITIES.indexOf(x) + 99 * (CHIP_CITIES.indexOf(x) < 0)) - (CHIP_CITIES.indexOf(y) + 99 * (CHIP_CITIES.indexOf(y) < 0)));
   if (CITY !== "All" && !have.includes(CITY)) have.push(CITY);
   $("cChips").innerHTML = ["All", ...have].map(c => `<button type="button" data-cc="${esc(c)}" aria-pressed="${c === CITY}"${c === CITY ? ' class="on"' : ""}>${c === "All" ? "All Cities" : esc(c)}</button>`).join(""); }
@@ -1537,7 +1539,7 @@ $("bkq").addEventListener("input", () => renderBakers());
 $("cChips").addEventListener("click", e => { const b = e.target.closest("[data-cc]"); if (b) pickCity(b.dataset.cc); });
 $("bakerGrid").addEventListener("click", e => {
   const q = e.target.closest("[data-enq]"); if (q) { openEnquiry(q.dataset.enq); return; }
-  const c = e.target.closest(".bkc[data-id]"); if (!c || e.target.closest(".bk-wa") || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); openProfile(c.dataset.id); });
+  const c = e.target.closest(".bkc[data-id]"); if (!c || e.target.closest(".bk-wa") || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); location.href = bakerUrl(c.dataset.id); });
 /* map beacons filter the bakers, like the city buttons */
 const pinGo = g => { pickCity(g.dataset.city); $("hpHint").textContent = inCity(g.dataset.city).length ? `Showing home bakers in ${g.dataset.city}.` : `No bakers in ${g.dataset.city} yet. Showing the city anyway.`;
   setTimeout(() => $("bakers").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}), 250); };
@@ -1550,10 +1552,9 @@ function renderFeatured(){ const sec = $("featured"), g = $("ftGrid");
   g.innerHTML = pick.map(b => { const n = waNum(b), txt = (b.about || b.aboutFull || "").replace(/\s+/g, " ").trim(), short = txt.length > 170 ? txt.slice(0, 165).replace(/\s\S*$/, "") + "…" : txt;
     return `<div class="ftc" role="listitem" data-fid="${esc(b.id)}"><div class="ft-im">${bkImg(b)}</div><div class="ft-b"><div class="ft-h"><h3>${esc(b.name)}</h3>${b.verified ? `<span class="tag vf">${TICK}Verified</span>` : '<span class="tag cu">Listed</span>'}</div>
       <p class="ft-m">${esc([normCity(b.city), b.specs.slice(0, 2).join(" & ")].filter(Boolean).join(" • "))}</p>${short ? `<p class="ft-t">${esc(short)}</p>` : ""}
-      <div class="ft-a">${n ? `<a class="btn sm" href="https://wa.me/${n}?text=${waMsg(b)}" target="_blank" rel="noopener">${WA_ICON}WhatsApp Enquiry</a>` : `<button type="button" class="btn sm" data-fenq="${esc(b.id)}">Send Enquiry</button>`}<a class="btn ghost sm" href="#baker-${encodeURIComponent(b.id)}" data-fv="${esc(b.id)}">View Profile</a></div></div></div>`; }).join("");
+      <div class="ft-a">${n ? `<a class="btn sm" href="https://wa.me/${n}?text=${waMsg(b)}" target="_blank" rel="noopener">${WA_ICON}WhatsApp Enquiry</a>` : `<button type="button" class="btn sm" data-fenq="${esc(b.id)}">Send Enquiry</button>`}<a class="btn ghost sm" href="${bakerUrl(b.id)}" data-fv="${esc(b.id)}">View Profile</a></div></div></div>`; }).join("");
 }
-$("ftGrid").addEventListener("click", e => { const q = e.target.closest("[data-fenq]"); if (q) { openEnquiry(q.dataset.fenq); return; }
-  const a = e.target.closest("[data-fv]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); openProfile(a.dataset.fv); });
+$("ftGrid").addEventListener("click", e => { const q = e.target.closest("[data-fenq]"); if (q) { openEnquiry(q.dataset.fenq); } });   /* View Profile is a plain link to the baker's page */
 function setBakers(list){ BAKERS = list; if (CITY !== "All" && !inCity(CITY).length && !CHIP_CITIES.includes(CITY)) CITY = "All"; renderBakers(); renderFeatured(); }
 /* Baker data comes from the Firebase admin's published copy (one public Firestore document), and falls back to bakers.json if that cannot be read.
    Fields: name, city, area, specs, about_title, about, about_full, lead, mode, insta, website, phone, whatsapp, logo, logo_alt, photo (older records), verified, available, products [{image, title, description, price}] */

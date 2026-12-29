@@ -158,7 +158,7 @@ html:not(.js) .rv{opacity:1;transform:none}
 <footer class="ft"><div class="w">
   <div class="fg">
     <div><a href="/" class="flogo"><span class="bblogo" aria-hidden="true"></span><span>Baker’s Bridge</span></a><p class="fblurb">Connecting Indian home bakers, celebration customers, packaging suppliers, and business growth services. www.bakersbridge.in</p></div>
-    <div><p class="fh">Quick Navigation</p><nav class="fnav" aria-label="Footer"><a href="/#bakers">Find Bakers</a><a href="/#packaging">Packaging Suppliers</a><a href="/#plans">Growth Services</a><a href="/store/">Digital Store</a><a href="/bakery-costing-sheet/">Bakery Costing Sheet</a><a href="/home-bakery-guide-pdf/">Home Bakery Guide PDF</a><a href="/store/purchases/">My Purchases</a><a href="/blog/">Blog</a><a href="/#contact">Contact</a><a href="/#whybb">About Us</a><a href="/home-bakers-chennai/">Home bakers in Chennai</a><a href="/packaging-suppliers-chennai/">Packaging suppliers</a><a href="/cake-pricing-calculator/">Cake pricing calculator</a></nav></div>
+    <div><p class="fh">Quick Navigation</p><nav class="fnav" aria-label="Footer"><a href="/#bakers">Find Bakers</a><a href="/#packaging">Packaging Suppliers</a><a href="/#plans">Growth Services</a><a href="/store/">Digital Store</a><a href="/bakery-costing-sheet/">Bakery Costing Sheet</a><a href="/home-bakery-guide-pdf/">Home Bakery Guide PDF</a><a href="/store/purchases/">My Purchases</a><a href="/blog/">Blog</a><a href="/#contact">Contact</a><a href="/#whybb">About Us</a><a href="/bakers/">All home bakers</a><a href="/home-bakers-chennai/">Home bakers in Chennai</a><a href="/packaging-suppliers-chennai/">Packaging suppliers</a><a href="/cake-pricing-calculator/">Cake pricing calculator</a></nav></div>
     <div><p class="fh">Connect</p><ul class="fcon"><li><a href="https://instagram.com/bakers.bridge" target="_blank" rel="noopener">Instagram (@bakers.bridge)</a></li><li><a href="https://wa.me/918637621801" target="_blank" rel="noopener">WhatsApp Concierge</a></li><li><a href="mailto:bakersbridge5@gmail.com">bakersbridge5@gmail.com</a></li></ul></div>
   </div>
   <div class="copy"><span>© 2026 Baker’s Bridge. All rights reserved.</span><div><a href="/#privacy">Privacy Policy</a><a href="/#terms">Terms and Conditions</a><button type="button" data-cookies>Cookie settings</button></div></div>
@@ -182,10 +182,10 @@ var OWNER="918637621801",dbg=/[?&]ga_debug=1(&|$)/.test(location.search),lastSig
 function send(n,p){var o={page_location:location.href},k;for(k in p)if(p[k])o[k]=String(p[k]).slice(0,100);
   var sig=n+JSON.stringify(o),now=Date.now();if(sig===lastSig&&now-lastAt<800)return;lastSig=sig;lastAt=now;
   if(dbg){o.debug_mode=true;console.log("[GA4]",n,o)}gtag("event",n,o)}
-function where(a){return a.closest(".mm")?"mobile_menu":a.closest(".hd")?"header":a.closest(".ft")?"footer":a.closest(".bkc")?"baker_card":a.closest(".vc")?"supplier_card":a.closest(".share")?"share_bar":a.closest(".cta")?"final_cta":a.closest(".pcard")?"guide_card":a.closest(".pbody")?"article":"page"}
+function where(a){return a.closest(".mm")?"mobile_menu":a.closest(".hd")?"header":a.closest(".ft")?"footer":a.closest(".bp-card")?"baker_profile_contact":a.closest(".bp-gal")?"baker_profile_gallery":a.closest(".bkc")?"baker_card":a.closest(".vc")?"supplier_card":a.closest(".share")?"share_bar":a.closest(".cta")?"final_cta":a.closest(".pcard")?"guide_card":a.closest(".pbody")?"article":"page"}
 function track(e){try{
   var a=e.target.closest&&e.target.closest("a,button");if(!a)return;
-  var h=a.getAttribute("href")||"",loc=where(a),card=a.closest(".bkc,.vc"),nm=card&&card.querySelector("h3")?card.querySelector("h3").textContent.trim():"",ven=loc==="supplier_card",
+  var h=a.getAttribute("href")||"",loc=where(a),card=a.closest(".bkc,.vc"),nm=card&&card.querySelector("h3")?card.querySelector("h3").textContent.trim():(a.closest("[data-lead-name]")||{dataset:{}}).dataset.leadName||"",ven=loc==="supplier_card",
     t=((a.querySelector("h2,h3")||a).textContent||"").trim().replace(/\s+/g," ");
   var p={button_location:loc,link_text:t,baker_name:ven?"":nm,vendor_name:ven?nm:""};
   if(/wa\.me|whatsapp\.com/.test(h)){

@@ -101,7 +101,8 @@ export function renderPost(p) {
   if (p.author) lines.push(`author: ${q(p.author)}`);
   if (p.image) lines.push(`image: ${q(p.image)}`);
   lines.push(`image_alt: ${q(p.imageAlt || "")}`, "published: true", "---", "");
-  const body = safeBody(String(p.body).replace(/\r\n?/g, "\n")).replace(/^\n+/, "").replace(/\n*$/, "\n");
+  const text = String(p.body).replace(/\r\n?/g, "\n").replace(/\]\((?:https:\/\/www\.bakersbridge\.in)?\/#baker-([a-z0-9-]+)\)/g, (m, id) => fs.existsSync(`bakers/${id}.html`) ? `](/bakers/${id}/)` : m);   // links to a baker go to the baker's own page, if there is one
+  const body = safeBody(text).replace(/^\n+/, "").replace(/\n*$/, "\n");
   return lines.join("\n") + "\n" + body;
 }
 

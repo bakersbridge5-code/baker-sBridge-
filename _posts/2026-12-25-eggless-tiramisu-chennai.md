@@ -56,7 +56,7 @@ Egg, milk, wheat, nuts and soy must also be declared as allergens. A home baker�
 
 ## Eggless tiramisu from a Chennai home baker
 
-[Tira Club](/#baker-tira-tiramisu-club) is a home baker in Maduravoyal, listed on Baker’s Bridge, whose speciality is tiramisu. This is what the listing says, as of 25 December 2026:
+[Tira Club](/bakers/tira-tiramisu-club/) is a home baker in Maduravoyal, listed on Baker’s Bridge, whose speciality is tiramisu. This is what the listing says, as of 25 December 2026:
 
 | Your question | Tira Club’s listing |
 | --- | --- |

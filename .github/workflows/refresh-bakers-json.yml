@@ -1,12 +1,12 @@
 name: Refresh baker backup list
 
 # Keeps bakers.json (the backup list the homepage uses only if Firebase cannot be reached) the same as the bakers you
-# published in the admin. Runs once a night by itself. To run it now: GitHub > Actions > "Refresh baker backup list" > Run workflow.
-# It only reads the public published copy, needs no password or secret, and only touches bakers.json, its copy in _data, and vendors.json (the same backup for suppliers).
+# published in the admin. Runs about once an hour by itself. It also makes one page for every published baker (the bakers folder). To run it now: GitHub > Actions > "Refresh baker backup list" > Run workflow.
+# It only reads the public published copy, needs no password or secret, and only touches bakers.json, its copy in _data, the pages in bakers, and vendors.json (the same backup for suppliers).
 
 on:
   schedule:
-    - cron: "41 20 * * *"   # 02:11 Indian time
+    - cron: "41 * * * *"   # once an hour, so a new baker gets a page the same hour
   workflow_dispatch:
     inputs:
       allow_empty:
@@ -38,15 +38,16 @@ jobs:
         run: |
           node _scripts/refresh-bakers-json.mjs
           cp bakers.json _data/bakers.json   # the Chennai page is built from this copy
+          node _scripts/make-baker-pages.mjs   # one page for each baker
           KIND=vendors node _scripts/refresh-bakers-json.mjs
 
       - name: Save the change
         id: save
         run: |
-          if [ -n "$(git status --porcelain -- bakers.json _data/bakers.json vendors.json)" ]; then
+          if [ -n "$(git status --porcelain -- bakers.json _data/bakers.json bakers vendors.json)" ]; then
             git config user.name "Baker's Bridge backup list"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add bakers.json _data/bakers.json vendors.json
+            git add -A bakers.json _data/bakers.json bakers vendors.json
             git commit -m "Refresh bakers.json from the published bakers"
             git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
             git push origin "HEAD:${GITHUB_REF_NAME}"

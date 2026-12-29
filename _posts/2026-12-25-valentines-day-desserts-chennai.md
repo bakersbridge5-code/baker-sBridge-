@@ -28,11 +28,11 @@ Start with where and how you will eat it. That narrows the choice faster than fl
 
 | Your plan | What suits it | Who to ask |
 | --- | --- | --- |
-| Dinner at home for two | Two single tiramisu portions, or one sharing tub | [Tira Club](/#baker-tira-tiramisu-club) |
+| Dinner at home for two | Two single tiramisu portions, or one sharing tub | [Tira Club](/bakers/tira-tiramisu-club/) |
 | A gift they can open at work | Brownies or blondies, which are easy to hand out | [The Frosting Cafe](/#baker-the-frosting-cafe) |
 | Valentine’s Day and a birthday or anniversary together | A fresh cream cake with a short message | [The Frosting Cafe](/#baker-the-frosting-cafe) |
-| Someone who doesn’t eat egg | Eggless tiramisu | [Tira Club](/#baker-tira-tiramisu-club) |
-| Treats for a team or a small party | A bulk order of single tiramisu portions | [Tira Club](/#baker-tira-tiramisu-club) |
+| Someone who doesn’t eat egg | Eggless tiramisu | [Tira Club](/bakers/tira-tiramisu-club/) |
+| Treats for a team or a small party | A bulk order of single tiramisu portions | [Tira Club](/bakers/tira-tiramisu-club/) |
 
 ## The two Chennai home bakers
 
@@ -61,7 +61,7 @@ Ordering for someone who avoids egg? Read [what to ask before you order eggless 
 
 The Frosting Cafe bakes brownies, blondies, cookies and fresh cream cakes. If you want a heart shape, a name or a colour theme, send a reference photo and ask whether they can do it. Their listing doesn’t mention heart cakes, so don’t assume.
 
-Want to see who else is baking near you? Our [home bakers in Chennai](/home-bakers-chennai/) page lists them by area. Outside the city, [Sharu’s Desserts Hub](/#baker-sharu-s-desserts-hub) in Cumbum says it ships across Tamil Nadu.
+Want to see who else is baking near you? Our [home bakers in Chennai](/home-bakers-chennai/) page lists them by area. Outside the city, [Sharu’s Desserts Hub](/bakers/sharu-s-desserts-hub/) in Cumbum says it ships across Tamil Nadu.
 
 ## When should you order?
 
