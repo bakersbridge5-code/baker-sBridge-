@@ -281,3 +281,35 @@ test("online class: bad input and strangers are refused", async () => {
   for (const t of [undefined, idToken("editoreditored"), idToken("offoffoffoff")]) for (const [m, p] of [["GET", ""], ["PUT", "/919840011111"], ["DELETE", "/919840011111"], ["POST", "/919840011111/messaged"]])
     assert.ok([401, 403].includes((await w.call(m, "/admin/class" + p, m === "GET" || m === "DELETE" ? undefined : {}, { token: t })).status));
 });
+
+/* ---------- customer feedback for bakers ---------- */
+const say = (over = {}) => w.call("POST", "/feedback", { bakerId: "tira-test", rating: 5, text: "Very good tiramisu", item: "Tiramisu", name: "Priya", phone: "98400 22222", agree: true, ...over });
+const seen = async (id = "tira-test") => (await w.call("GET", "/feedback?baker=" + id)).body.feedback;
+const allFeedback = async () => (await w.call("GET", "/admin/feedback", undefined, { token: OWNER })).body.feedback;
+
+test("feedback: it shows only after approval, without the phone number, and can be hidden and deleted", async () => {
+  const as = { token: OWNER }; assert.deepEqual((await say({ status: "shown", source: "admin" })).body, { ok: true }); assert.deepEqual(await seen(), []);
+  const f = (await allFeedback()).find(x => x.bakerId === "tira-test"); assert.equal(f.status, ""); assert.equal(f.source, "site"); assert.equal(f.phone, "919840022222");
+  const path = "/admin/feedback/" + f.id;
+  assert.equal((await w.call("POST", path + "/status", { status: "shown" }, as)).body.status, "shown");
+  assert.deepEqual(await seen(), [{ rating: 5, text: "Very good tiramisu", item: "Tiramisu", name: "Priya", month: f.givenOn.slice(0, 7) }]); assert.deepEqual(await seen("another-baker"), []);
+  assert.equal((await w.call("PUT", path, { bakerId: "tira-test", rating: 5, text: "Best in Chennai", name: "Priya" }, as)).status, 409, "a customer's words cannot be changed");
+  assert.equal((await w.call("POST", path + "/status", { status: "x" }, as)).status, 400);
+  await w.call("POST", path + "/status", { status: "hidden" }, as); assert.deepEqual(await seen(), []);
+  assert.equal((await w.call("DELETE", path, undefined, as)).status, 200); assert.equal((await w.call("DELETE", path, undefined, as)).status, 404);
+});
+
+test("feedback: the owner can add what a customer sent, without stars, and correct it", async () => {
+  const as = { token: OWNER }, b = { bakerId: "own-test", rating: 0, text: "Semma taste", item: "", name: "Karthik", givenOn: "2026-11-05" };
+  const f = (await w.call("POST", "/admin/feedback", b, as)).body; assert.equal(f.status, "shown"); assert.equal(f.source, "admin");
+  assert.deepEqual(await seen("own-test"), [{ rating: 0, text: "Semma taste", item: "", name: "Karthik", month: "2026-11" }]);
+  assert.equal((await w.call("PUT", "/admin/feedback/" + f.id, { ...b, item: "Brownie" }, as)).body.item, "Brownie");
+  for (const o of [{ givenOn: "2026-02-31" }, { givenOn: "2999-01-01" }, { rating: 6 }, { bakerId: "" }]) assert.equal((await w.call("POST", "/admin/feedback", { ...b, ...o }, as)).status, 400);
+});
+
+test("feedback: bad input and strangers are refused", async () => {
+  for (const o of [{ rating: 0 }, { rating: 6 }, { rating: "5" }, { text: " " }, { name: "" }, { phone: "" }, { phone: "123" }, { agree: false }, { bakerId: "../x" }]) assert.equal((await say(o)).status, 400, JSON.stringify(o));
+  assert.equal((await w.call("GET", "/feedback")).status, 400);
+  for (const t of [undefined, idToken("editoreditored"), idToken("offoffoffoff")]) for (const [m, p] of [["GET", ""], ["POST", ""], ["PUT", "/abc"], ["DELETE", "/abc"], ["POST", "/abc/status"]])
+    assert.ok([401, 403].includes((await w.call(m, "/admin/feedback" + p, m === "GET" || m === "DELETE" ? undefined : {}, { token: t })).status));
+});

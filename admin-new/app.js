@@ -13,6 +13,7 @@ import { promotionsPage } from "./promotions.js";
 import { digitalPage } from "./digital.js";
 import { leadsPage } from "./leads.js";
 import { classPage } from "./class.js";
+import { feedbackPage } from "./feedback.js";
 import { analyticsPage } from "./analytics.js";
 import { contentPage, resetContentDraft } from "./content.js";
 import { backupSection } from "./retire.js";
@@ -27,6 +28,7 @@ const ICON = {
   enquiries: "M4 5h16v11H8l-4 4V5z",
   leads: "M9 11l3 3 8-8M20 12v7H4V5h11",
   "class": "M3 8l9-4 9 4-9 4-9-4zM7 10v5c0 1.5 2.5 3 5 3s5-1.5 5-3v-5M21 8v6",
+  feedback: "M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z",
   vendors: "M3 9l2-5h14l2 5M4 9v11h16V9M9 20v-6h6v6",
   products: "M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8",
   digital: "M12 3v11M8 10l4 4 4-4M4 17v3h16v-3",
@@ -39,7 +41,7 @@ const ICON = {
   settings: "M12 15a3 3 0 100-6 3 3 0 000 6zM19 12l2-1-2-4-2 1a7 7 0 00-2-1l-.5-2h-4L10 7a7 7 0 00-2 1L6 7 4 11l2 1a7 7 0 000 2l-2 1 2 4 2-1a7 7 0 002 1l.5 2h4l.5-2a7 7 0 002-1l2 1 2-4-2-1a7 7 0 000-2z"
 };
 const NAV = [
-  ["dashboard", "Dashboard", 0], ["bakers", "Bakers", 0], ["enquiries", "Enquiries", 0], ["leads", "Baker Orders", 0], ["class", "Online Class", 0], ["vendors", "Vendors / Suppliers", 0],
+  ["dashboard", "Dashboard", 0], ["bakers", "Bakers", 0], ["enquiries", "Enquiries", 0], ["leads", "Baker Orders", 0], ["feedback", "Customer Feedback", 0], ["class", "Online Class", 0], ["vendors", "Vendors / Suppliers", 0],
   ["products", "Products", 0], ["digital", "Digital Store", 0], ["cities", "Cities", 0], ["plans", "Plans & Subscriptions", 0], ["blog", "Blog Management", 0],
   ["promotions", "Promotions", 0], ["analytics", "Analytics", 0], ["content", "Website Content", 0], ["settings", "Admin Settings", 0]
 ];
@@ -300,6 +302,7 @@ function route() {
   else if (r === "products") productsPage(el);
   else if (r === "digital") digitalPage(el);
   else if (r === "leads") leadsPage(el);
+  else if (r === "feedback") feedbackPage(el);
   else if (r === "class") classPage(el);
   else if (r === "plans") plansPage(el);
   else if (r === "cities") citiesPage(el);

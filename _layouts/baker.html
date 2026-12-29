@@ -53,6 +53,7 @@ The look follows the baker profile on the homepage. lead.js records WhatsApp and
 @media(max-width:1023px){.bp-g,.bp-txt{grid-template-columns:minmax(0,1fr)}.bp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:767px){.bp-top{padding:24px 0 40px}.bp-nm{flex-wrap:nowrap;align-items:flex-start}.bp-nm h1{font-size:32px;line-height:38px}.bp-lg{width:56px;height:56px}.bp-ab{font-size:16px;line-height:25px}.bp-gal{padding-top:48px}.bp-gal h2,.bp-txt h2,.bp-more h2{font-size:28px}.bp-grid{grid-template-columns:minmax(0,1fr);gap:16px}.bp-im{height:240px}}
 {% include baker-card.css %}
+{% include baker-feedback.css %}
 </style>
 <main data-lead="{{ b.id | escape }}" data-lead-name="{{ b.name | escape }}">
 <header class="bp-top"><div class="w">
@@ -89,6 +90,14 @@ The look follows the baker profile on the homepage. lead.js records WhatsApp and
   <div class="bp-none"><h2>Photos coming soon</h2><p>{{ b.name | escape }} hasn’t added product photos yet.{% if page.wa != "" and away == false %} Message them on WhatsApp to see their latest bakes.{% endif %}</p></div>
   {%- endif %}
 
+</div></section>
+{%- comment %} Customer feedback. feedback.js fills it with what was approved in the admin; without JavaScript it stays hidden. {% endcomment %}
+<section class="fb" id="customer-feedback" data-baker="{{ b.id | escape }}" data-name="{{ b.name | escape }}" aria-labelledby="fbH" hidden><div class="w">
+  <div class="fb-h"><div><span class="bp-eb">Customer feedback</span><h2 id="fbH">What customers say</h2><p>Ordered from {{ b.name | escape }}? Tell others how it was.</p></div><button type="button" class="btn">Share your feedback</button></div>
+  <div class="fb-g" hidden></div><button type="button" class="btn ghost fb-m" hidden></button>
+  <p class="fb-n" hidden>Baker’s Bridge reads every feedback before it is shown here.</p>
+</div></section>
+<section class="bp-about"><div class="w">
   <div class="bp-txt">
     <div><h2>{% if b.about_title and b.about_title != "" %}{{ b.about_title | escape }}{% else %}About {{ b.name | escape }}{% endif %}</h2>
       <p class="full">{% if b.about_full and b.about_full != "" %}{{ b.about_full | escape }}{% elsif b.about and b.about != "" %}{{ b.about | escape }}{% else %}{{ b.name | escape }} hasn’t added a description yet.{% endif %}</p></div>
@@ -109,6 +118,14 @@ The look follows the baker profile on the homepage. lead.js records WhatsApp and
   {%- endif %}
 </div></section>
 </main>
+<dialog class="fbd" id="fbForm" aria-labelledby="fbT"><header><h2 id="fbT">How was your order?</h2><p>Your feedback for {{ b.name | escape }}</p><button type="button" class="x" aria-label="Close">×</button></header><div class="fb-b"><form novalidate>
+<fieldset><legend>Your rating</legend><div class="fb-r">{% for i in (1..5) %}<label><input type="radio" name="rating" value="{{ i }}" aria-label="{{ i }} out of 5 stars" aria-describedby="fe_rating"><span aria-hidden="true">★</span></label>{% endfor %}</div></fieldset><p class="er" id="fe_rating" role="alert"></p>
+<label class="l" for="fb_item">What did you order? <small>(optional)</small></label><input class="t" id="fb_item" name="ordered" maxlength="80">
+<label class="l" for="fb_text">Your feedback</label><textarea class="t" id="fb_text" name="text" rows="3" maxlength="1000" aria-describedby="fe_text"></textarea><p class="er" id="fe_text" role="alert"></p>
+<label class="l" for="fb_name">Your name</label><input class="t" id="fb_name" name="name" maxlength="60" autocomplete="name" aria-describedby="fe_name"><p class="er" id="fe_name" role="alert"></p>
+<label class="l" for="fb_phone">WhatsApp number <small>(private, never shown on the website)</small></label><input class="t" id="fb_phone" name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" aria-describedby="fe_phone"><p class="er" id="fe_phone" role="alert"></p>
+<label class="ck"><input type="checkbox" name="agree" aria-describedby="fe_agree"><span>I ordered from this baker, and Baker’s Bridge may show my name and feedback on the website.</span></label><p class="er" id="fe_agree" role="alert"></p>
+<p class="er" id="fe_all" role="alert"></p><button class="btn">Send feedback</button><p class="f">We read it first, then show it on the page. See our <a href="/#privacy" target="_blank">Privacy Policy</a>.</p></form></div></dialog>
 <dialog id="bpLb" aria-label="Larger photo"><img alt=""><p></p><button type="button" class="btn">Close</button></dialog>
 {% capture ld %}{"@context":"https://schema.org","@graph":[{"@type":"Bakery","@id":"{{ page.url | absolute_url }}#baker","name":{{ b.name | jsonify }},"url":"{{ page.url | absolute_url }}","description":{{ page.description | jsonify }}{% if page.image != "" %},"image":{{ page.image | absolute_url | jsonify }}{% endif %}{% if b.logo and b.logo != "" %},"logo":{{ b.logo | absolute_url | jsonify }}{% endif %},"address":{"@type":"PostalAddress","addressLocality":{{ page.place | jsonify }},"addressCountry":"IN"}{% if b.specs.size > 0 %},"knowsAbout":{{ b.specs | jsonify }}{% endif %}{% if ig and ig != "" %},"sameAs":["https://instagram.com/{{ ig | url_encode }}"]{% endif %}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bakersbridge.in/"},{"@type":"ListItem","position":2,{% if in_chennai %}"name":"Home bakers in Chennai","item":"https://www.bakersbridge.in/home-bakers-chennai/"{% else %}"name":"Home bakers","item":"https://www.bakersbridge.in/bakers/"{% endif %}},{"@type":"ListItem","position":3,"name":{{ b.name | jsonify }},"item":"{{ page.url | absolute_url }}"}]}]}{% endcapture %}
 <script type="application/ld+json">{{ ld | replace: "</", "<\/" }}</script>
@@ -121,4 +138,4 @@ d.addEventListener("click",function(e){if(e.target===d||e.target.tagName==="BUTT
 var id={{ b.id | jsonify }},k="bp|"+id;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(x){}
 gtag("event","baker_profile_view",{baker_id:id,baker_name:{{ b.name | jsonify | replace: "</", "<\/" }},baker_city:{{ b.city | jsonify | replace: "</", "<\/" }},baker_verified:"{% if b.verified %}yes{% else %}no{% endif %}",view_source:"baker_page"});
 })();</script>
-<script defer src="/store/config.js"></script><script defer src="/lead.js"></script>
+<script defer src="/store/config.js"></script><script defer src="/lead.js"></script><script defer src="/feedback.js"></script>
