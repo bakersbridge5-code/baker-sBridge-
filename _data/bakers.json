@@ -1,5 +1,106 @@
 [
  {
+  "id": "11-11-delightz",
+  "name": "11.11 Delightz",
+  "city": "Coimbatore",
+  "area": "Townhall",
+  "specs": [
+   "Brownies",
+   "Blondies",
+   "Cookies",
+   "Tea Cakes",
+   "Plum Cakes"
+  ],
+  "about_title": "",
+  "about": "11.11 Delightz is a homegrown bakery offering a delicious variety of brownies, blondies, cookies and tea cakes, freshly baked with love, care and a passion for creating sweet moments.",
+  "about_full": "11.11 Delightz is a homegrown bakery that started with my love for baking and my passion for creating delicious treats. What began as a small dream is now something I love sharing with others. I offer a variety of freshly baked goodies, including brownies, blondies, cookies, tea cakes and plum cakes, with different flavours to satisfy every sweet craving. From classic chocolate brownies to loaded and customised brownie varieties, I love experimenting with flavours and creating something special for every customer. I believe that great taste, quality ingredients, freshness and presentation make every treat memorable. Every order receives my personal attention and is prepared with care and love. Whether you're looking for a little treat to enjoy yourself, something to share with your loved ones or desserts for a special occasion, 11.11_delightz has something sweet for you. My aim is to make every order special and bring a little extra happiness to your day. Thank you for supporting my little baking dream!\n\nBrownies and blondies start at ₹300 for 250g, in flavours including Classic, Double Chocolate, Triple Chocolate, Nutella, Biscoff and Walnut. Prices may vary depending on the flavour and ingredients used.",
+  "lead": "4 days before",
+  "mode": "Pickup and delivery",
+  "pickup": true,
+  "delivery": true,
+  "insta": "11.11_delightz",
+  "website": "",
+  "phone": "9489390229",
+  "whatsapp": "9489390229",
+  "logo": "https://www.bakersbridge.in/images/bakers/11-11-delightz-logo.webp",
+  "logo_alt": "11.11 Delightz logo with a brownie stack and baking tools",
+  "photo": "",
+  "verified": false,
+  "available": true,
+  "plan": "free",
+  "priority": 0,
+  "products": [
+   {
+    "image": "https://www.bakersbridge.in/images/bakers/11-11-delightz-nut-blondies.webp",
+    "title": "Nut Blondies",
+    "description": "Golden blondie squares baked with nuts",
+    "price": "From ₹300 for 250g",
+    "category": "Desserts"
+   },
+   {
+    "image": "https://www.bakersbridge.in/images/bakers/11-11-delightz-mr-mrs-brownie-slab.webp",
+    "title": "Mr & Mrs Brownie Slab",
+    "description": "Chocolate brownie slab with a Mr & Mrs topper, for weddings and anniversaries",
+    "price": "",
+    "category": "Desserts"
+   },
+   {
+    "image": "https://www.bakersbridge.in/images/bakers/11-11-delightz-birthday-brownie-slab.webp",
+    "title": "Birthday Brownie Slab",
+    "description": "Boxed chocolate brownie slab with a Happy Birthday topper",
+    "price": "",
+    "category": "Desserts"
+   },
+   {
+    "image": "https://www.bakersbridge.in/images/bakers/11-11-delightz-nut-brownie-box.webp",
+    "title": "Nut Brownie Box",
+    "description": "Boxed chocolate brownie topped with chopped nuts",
+    "price": "From ₹300 for 250g",
+    "category": "Desserts"
+   },
+   {
+    "image": "https://www.bakersbridge.in/images/bakers/11-11-delightz-cookies-chocolate-dip.webp",
+    "title": "Cookies with Chocolate Dip",
+    "description": "Tub of small cookies with a cup of chocolate dip",
+    "price": "",
+    "category": "Cookies"
+   }
+  ]
+ },
+ {
+  "id": "fruition-foods-and-bakes",
+  "name": "Fruition Foods and Bakes",
+  "city": "Bengaluru",
+  "area": "Marathahalli",
+  "specs": [
+   "Brownies",
+   "New York Style Cookies",
+   "Gift Hampers",
+   "English Fruit Cake",
+   "Buttercream Cakes",
+   "Gluten-Free & Millet Bakes"
+  ],
+  "about_title": "",
+  "about": "An NSDC-certified online bakery since 2024, specializing in freshly baked, handcrafted premium hampers made with strict hygiene and love.",
+  "about_full": "Founded in 2024, we are an NSDC-certified online bakery specializing in curated gift hampers. Every premium treat is freshly baked and handcrafted with the highest standards of hygiene and love.\n\nWhat we make:\n- New York style chunky brownies using pure couverture chocolate fudge\n- Millet brownie, gluten free and refined sugar free\n- New York style big cookies with unique premium fillings\n- Millet biscuit, gluten free\n- Healthy snacks free from all-purpose flour and refined sugar",
+  "lead": "5 days prior",
+  "mode": "Delivery only",
+  "pickup": false,
+  "delivery": true,
+  "insta": "fruitionfoodsandbakes",
+  "website": "",
+  "phone": "9677089532",
+  "whatsapp": "9677089532",
+  "logo": "",
+  "logo_alt": "",
+  "photo": "",
+  "verified": false,
+  "available": true,
+  "plan": "free",
+  "priority": 0,
+  "products": []
+ },
+ {
   "id": "sharu-s-desserts-hub",
   "name": "Sharu’s Desserts Hub",
   "city": "Cumbum",
@@ -126,7 +227,7 @@
   "logo": "https://res.cloudinary.com/ept2dlkv/image/upload/v1797175464/baker-bridge/ac3zlszex1efpjope0uk.webp",
   "logo_alt": "TIRA CLUB",
   "photo": "/images/bakers/WhatsApp Image 2026-12-13 at 12.32.20 PM.webp",
-  "verified": false,
+  "verified": true,
   "available": true,
   "plan": "free",
   "priority": 0,
@@ -137,6 +238,27 @@
     "description": "Classic coffee tiramisu",
     "price": "",
     "category": ""
+   },
+   {
+    "image": "/images/bakers/tira-club-tres-leches.webp",
+    "title": "Tres Leches",
+    "description": "Soft milk cake topped with cream and chopped pistachios",
+    "price": "",
+    "category": "Desserts"
+   },
+   {
+    "image": "/images/bakers/tira-club-panna-cotta.webp",
+    "title": "Panna Cotta",
+    "description": "Dessert cups in plain, red fruit-topped and chocolate",
+    "price": "",
+    "category": "Desserts"
+   },
+   {
+    "image": "/images/bakers/tira-club-cheesecake.webp",
+    "title": "Cheesecake",
+    "description": "Individual cheesecake cups with a blueberry topping",
+    "price": "",
+    "category": "Desserts"
    }
   ]
  }
