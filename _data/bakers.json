@@ -101,6 +101,39 @@
   "products": []
  },
  {
+  "id": "kaviya-s-pure-organic-bite",
+  "name": "Kaviya’s Pure Organic Bite",
+  "city": "Erode",
+  "area": "Anthiyur, Poonachi, Chittar",
+  "specs": [
+   "Millet Cookies",
+   "Brownies",
+   "Tea Cakes",
+   "Cupcakes & Muffins",
+   "Plum Cake",
+   "Birthday Pastries"
+  ],
+  "about_title": "",
+  "about": "Homemade customised millet cookies, made in a pure organic way with hygiene. Order on WhatsApp or DM us on Instagram.",
+  "about_full": "Organic millet cookies made with butter and a variety of millets. Customisation is available. Millet-based brownies are also available.\n\nWhat we make:\n- Millet cookies from ₹200 for 250g\n- Brownies from ₹99\n- Cupcakes, muffins and all varieties of tea cake",
+  "lead": "2 days before",
+  "mode": "Pickup and delivery",
+  "pickup": true,
+  "delivery": true,
+  "insta": "homebakeskavi_anthiyur",
+  "website": "",
+  "phone": "7358022388",
+  "whatsapp": "7358022388",
+  "logo": "https://www.bakersbridge.in/images/bakers/kaviyas-pure-organic-bite-logo.webp",
+  "logo_alt": "Kaviya’s Pure Organic Bite logo with a cartoon baker in a chef hat",
+  "photo": "",
+  "verified": false,
+  "available": true,
+  "plan": "free",
+  "priority": 0,
+  "products": []
+ },
+ {
   "id": "sharu-s-desserts-hub",
   "name": "Sharu’s Desserts Hub",
   "city": "Cumbum",
@@ -161,6 +194,38 @@
     "category": "Cakes"
    }
   ]
+ },
+ {
+  "id": "tineybakes",
+  "name": "Tineybakes",
+  "city": "Chennai",
+  "area": "Kundrathur",
+  "specs": [
+   "Cakes",
+   "Brownies",
+   "Cookies",
+   "Customised Cakes",
+   "Desserts"
+  ],
+  "about_title": "",
+  "about": "A home bakery in Kundrathur making cakes, brownies, cookies and desserts. Customer satisfaction comes first.",
+  "about_full": "I am a home baker. I did not want to give my kids outside food, so I started baking for them at home. I make cakes, brownies and cookies, and I can also make them in the design you ask for. Your satisfaction is our first award, so do not forget to book us for your favourite occasion.\n\nWhat we make:\n- Black forest cake, ₹650 per kg. Made with pure cocoa powder and branded ingredients, with three layers. Random designs are available, and customisation costs extra.\n- Brownies, ₹800 per kg. Varieties include double chocolate, triple chocolate, Nutella and Biscoff.\n- Cookies, ₹270 for 250g. Many flavours, made with real butter and no margarine.",
+  "lead": "One month before",
+  "mode": "Delivery only",
+  "pickup": false,
+  "delivery": true,
+  "insta": "Tiney_bake",
+  "website": "",
+  "phone": "7339224341",
+  "whatsapp": "7339224341",
+  "logo": "",
+  "logo_alt": "",
+  "photo": "",
+  "verified": false,
+  "available": true,
+  "plan": "free",
+  "priority": 0,
+  "products": []
  },
  {
   "id": "tira-tiramisu-club",
