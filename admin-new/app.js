@@ -47,7 +47,7 @@ const NAV = [
 ];
 
 /* ---------- screens ---------- */
-const brand = `<div class="brand"><span class="bb" aria-hidden="true">BB</span><div><b>Baker’s Bridge</b><small>Admin Console</small></div></div>`;
+const brand = `<div class="brand"><span class="bb" aria-hidden="true"></span><div><b>Baker’s Bridge</b><small>Admin Console</small></div></div>`;
 
 function showLogin() {
   root.innerHTML = `<main class="center"><div class="authbox cs">${brand}
