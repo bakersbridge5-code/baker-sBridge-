@@ -2,9 +2,9 @@
 cms_id: "bmy2mw4p4kyl6"
 title: "Valentine’s Day Desserts in Chennai From Home Bakers"
 date: 2026-12-25
-description: "Tiramisu for two, brownies or a fresh cream cake: who makes them in Chennai, when to order for 14 February 2027, and what to send on WhatsApp."
+description: "Tiramisu for two, brownies or a custom cake: who makes them in Chennai, when to order for 14 February 2027, and what to send on WhatsApp."
 seo_title: "Valentine’s Day Desserts in Chennai From Home Bakers (2027)"
-meta_description: "Valentine’s Day desserts in Chennai from home bakers: tiramisu, brownies and fresh cream cakes, with order-by dates for 14 February 2027 and price checks."
+meta_description: "Valentine’s Day desserts in Chennai from home bakers: tiramisu, brownies and custom cakes, with order-by dates for 14 February 2027 and price checks."
 category: "Chennai Guides"
 tags:
   - "Valentine’s desserts Chennai"
@@ -14,11 +14,11 @@ tags:
   - "eggless desserts Chennai"
 author: "Baker’s Bridge"
 image: "https://www.bakersbridge.in/images/blog/valentines-day-desserts-chennai.webp"
-image_alt: "Tiramisu in a takeaway box and a chocolate brownie slab, beside the title Valentine’s Day desserts in Chennai"
+image_alt: "Tiramisu in a takeaway box and cheesecake cups with blueberry topping, beside the title Valentine’s Day desserts in Chennai"
 published: true
 ---
 
-**Quick answer:** two home bakers on Baker’s Bridge can help with Valentine’s Day desserts in Chennai. Tira Club in Maduravoyal makes tiramisu in 160 ml, 200 ml and 500 ml sizes, and The Frosting Cafe in Madipakkam makes brownies, blondies and fresh cream cakes. Valentine’s Day 2027 is a Sunday, so aim to order by **Sunday 7 February**.
+**Quick answer:** two home bakers on Baker’s Bridge can help with Valentine’s Day desserts in Chennai. Tira Club in Maduravoyal makes tiramisu in 160 ml, 200 ml and 500 ml sizes, and Tineybakes in Kundrathur makes cakes, brownies and cookies. Valentine’s Day 2027 is a Sunday. Aim to order tiramisu by **Sunday 7 February**. Tineybakes asks for a month’s notice, so message them by **Thursday 14 January**.
 
 This guide helps you choose the right dessert, order it in time and get it home in good shape.
 
@@ -29,23 +29,24 @@ Start with where and how you will eat it. That narrows the choice faster than fl
 | Your plan | What suits it | Who to ask |
 | --- | --- | --- |
 | Dinner at home for two | Two single tiramisu portions, or one sharing tub | [Tira Club](/bakers/tira-tiramisu-club/) |
-| A gift they can open at work | Brownies or blondies, which are easy to hand out | [The Frosting Cafe](/#baker-the-frosting-cafe) |
-| Valentine’s Day and a birthday or anniversary together | A fresh cream cake with a short message | [The Frosting Cafe](/#baker-the-frosting-cafe) |
+| A gift they can open at work | Brownies or cookies, which are easy to hand out | [Tineybakes](/bakers/tineybakes/) |
+| Valentine’s Day and a birthday or anniversary together | A cake made in the design you ask for | [Tineybakes](/bakers/tineybakes/) |
 | Someone who doesn’t eat egg | Eggless tiramisu | [Tira Club](/bakers/tira-tiramisu-club/) |
 | Treats for a team or a small party | A bulk order of single tiramisu portions | [Tira Club](/bakers/tira-tiramisu-club/) |
 
 ## The two Chennai home bakers
 
-These details come from each baker’s listing, checked on 25 December 2026. Neither listing shows prices yet, so ask for a quote.
+These details come from each baker’s listing, checked on 2 January 2027. Tineybakes lists prices. Tira Club doesn’t yet, so ask for a quote.
 
-| | Tira Club | The Frosting Cafe |
+| | Tira Club | Tineybakes |
 | --- | --- | --- |
-| Area | Maduravoyal | Madipakkam |
-| Makes | Classic coffee tiramisu, other flavours on request | Brownies, blondies, fresh cream cakes, desserts |
-| Sizes listed | 160 ml, 200 ml and 500 ml | Not listed, so ask |
+| Area | Maduravoyal | Kundrathur |
+| Makes | Classic coffee tiramisu, other flavours on request | Cakes, brownies, cookies, customised cakes |
+| Sizes listed | 160 ml, 200 ml and 500 ml | Cakes and brownies by the kg, cookies by 250 g |
+| Prices listed | Not listed, so ask | Black forest cake ₹650 per kg, brownies ₹800 per kg, cookies ₹270 for 250 g |
 | Eggless | Yes, egg and eggless versions | Not stated, so ask |
-| Notice needed | 2 to 3 days | 1 day |
-| Pickup or delivery | Both | Both |
+| Notice needed | 2 to 3 days | One month |
+| Pickup or delivery | Both | Delivery only |
 
 ### Tira Club: tiramisu for two
 
@@ -53,13 +54,9 @@ Tira Club makes one thing its speciality: tiramisu, with coffee-soaked ladyfinge
 
 Ordering for someone who avoids egg? Read [what to ask before you order eggless tiramisu in Chennai](/blog/eggless-tiramisu-chennai/) first.
 
-### The Frosting Cafe: brownies and fresh cream cakes
+### Tineybakes: cakes, brownies and cookies
 
-![Freshly baked chocolate brownie slab with chocolate chips on baking paper, made by The Frosting Cafe in Madipakkam, Chennai](/images/blog/the-frosting-cafe-brownie-slab.webp)
-
-*A brownie slab from The Frosting Cafe’s listing.*
-
-The Frosting Cafe bakes brownies, blondies, cookies and fresh cream cakes. If you want a heart shape, a name or a colour theme, send a reference photo and ask whether they can do it. Their listing doesn’t mention heart cakes, so don’t assume.
+[Tineybakes](/bakers/tineybakes/) is a home bakery in Kundrathur. It lists black forest cake with three layers, cookies made with real butter, and brownies in double chocolate, triple chocolate, Nutella and Biscoff. Cakes can be made in the design you ask for, and customisation costs extra. If you want a heart shape, a name or a colour theme, send a reference photo and ask whether they can do it.
 
 Want to see who else is baking near you? Our [home bakers in Chennai](/home-bakers-chennai/) page lists them by area. Outside the city, [Sharu’s Desserts Hub](/bakers/sharu-s-desserts-hub/) in Cumbum says it ships across Tamil Nadu.
 
@@ -70,13 +67,13 @@ Home bakers work in small batches, and one busy weekend can fill their slots. We
 | | Order by (recommended) | Last date by their listed notice |
 | --- | --- | --- |
 | Tira Club (2 to 3 days) | Sunday 7 February | Thursday 11 February |
-| The Frosting Cafe (1 day) | Sunday 7 February | Saturday 13 February |
+| Tineybakes (one month) | As early as you can | Thursday 14 January |
 
-The last column is not a promise that a slot will be free. Custom cakes and bulk orders need more time, so message in January for those.
+The last column is not a promise that a slot will be free. Missed the Tineybakes date? Message them anyway and ask if they can still take your order. Custom cakes and bulk orders need more time, so message in January for those.
 
 ## How much do Valentine’s desserts cost in Chennai?
 
-Our two bakers quote on request. To help you judge a quote, here is what some larger sellers listed online on 24 and 25 December 2026.
+Tineybakes lists brownies at ₹800 per kg, cookies at ₹270 for 250 g and black forest cake at ₹650 per kg. Tira Club quotes on request. To compare, here is what some larger sellers listed online on 24 and 25 December 2026.
 
 | Seller | Item | Listed price |
 | --- | --- | --- |
@@ -107,7 +104,7 @@ You will find each baker’s WhatsApp button on their profile.
 
 ## Pickup or delivery?
 
-Both bakers list pickup and delivery. Neither lists the areas they cover, so send your pin code and ask for the charge.
+Tira Club lists pickup and delivery. Tineybakes lists delivery only. Neither lists the areas they cover, so send your pin code and ask for the charge.
 
 - **Choose pickup** if you live nearby or the dessert has cream. You control how long it stays out of the fridge.
 - **Choose delivery** if it’s a surprise. Give the receiver’s phone number, and pick a time when someone is home.
@@ -134,7 +131,7 @@ Yes. Tira Club lists eggless tiramisu. For other bakers, ask before you order.
 Two single tiramisu portions, a small box of brownies, or a small cake of about 300 g.
 
 **Can I order on 13 or 14 February?**
-Perhaps, but don’t count on it. The Frosting Cafe lists 1 day of notice and Tira Club lists 2 to 3 days, and slots may already be full.
+Don’t count on it. Tira Club lists 2 to 3 days of notice and Tineybakes lists one month, and slots may already be full.
 
 **Do home bakers add names or messages?**
 Many do on cakes. Send the exact spelling in writing, and keep it short.
@@ -150,4 +147,4 @@ Do you bake from home? Valentine’s week is a good time to be found. See [how t
 
 ## How we made this guide
 
-Tira Club and The Frosting Cafe are listed on Baker’s Bridge, so this is a guide to our own bakers and not a ranking of every baker in Chennai. We haven’t taste-tested their desserts for it. Baker details come from their listings, and prices come from the pages linked above. The cover photos are the bakers’ own. We used AI tools to help research and draft this guide. Spotted a mistake? [Tell us on WhatsApp](https://wa.me/918637621801) and we’ll fix it.
+Tira Club and Tineybakes are listed on Baker’s Bridge, so this is a guide to our own bakers and not a ranking of every baker in Chennai. We haven’t taste-tested their desserts for it. Baker details come from their listings, and prices come from the pages linked above. The cover photos are Tira Club’s own. We used AI tools to help research and draft this guide. Spotted a mistake? [Tell us on WhatsApp](https://wa.me/918637621801) and we’ll fix it.
